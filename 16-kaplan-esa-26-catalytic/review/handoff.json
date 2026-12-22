@@ -1,0 +1,518 @@
+{
+  "generatedAt": "2026-12-17T05:15:38.371Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t3",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "thm:calculating F_k",
+    "body": "\\label{thm:calculating F_k}\n    Let $\\bsig=x_1,x_2,\\dots,x_m$ be a stream over $[n]$, and let $f_1,f_2,\\dots,f_n$ denote the corresponding frequencies.\n    Then there exists a catalytic streaming algorithm that evaluates\n    \\(\n    F_k(\\bsig) \\coloneqq \\sum_{i=1}^n f_i^k\n    \\)\n    in $4$ passes, using $O(1)$ regular registers and $n \\cdot (k+1)$ catalytic registers. This algorithm works over any ring $Z_q$. To compute $F_k$ over the integers it is enough to take $q = O(m^k)$.",
+    "start": {
+      "file": "Catalytic-Streaming-Final-Version.tex",
+      "line": 204
+    },
+    "end": {
+      "file": "Catalytic-Streaming-Final-Version.tex",
+      "line": 211
+    },
+    "sectionPath": [
+      "Computing Exact Moments Using 4 Passes and Logarithmic Space"
+    ]
+  },
+  "selectedHeadline": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "Catalytic-Streaming-Final-Version.tex:204–211, \\label{thm:calculating F_k}\n    Let $\\bsig=x_1,x_2,\\dots,x_m$ be a stream over $[n]$, and let $f_1,f_2,\\dots,f_n$ denote the corresponding frequencies.\n    Then there exists a catalytic streaming algorithm that evaluates\n    \\(\n    F_k(\\bsig) \\coloneqq \\sum_{i=1}^n f_i^k\n    \\)\n    in $4$ passes, using $O(1)$ regular registers and $n \\cdot (k+1)$ catalytic registers. This algorithm works over any ring $Z_q$. To compute $F_k$ over the integers it is enough to take $q = O(m^k)$.",
+      "leanDeclaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine",
+      "leanStatement": "theorem thm_calculating_Fk_machine (hprior : Prior) (n k q : ℕ) (σ : List (Fin n))\n    (τ : CatMem n k q) (d : ℕ → ZMod q) (ι : ℕ → ℕ) :\n    (Machine.run n k q σ τ d ι).dreg Machine.rO = (Fk k σ : ZMod q) ∧\n      (Machine.run n k q σ τ d ι).cat = τ ∧\n      (Machine.run n k q σ τ d ι).passes = 4 ∧\n      (Machine.run n k q σ τ d ι).fault = false ∧\n      (Machine.run n k q σ τ d ι).touched.card ≤ 5 ∧\n      (Machine.run n k q σ τ d ι).maxIdx ≤ max n (k + 1) ∧\n      (0 < k → σ.length ^ k < q → ((Machine.run n k q σ τ d ι).dreg Machine.rO).val = Fk k σ) := by\n  exact Analysis.thm_calculating_Fk_machine_owner hprior n k q σ τ d ι",
+      "verdict": "formalized",
+      "why": "At the register level of the requested theorem, the selected declaration at Model/Theorem.lean:215–224 supplies a concrete witness with the claimed bounds. In English, for every n, k, q, finite stream, initial catalytic register assignment and initial regular register files, this fixed program produces the power sum modulo q, restores the entire catalytic register file, starts exactly four forward scans, incurs no address fault, touches at most five regular registers and writes index values at most max(n,k+1). For positive k its canonical output is the integer power sum whenever m^k < q.\n\nThe paper introduces the result as applying to “any $k\\ge 2$” at :161. Its remark at :148–152 says “Although our complexity measure is in bits, we describe our algorithms in terms of \\emph{registers} storing integers.” I therefore assess the selected register-count theorem on that domain. The distinct-count application and a theorem about arbitrary raw bit encodings are separate scope limitations recorded below.\n\nThe parameters n, k and q are unrestricted naturals. Fin n reindexes [n] from zero, σ.length supplies m, and Fk is defined by “∑ i : Fin n, σ.count i ^ k”. There is no restriction to prime moduli, invertibility condition, nonemptiness assumption or n ≤ m hypothesis. The paper assumes n ≤ m for bit addressing at :132, so dropping it extends the register result. Prior is a fieldless proposition, discharged by ⟨⟩. The additional d and ι binders universally quantify arbitrary starting contents. The program explicitly initializes its output and counters.\n\nMachine.run executes the fixed Machine.alg1 independently of the stream values used in the specification. Machine.exec scans σ with foldl, and the actual pass bodies consist solely of streamAdd on the current symbol. The phase sequence is I1, +1, I2, −1, I3, +1, U, −1. The last two forward scans restore the base registers and permit U to restore every auxiliary register without writing the output. MachineRefinement.lean:401 proves the execution correspondence, Interface/ProgramModel.lean proves bridge_run, and MachineOwner.lean:66–124 connects the resulting output, restoration, passes and space to this same run.\n\nThe regular bound is the uniform literal 5, comprising two data registers and three index registers. Machine.step and setIdx accumulate every register access, exec_touched_mono proves monotonicity, and the footprint and frame theorems bound the execution throughout. CatMem is indexed by Fin n × Fin (k+1). Its cardinality is proved separately in CatalyticSpaceOwner.lean:31 for exactly this type, so the selected statement's omission of a redundant cardinality conjunct loses no register bound. The additional fault and index guarantees strengthen the result. There is no requested running-time bound.\n\nThe integer implication supplies the paper's existential asymptotic modulus uniformly. For m ≥ 1 choose q=m^k+1. Then m^k<q≤2m^k, with constant 2 and cutoff 1 independent of the stream, n and k. IntegerOwner.lean:33–72 proves the frequency sum identity, Fk ≤ m^k for positive k, and canonical recovery. For the empty stream positive moments vanish and q=1 suffices. A bare upper bound on q would not guarantee recovery for every such q.\n\nGate 2 passes on the supplied compiler evidence. The exact selected #print axioms answer is [propext, Classical.choice, Quot.sound], the verified build completed successfully, and direct compiler diagnostics report zero sorry warnings across 26 checked files. The selected type-closure check at Model/Theorem.lean:230 reports OK with 111 constants. The supplied partial definitions belong to audit or recovery tooling. No additional mathematical hypothesis or trusted-code expansion was identified in the selected proof. Gate 3 is not applicable because the program is deterministic. These observations come from the supplied source and host compiler records. I did not rerun the build. The axiom and closure output can be reproduced from lean/ with `lake env lean Formalization70KaplanEsa26Cataly/Model/Theorem.lean`.",
+      "mismatches": [
+        {
+          "paperSide": "The theorem says “there exists a catalytic streaming algorithm”. Definition :126–146 and the proof :232–242 quantify over streams and arbitrary initial catalytic contents.",
+          "leanSide": "Machine.alg1 is one explicit program. The conclusion holds for every σ, τ, d and ι. This gives a uniform witness and additionally tolerates arbitrary initial regular contents.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The introduction specifies “any $k\\ge 2$”. The separate application at :774 defines F₀ using the indicator of positive frequency.",
+          "leanSide": "The modular power sum covers all natural k and integer recovery covers k>0. At k=0, Lean's power sum is n because 0^0=1. For n=m=2 and stream [1,1], it equals 2 while the distinct count is 1. The requested positive-moment result survives unchanged.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The theorem says “To compute $F_k$ over the integers it is enough to take $q = O(m^k)$.”",
+          "leanSide": "The precise condition is 0 < k → σ.length ^ k < q → output.val = Fk k σ. Choosing q=m^k+1 gives the claimed uniform asymptotic bound. Strictness is essential for this decoding guarantee. With one item repeated m times, q=m^k yields residue 0 although Fk=m^k. At k=0 the bound Fk≤m^k fails for n>1, outside the introduction's domain.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper assumes n≤m in the model footnote at :132 and describes arithmetic over Z_q.",
+          "leanSide": "No n≤m restriction is needed for the register count. ZMod q also covers q=0 as ℤ. That extension is algebraic and supplies no finite-width register guarantee at q=0.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Theorem :210 states “$n \\cdot (k+1)$ catalytic registers”.",
+          "leanSide": "The selected declaration uses CatMem throughout and omits an explicit cardinality equality. CatReg is definitionally Fin n × Fin (k+1), and thm_calculating_Fk_catalytic_space proves its cardinality. The exact bound follows for the selected storage type.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 1 initializes the binomial coefficients. Definition :130 permits “possibly additional inputs on its input tape”. The theorem does not specify how to generate coefficients with limited workspace.",
+          "leanSide": "Machine.coefTape supplies k+1 read-only entries computed mathematically from k and q. Machine.run does not charge their production or retain them as writable memory. This is a modelling convention compatible with the listed initial constants. A uniform workspace bound for generating them from k and q alone is outside the proved claim.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Definition :126–146 requires restoration of an “arbitrary string” of catalytic bits. The theorem and its algorithm describe catalytic registers over Z_q.",
+          "leanSide": "Restoration quantifies over every assignment of ZMod q values. It does not establish restoration for arbitrary raw bit patterns under a fixed-width encoding. For q=3, a two-bit cell has four patterns and only three canonical residues. The register theorem covers all three values. A bit-level extension would need semantics for the fourth pattern. No bit-space bound or such implementation is inferred here.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 1 line 7 says “Execute the inverse of every operation in reverse order without changing $r_o$”. Definition :136 requires forward scans.",
+          "leanSide": "The implementation reverses the phase effects while scanning forward and updates independent auxiliary slots in increasing order. The proved pass and row formulas justify this equivalent realization. No backward stream access is assumed.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The proof relies on a Powering Lemma that says the programs “only use the registers $\\{r_i\\}_{i \\in [k]}$ and $r_o$”, takes f∈[n], and writes r_o←f^k. The appendix explicitly reads r, and the main proof requires additive accumulation.",
+          "leanSide": "The actual programs read the base register and add their net contribution to the shared output. The algebra works for every residue, including zero and frequencies exceeding n. These are necessary clarifications of the auxiliary lemma's wording and agree with the appendix and main algorithm.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The theorem claims O(1) regular registers and four passes. It gives no separate address-safety or maximal-index claim.",
+          "leanSide": "The concrete program proves touched.card≤5, fault=false and maxIdx≤max n (k+1). The index bound concerns values written during execution. It does not bound arbitrary initial values in unused registers. These are additional guarantees.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper has no Prior assumption bundle.",
+          "leanSide": "The explicit hprior : Prior binder is a modelling artifact with no fields. It is constructible unconditionally and grants no cited result, including the Powering Lemma.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "def:cat streaming — Catalytic-Streaming-Final-Version.tex:126",
+        "kind": "definition",
+        "leanDeclaration": "Formalization70KaplanEsa26Cataly.Machine.exec",
+        "verdict": "partial",
+        "note": "Model/Run.lean defines the forward-scan interpreter, writable register state and observation counters. The selected theorem verifies output and restoration for every register assignment. The general arbitrary-bit-string formulation is outside this register model.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "t2 — Catalytic-Streaming-Final-Version.tex:148",
+        "kind": "other",
+        "leanDeclaration": "Formalization70KaplanEsa26Cataly.CatMem",
+        "verdict": "generalized",
+        "note": "Model/Prelude.lean uses Fin n and ZMod q. The register arithmetic includes composite q and the algebraic extension q=0. No finite-bit interpretation of q=0 is claimed.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:calculating F_k — Catalytic-Streaming-Final-Version.tex:204",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:215. The concrete four-pass witness covers the stated k≥2 domain, additional positive exponents, arbitrary initial regular contents and unrestricted n. The exact catalytic count follows from the shared index type and its proved cardinality.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "Powering Lemma — Catalytic-Streaming-Final-Version.tex:215",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization70KaplanEsa26Cataly.Analysis.OutputProof.item_out_algebra",
+        "verdict": "partial",
+        "note": "Analysis/OutputOwner.lean:283–312 proves binomial cancellation and the per-item identity for arbitrary f in ZMod q. The phase specifications, scan invariant and restoration proof supply the operational pieces. There is no separate literal theorem combining the paper's register restriction, assignment and reverse-execution wording. The necessary content is proved internally.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "alg:calculating moments — Catalytic-Streaming-Final-Version.tex:244",
+        "kind": "algorithm",
+        "leanDeclaration": "Formalization70KaplanEsa26Cataly.Machine.alg1",
+        "verdict": "exact",
+        "note": "Model/Run.lean implements the eight phases and initialization. Machine.run observes rO. The charged Program.algorithm1 and Interface.Pseudocode.run agree through proved bridges. The forward inverse phases implement line 7's required effect.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:polyk — Catalytic-Streaming-Final-Version.tex:273",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "General polynomial evaluation with k+1 passes is a separate result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "monomial-lemma — Catalytic-Streaming-Final-Version.tex:326",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The monomial finite-difference construction belongs to the polynomial theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:calc monomial / alg:monomial — Catalytic-Streaming-Final-Version.tex:337",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "Separate monomial algorithm, including factorial division.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:polyk — Catalytic-Streaming-Final-Version.tex:400",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "Separate multivariate polynomial algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t10 — Catalytic-Streaming-Final-Version.tex:448",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "The three-pass F₂ construction is distinct from the selected four-pass algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t11 — Catalytic-Streaming-Final-Version.tex:452",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "Generalization to polynomials of other one-pass computable functions.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t12 — Catalytic-Streaming-Final-Version.tex:484",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "One-pass lower bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "restricted — Catalytic-Streaming-Final-Version.tex:501",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "Restricted two-pass algorithm assumption. It is not a premise of the selected construction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t14 — Catalytic-Streaming-Final-Version.tex:523",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "Generalization of the restricted algorithm family.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t15 — Catalytic-Streaming-Final-Version.tex:550",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Restricted two-pass impossibility theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "information — Catalytic-Streaming-Final-Version.tex:593",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "Mutual-information claim in the lower-bound proof. The selected algorithm uses no randomness.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:two-pass-F2 — Catalytic-Streaming-Final-Version.tex:617",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Two-pass F₂ with a different catalytic-space bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:binary-tree-f2 — Catalytic-Streaming-Final-Version.tex:708",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "The binary-tree construction is independent of the powering algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "$F_0$ Computation — Catalytic-Streaming-Final-Version.tex:777",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "This lemma counts distinct symbols using Fermat's theorem. Fk 0 σ is the power sum n and does not formalize this claim. Its separate n-register bound also does not follow directly from substituting k=p−1 into the selected n(k+1) bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t20 — Catalytic-Streaming-Final-Version.tex:788",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "Bertrand's postulate and register width for the distinct-count application.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "Subgraph Counting — Catalytic-Streaming-Final-Version.tex:804",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Application of the separate polynomial evaluation result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t22 — Catalytic-Streaming-Final-Version.tex:811",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "Triangle-counting polynomial observation.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t23 — Catalytic-Streaming-Final-Version.tex:841",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Heavy-hitter result relying on the two-pass F₂ algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg-hh — Catalytic-Streaming-Final-Version.tex:864",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "Bucket-based heavy-hitter algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:powering / PoweringAlg — Catalytic-Streaming-Final-Version.tex:931",
+        "kind": "algorithm",
+        "leanDeclaration": "Formalization70KaplanEsa26Cataly.Machine.progI1",
+        "verdict": "exact",
+        "note": "Model/Run.lean implements the three blocks as progI1, progI2 and progI3. powT computes the displayed exponents by repeated multiplication. The surrounding scans implement r←r±f for each item. MachineRefinement.lean:156–339 proves correspondence to the individual pseudocode blocks.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "prop:cat disj — Catalytic-Streaming-Final-Version.tex:991",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Communication-complexity reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t27 — Catalytic-Streaming-Final-Version.tex:1014",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "Acceptance criterion in the disjointness reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t28 — Catalytic-Streaming-Final-Version.tex:1046",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "Extension of the communication reduction to other moments.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t29 — Catalytic-Streaming-Final-Version.tex:1055",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Three-round catalytic disjointness protocol.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_output",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:83",
+        "claims": "For every natural n, k, q, stream over Fin n and initial catalytic register assignment, the charged program returns the natural power sum cast into ZMod q.",
+        "paperSays": "At :206–210, “Then there exists a catalytic streaming algorithm that evaluates” F_k, and “This algorithm works over any ring $Z_q$.”",
+        "verdict": "stronger",
+        "why": "The explicit program witnesses existence and covers the introductory k≥2 range without assumptions on q. The algebraic k=0 extension has a different meaning from the distinct-count application. OutputOwner.lean proves the output via bridge_run and pseudo_run_out.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_restores",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:90",
+        "claims": "Every final catalytic register of Program.run equals its initial value, for all streams, exponents, moduli and initial register assignments.",
+        "paperSays": "Definition :142 requires “The catalytic memory is restored to contain exactly the string $\\bm{\\mathcal{T}}$.” The proof at :241 explains that the auxiliary registers still require restoration after the second pass.",
+        "verdict": "agrees",
+        "why": "At the theorem's register level, equality of the complete CatMem is exactly the restoration obligation. RestoresOwner.lean proves the base and auxiliary cases separately through the actual phase composition. This statement has no raw-bit encoding or assertion about invalid residue encodings.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_passes",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:97",
+        "claims": "The charged run's reported number of passes and its execution tally for Op.pass both equal four.",
+        "paperSays": "At :210, “in $4$ passes”. Definition :136 specifies scanning “sequentially from $x_1$ to $x_m$, $p$ times”.",
+        "verdict": "agrees",
+        "why": "Program.runPhase starts a pass before folding forward through the stream. PassesOwner.lean:40–123 proves that every offline phase costs zero passes and every scan costs one. Empty scans are still started and counted. The two counts agree by proof.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_catalytic_space",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:105",
+        "claims": "For every n and k, the cardinality of the catalytic register index type equals n(k+1).",
+        "paperSays": "At :210, “$n \\cdot (k+1)$ catalytic registers”. At :233 the proof lists $r_1,\\ldots,r_n$ and $\\{r_{i,j}\\}_{i\\in[n],j\\in[k]}$.",
+        "verdict": "agrees",
+        "why": "This is the cardinality of the same CatReg used by both State.cat and MState.cat. Column zero is the base register and columns 1 through k are auxiliary registers. CatalyticSpaceOwner.lean:31 proves the product cardinality.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_regular_space",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:112",
+        "claims": "The abstract RegReg index type has at most three members.",
+        "paperSays": "At :210, “$O(1)$ regular registers”. The proof at :233 explicitly names a regular output register.",
+        "verdict": "agrees",
+        "why": "The abstract workspace contains the output and two counters, with whole ring expressions treated as individual assignments. Its type cardinality establishes that particular structural count. It gives no independent guarantee about temporary storage for a lower-level evaluation. The selected machine theorem separately counts its scratch and exponent registers, giving five.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_integer",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:118",
+        "claims": "For k>0 and q strictly larger than the stream length raised to k, the canonical representative of the charged program's output equals the natural power sum.",
+        "paperSays": "At :210, “To compute $F_k$ over the integers it is enough to take $q = O(m^k)$.” The introduction at :161 specifies “any $k\\ge 2$”.",
+        "verdict": "stronger",
+        "why": "The universal sufficient condition supplies a uniform modulus of the required order by taking m^k+1 and also covers k=1. The bound applies to the returned value, with no restriction on the initial catalytic residues. The positivity guard is internal to integer recovery.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:130",
+        "claims": "One charged execution produces the modular power sum, restores every catalytic register, has structural and charged pass counts four, uses a catalytic index type of size n(k+1) and a regular index type of size at most three, and recovers the integer under the explicit modulus condition.",
+        "paperSays": "At :204–210, “in $4$ passes, using $O(1)$ regular registers and $n \\cdot (k+1)$ catalytic registers. This algorithm works over any ring $Z_q$.”",
+        "verdict": "agrees",
+        "why": "The theorem combines the six claims for the charged program under the paper's expression-level register convention. The three-register count concerns that abstraction. The selected execution-level declaration uses a separately established five-register count. Both satisfy the same asymptotic register claim.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine_refines",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:191",
+        "claims": "For every input and arbitrary initial regular register contents, the machine and charged executions agree on output, final catalytic register contents and passes. The machine has no invalid address access.",
+        "paperSays": "The paper gives Algorithm 1 at :244–256 and the powering blocks at :931–955. It makes no claim relating two Lean execution semantics or a Boolean fault flag.",
+        "verdict": "not-in-paper",
+        "why": "This is a proved internal correspondence theorem advertised on the audit surface. MachineOwner.lean:66 combines run_refines with bridge_run and the pass identity. The selected proof uses the corresponding analysis owner. Its public wrapper adds no assumption. The extra machine refinement exceeds the abstraction required by the paper and does not introduce an additional obligation for the selected result.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine_space",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:202",
+        "claims": "Every regular register touched by the run lies in a specified set of cardinality five. Every index value written is at most max(n,k+1), and all data and index registers outside the set retain their initial contents.",
+        "paperSays": "At :210, “$O(1)$ regular registers”. Definition :144–146 measures memory “at every point during its execution”.",
+        "verdict": "stronger",
+        "why": "The fixed footprint is independent of n, m, k and q. The proof uses exec_touched, alg1_regs_subset, footprint_card, write-set frame results and the index invariant. Union and insertion make the access history monotone. The ghost observations are inaccessible to algorithm instructions. The read-only coefficient tape is excluded from writable workspace. There is no claim that all counters fit in a ZMod q data register or that Lean's interpreter has a particular physical memory footprint.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine",
+        "file": "lean/Formalization70KaplanEsa26Cataly/Model/Theorem.lean:215",
+        "claims": "For every n, k, q, stream, catalytic register assignment and initial regular files, the same machine run outputs the power sum in ZMod q, restores catalytic memory, makes four scans, has no address fault, touches at most five regular registers, bounds every index write by max(n,k+1), and recovers the exact natural power sum for positive k when m^k<q.",
+        "paperSays": "At :204–210, “Then there exists a catalytic streaming algorithm that evaluates” the frequency power sum “in $4$ passes, using $O(1)$ regular registers and $n \\cdot (k+1)$ catalytic registers. This algorithm works over any ring $Z_q$. To compute $F_k$ over the integers it is enough to take $q = O(m^k)$.”",
+        "verdict": "stronger",
+        "why": "The fixed program supplies the existential witness on the paper's k≥2 domain. Its explicit bound of five is uniform. The exact catalytic count is inherent in the storage type and proved for it. For m≥1, m^k+1≤2m^k uniformly. MachineOwner.lean:108 combines the machine refinement and footprint proofs with the charged theorem assembly. The machine has actual power loops, explicit counter updates and forward scans. No unproved algorithm or resource bridge is needed for this register-level result. The degree-zero, raw-bit and coefficient-generation limitations remain as disclosed in the headline.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "The explicit binder `(hprior : Prior)` carries no mathematical assumptions. `Prior` has zero fields and is inhabited by `⟨⟩`.",
+        "where": "Model/Theorem.lean:215 and Model/Prior.lean, `structure Prior : Prop where`",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No proof obligation. The binder could be removed or instantiated with `⟨⟩`."
+      },
+      {
+        "assumption": "Integer recovery requires `0 < k`. The introduction specifies “for any $k\\ge 2$”, so this covers the intended range and additionally permits k = 1.",
+        "where": "Model/Theorem.lean:215–224, final implication. Catalytic-Streaming-Final-Version.tex:161–163, 204–210.",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "Retain the positive-exponent guard. At k = 0, Lean's power sum equals n. For n = m = 2 and q = 2, the condition m⁰ < q holds but the residue represents 0 instead of 2. The paper's distinct-count F₀ is a separate definition."
+      },
+      {
+        "assumption": "Integer recovery uses the sufficient condition `σ.length ^ k < q`. The paper says “it is enough to take $q = O(m^k)$”. The explicit lower bound permits a modulus of the claimed asymptotic size.",
+        "where": "Model/Theorem.lean:215–224 and Analysis/IntegerOwner.lean:43–73. Catalytic-Streaming-Final-Version.tex:210.",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No mathematical repair is required for the existential modulus claim. Choose q = m^k + 1, which is at most 2m^k for m ≥ 1. An explicit Lean corollary could record this choice. A bare asymptotic upper bound would also allow q = m^k, which wraps to zero on a constant stream."
+      },
+      {
+        "assumption": "The k + 1 binomial coefficients are available on a read-only tape outside the counted regular workspace. Their values are fixed by k and q, with no correctness hypothesis imposed on the caller.",
+        "where": "Model/Run.lean, `Machine.coefTape`, `Machine.run` and `Machine.step`. Catalytic-Streaming-Final-Version.tex:126–132, 246–247, 925–931.",
+        "kind": "definition-argument",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "Keep the input convention explicit. The paper allows “possibly additional inputs on its input tape” and lists the coefficients in the initial state. A stronger uniform claim starting with only n, m, k and q would require accounting for coefficient generation."
+      },
+      {
+        "assumption": "Arbitrary catalytic contents range over `CatReg n k → ZMod q`. Every register value is covered, but arbitrary raw bit strings have no separate representation in this model.",
+        "where": "Model/Prelude.lean, `CatReg` and `CatMem`. Model/Theorem.lean:215–224. Catalytic-Streaming-Final-Version.tex:126–152, 204–210.",
+        "kind": "definition-argument",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "The selected register-level claim needs no additional implementation. A literal bit-tape extension would need a reversible treatment of unused encodings. For example, a two-bit cell has four patterns while ZMod 3 has three values."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "The selected declaration is Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine at Model/Theorem.lean:215. Its explicit inputs are n, k, q, σ, τ, d, ι and the empty Prior. The arbitrary initial regular files d and ι strengthen the result. The program initializes its output itself.",
+      "Checked enclosing variable declarations, implicit arguments and instances. No hidden proposition, mathematical typeclass restriction, primality, invertibility, nonemptiness or n ≤ m hypothesis reaches the headline. Finite indexing and decidable equality are supplied computationally. The modular result includes composite moduli and the additional algebraic case ZMod 0 = ℤ.",
+      "Checked structure fields and definition bodies. MState contains data, index registers, catalytic memory and execution observations. It carries no caller-supplied invariant or correctness proof. The four-pass, restoration, fault and workspace conclusions concern the same Machine.run.",
+      "The paper claims “$O(1)$ regular registers and $n \\cdot (k+1)$ catalytic registers”. Lean proves `touched.card ≤ 5` and `maxIdx ≤ max n (k + 1)`. The five registers include the scratch accumulator and three natural-number counters. The catalytic count follows from `CatReg n k := Fin n × Fin (k + 1)` and the separately proved `thm_calculating_Fk_catalytic_space`. No bit-space theorem is asserted.",
+      "The Powering Lemma is attributed to Buhrman et al. at paper lines 215–228, with the construction in Appendix A. No result from that citation is assumed. Analysis/OutputOwner.lean proves the powering identities and accumulation, including frequencies zero or greater than n. Analysis/RestoresOwner.lean proves restoration, and Analysis/MachineRefinement.lean establishes the execution correspondence.",
+      "The supplied compiler evidence establishes a successful build, zero direct sorry warnings across 26 checked files, and the selected statement closure check at Model/Theorem.lean:230. The exact axiom answer excludes sorryAx and additional axioms. No reachable native_decide, implemented_by, unsafe, partial or opaque project implementation was identified. The flagged partial and opaque declarations belong to audit or recovery tooling.",
+      "The surplus warnings use the separate `thm_calculating_Fk` as their seed. They do not establish a defect in the selected machine theorem. The program seal covers Program, while the machine correspondence is independently proved.",
+      "No outstanding mathematical hypothesis was found for the requested register-level result. The representation conventions above are scope limitations. No approval is inferred from source comments or missing ledger entries.",
+      "This review used the supplied source and compiler observations without rerunning the build. From the Lean project directory, reproduce the axiom and closure outputs with `lake env lean Formalization70KaplanEsa26Cataly/Model/Theorem.lean`."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem (Catalytic-Streaming-Final-Version.tex:204–211) claims exact evaluation “in $4$ passes, using $O(1)$ regular registers and $n \\cdot (k+1)$ catalytic registers.” Algorithm 1 (:244–256) uses deterministic arithmetic and sequential scans. The Powering Lemma (:215) specifies registers “initialized with arbitrary values,” which imposes universal correctness rather than a sampling law. In Model/Run.lean, Machine.run executes Machine.alg1 through Machine.exec, with deterministic register updates and four forward folds over the stream. The selected Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine (Model/Theorem.lean:215) universally quantifies over τ, d and ι and concludes exact output, restoration, four passes, absence of faults and register bounds. Its integer-recovery implication is deterministic as well. For the paper’s k ≥ 2 and m ≥ 1, q = m^k + 1 satisfies the stated recovery condition and is O(m^k). No sampling, probability, expectation or confidence claim occurs in the selected result. The uniform random variables in the paper’s separate lower-bound argument are outside this theorem’s scope.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "The selected algorithm has no continuous or discrete sampling. No probability representation, normalization proof or output-law bridge is required."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "226eeeeefcfe7ac01513322b6a6d7a75e664fa321f02b61ae25c3e185b0ef0d3",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "a74a3c7a41a5f7941a7561217963b6b9665a29ed291119db123ba8f1c34c1c22",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "0bf489ade05e4018770b66656cb1c8c14ece3dbe1b40ae5bc2b201fffa3f966a",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of the four-pass frequency-moment algorithm\n\nThe selected Lean theorem gives a concrete deterministic algorithm with the\npaper’s register bounds for every $k \\ge 2$. The same execution computes the\nmodular power sum, restores all catalytic registers and makes exactly four\nforward scans. It touches at most five regular registers and uses a catalytic\nregister file of size $n(k+1)$.\n\nThe main qualifications concern the memory model. Restoration covers every\nassignment of residue values. Arbitrary raw bit patterns and the workspace\nneeded to generate the binomial coefficients fall outside the proved bounds.\n\n## Kernel proof evidence\n\nThe selected declaration is\n`Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine`\nat `Model/Theorem.lean:215–224`. The supplied compiler records show a successful\nbuild and report exactly three axioms for this declaration, `propext`,\n`Classical.choice` and `Quot.sound`. The list excludes `sorryAx`. The explicit\n`hprior : Prior` binder adds no mathematical assumption because `Prior` has no\nfields and can be constructed with `⟨⟩`.\n\nThe selected statement’s closure check reported 111 constants. Direct compiler\ndiagnostics recorded zero `sorry` warnings across 26 checked files. The readers\nused the supplied records without rerunning the build. The selected theorem’s\naxiom report does not certify every declaration in those files or their imports.\nThe flagged partial and opaque declarations belong to audit or recovery tooling.\n\n## Correspondence with Algorithm 1\n\nThe paper’s claim appears at `Catalytic-Streaming-Final-Version.tex:204–211`.\n`Machine.run` executes one fixed program, `Machine.alg1`, for every stream and\nevery initial assignment of catalytic and regular registers. The program\ninitializes its own output and counters. Arbitrary starting values impose a\nuniversal correctness requirement. There is no sampling or probability claim.\n\nThe connection to the paper rests on proved relationships between executions.\n`Analysis/MachineRefinement.lean` connects the machine instructions to the\npseudocode blocks. `bridge_run` in `Interface/ProgramModel.lean` connects the\nprogram that tracks resource costs to the pseudocode. `MachineOwner.lean`\ncombines these results so that output, restoration, pass count and workspace\nall refer to the same machine run.\n\nThe powering blocks read the base register and add each item’s contribution\nto the shared output. This clarifies the Powering Lemma’s wording about which\nregisters are read and how the output is updated. The proof derives the\nrequired identities internally for every residue, including zero and\nfrequencies above $n$. The last two scans undo the phase effects while moving\nforward through the stream, restoring the base and auxiliary registers without\nchanging the output. Even empty scans count as passes.\n\nThe machine’s five regular registers comprise two data registers and three\nindex registers. The access history only grows, so the bound covers the whole\nexecution. The separate three-register count concerns the abstraction that\nhandles whole expressions as assignments. The machine also incurs no address\nfault and writes no index above $\\max(n,k+1)$. The exact catalytic count\nfollows from `CatReg n k := Fin n × Fin (k + 1)` and the separate cardinality\nresult `thm_calculating_Fk_catalytic_space` for that same type.\n\n## Integer recovery and scope\n\nFor $k>0$, the canonical output equals the integer power sum whenever\n$m^k<q$. Choosing $q=m^k+1$ gives $q\\le 2m^k$ for $m\\ge 1$, uniformly in $k$.\nFor an empty stream, $q=1$ suffices. Strict inequality matters. On a stream of\n$m$ copies of one symbol, $q=m^k$ gives residue zero for the integer $m^k$.\n\nThe modular result also permits composite moduli and drops the paper’s\n$n\\le m$ addressing assumption. `ZMod 0` extends the algebra to the integers\nwithout supplying a finite-width register guarantee. At $k=0$, Lean’s power\nsum equals $n$ because $0^0=1$. The paper’s separate $F_0$ application counts\ndistinct symbols, which can give a different answer.\n\n## What stronger memory claims would require\n\n- **Raw-bit restoration.** A bit-level extension would need reversible handling\n  of unused encodings. For example, a two-bit cell has four patterns, while\n  `ZMod 3` has only three values.\n- **Coefficient generation.** `Machine.coefTape` supplies $k+1$ read-only\n  coefficients fixed by $k$ and $q$, consistent with the paper’s allowance\n  for additional input. A workspace claim starting from only $n,m,k,q$ would\n  also need to account for generating those coefficients.",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:thm:calculating F_k",
+      "paperDigest": "c6c8fafc550c",
+      "declaration": "Formalization70KaplanEsa26Cataly.thm_calculating_Fk_machine",
+      "sourceFingerprint": "sha256:f6cef6930700b8e3259925ea3aef49d1148c9fad0b491c23d064783392e4376d",
+      "compilerContextFingerprint": "sha256:49be5df2dfc68cc04682f2f02f944a55d4a3950cda7680b468213c1873f1d0fd"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

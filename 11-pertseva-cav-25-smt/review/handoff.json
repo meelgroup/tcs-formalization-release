@@ -1,0 +1,330 @@
+{
+  "generatedAt": "2026-12-15T17:08:12.170Z",
+  "providerLabel": "OpenCode · opencode-go/deepseek-v4.1-flash",
+  "projectPath": "lean",
+  "target": {
+    "id": "t7",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "thm:soundness",
+    "body": "Soundness: If $T$ is a closed derivation tree with root node $C$, then $C$ is unsatisfiable in \\INT.\n\n\\label{thm:soundness}",
+    "start": {
+      "file": "correctness.tex",
+      "line": 13
+    },
+    "end": {
+      "file": "correctness.tex",
+      "line": 16
+    },
+    "sectionPath": [
+      "Refutation Procedure",
+      "Refutation Calculus"
+    ]
+  },
+  "selectedHeadline": "Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "Soundness: If $T$ is a closed derivation tree with root node $C$, then $C$ is unsatisfiable in \\INT.\\n\\n\\label{thm:soundness}",
+      "leanDeclaration": "Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness",
+      "leanStatement": "theorem formalization37pertsevacav25smt_soundness (hprior : Prior) {X : Type} (C : Config X) (hC : ValidConfig C) (hT : ClosedTree (Node.config C)) : ¬ Satisfiable C",
+      "verdict": "formalized",
+      "why": "Read alone, the Lean theorem says: for every variable type X, every configuration C satisfying ValidConfig, and every closed derivation tree rooted at C under RuleStep, no integer valuation satisfies C's bounds, integer constraints, or active modular constraints. The paper says a closed derivation tree with root configuration C makes C unsatisfiable in T_Int. Config and Satisfies implement the paper's tuple representation (bounds B, integer equalities/disequalities, and modular equality/disequality subsystems), ClosedTree implements finite closed derivation trees, and RuleStep contains the displayed calculus rules. ValidConfig states the representation invariant of the paper's tuple encoding, and Prior is an empty structure so its binder adds no mathematical assumption. The Lean version also allows arbitrary variable types and redundant rule applications, so it is a harmless strengthening/generalization rather than a weakening.",
+      "mismatches": [
+        {
+          "paperSide": "The soundness theorem is stated for a root configuration C without displaying a separate well-formedness premise; C is obtained from the paper's tuple encoding, whose active moduli are listed as the constants greater than 1 appearing in C.",
+          "leanSide": "The Lean statement requires hC : ValidConfig C, namely every active modulus is at least 2 and every inactive modulus has empty modular equality and disequality subsystems.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Several calculus rules include non-redundancy side conditions such as e notin I∞(IntEqs), e notin IntNEqs, or simplify_n(e) notin R_n, and derivation tree applications are required to be non-redundant.",
+          "leanSide": "RuleStep omits those non-membership and non-redundancy premises and ClosedTree therefore also admits redundant applications. Proving soundness for this larger rule class strengthens rather than weakens the paper's claim.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The displayed ConstrBds rule divides by a but does not explicitly display a hypothesis a ≠ 0.",
+          "leanSide": "RuleStep.ConstrBds explicitly requires ha : a ≠ 0, which is necessary for the displayed division to be well-defined.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper fixes a finite set LVars = {x_1, ..., x_k} of logical variables.",
+          "leanSide": "Lean quantifies over an arbitrary type X and permits arbitrary Sets of polynomials, hence also infinite variable sets or infinite constraint sets.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper's soundness theorem has no prior-result structure among its assumptions.",
+          "leanSide": "The Lean theorem takes (hprior : Prior). Prior is a structure : Prop with no fields, so this adds no mathematical hypothesis and is trivially inhabited.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "Liftable (dp.tex:153)",
+        "kind": "definition",
+        "verdict": "superseded",
+        "note": "No standalone Lean predicate named Liftable appears. The operative content is encoded directly by the LiftEq and LiftDiseq constructors of RuleStep, and local soundness is handled in Analysis.ruleStep_sound rather than through an equisatisfiability definition.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "Lowerable (dp.tex:169)",
+        "kind": "definition",
+        "verdict": "superseded",
+        "note": "No standalone Lean predicate named Lowerable appears. Lowerability conditions are encoded directly in the LowerEq and LowerDiseq constructors of RuleStep, with soundness proved locally in Analysis.ruleStep_sound.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:eq_lift (dp.tex:229)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "No standalone statement of equisatisfiability with root configuration C was supplied. Its substantive satisfiability-preservation direction under ideal membership and the [1-n,n-1] bound is absorbed into the LiftEq case of ruleStep_sound, using ideal and interval lemmas such as evalMod_eq_zero_of_mem_IMod and eval_bounds_of_subset.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:diseq_lift (dp.tex:268)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "No standalone equisatisfiability lemma is present; the needed soundness direction is absorbed into the LiftDiseq case of ruleStep_sound.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:eq_lower (dp.tex:289)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "No standalone lowering lemma is supplied; the non-trivial satisfiability-preservation direction is handled directly for the LowerEq rule by ruleStep_sound and evalMod_simplify.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:diseq_lower (dp.tex:299)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "No standalone lowering lemma is supplied; the required soundness direction is handled directly in the LowerDiseq case of ruleStep_sound.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:soundness (correctness.tex:13)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness",
+        "verdict": "generalized",
+        "note": "The Lean theorem is the requested soundness theorem for the tuple-implemented calculus. It generalizes to arbitrary variable types and relaxes non-redundancy premises, while ValidConfig captures the paper's encoding invariant and Prior is empty.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:termination (correctness.tex:37)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "No termination declaration appears in the supplied receipts. This theorem was not the requested target, and the selected soundness statement does not depend on it because ClosedTree is directly inductive.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:overview (float/fig/overview_alg.tex:3)",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "The Refute procedure is outside the requested soundness-theorem target; no formal counterpart is supplied.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:lift:gb:partial_complete (dp.tex:530)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Weighted Gröbner-basis completeness is a separate result from the requested soundness theorem and has no supplied Lean counterpart.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:lift:ilp:partial_complete (dp.tex:637)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The integer-linear-constraint lifting theorem is outside the requested soundness target and has no supplied Lean counterpart.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t12 (apendix_material/main_lemmas_proof.tex:4)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "Appendix duplicate of lem:eq_lift. The standalone equisatisfiability formulation is replaced by direct rule soundness in ruleStep_sound.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "t13 (apendix_material/main_lemmas_proof.tex:18)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "Appendix duplicate of lem:diseq_lift; absorbed into the LiftDiseq rule-soundness case.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "t14 (apendix_material/main_lemmas_proof.tex:26)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "Appendix duplicate of lem:eq_lower; absorbed into direct LowerEq rule soundness.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "t15 (apendix_material/main_lemmas_proof.tex:35)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "Appendix duplicate of lem:diseq_lower; absorbed into direct LowerDiseq rule soundness.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "t16 (apendix_material/soundness_and_termination.tex:3)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness",
+        "verdict": "generalized",
+        "note": "Appendix duplicate of the requested soundness theorem. It is covered by the same Lean declaration, with the same harmless generalizations described for thm:soundness.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t17 (apendix_material/soundness_and_termination.tex:32)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Appendix duplicate of thm:termination, not part of the requested soundness target and without a supplied Lean counterpart.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:lift_preserv (apendix_material/theorem_1_proof.tex:4)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Auxiliary lemma for weighted-GB completeness, outside the requested soundness target.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:lift_poly_to_mono (apendix_material/theorem_1_proof.tex:17)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Auxiliary lemma for weighted-GB completeness, outside the requested soundness target.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t20 (apendix_material/theorem_1_proof.tex:68)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Appendix duplicate of thm:lift:gb:partial_complete, outside the requested target.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t21 (apendix_material/theorem_2_proof.tex:3)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Appendix duplicate of thm:lift:ilp:partial_complete, outside the requested target.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness",
+        "file": "lean/Formalization37PertsevaCav25Smt/Model/Theorem.lean",
+        "claims": "For every type X, every valid configuration C (all active moduli at least 2 and inactive modular subsystems empty), and every closed derivation tree rooted at C under RuleStep, there is no valuation satisfying C's bounds, integer equalities and disequalities, and active modular equalities and disequalities.",
+        "paperSays": "If T is a closed derivation tree with root node C, then C is unsatisfiable in T_Int. The preceding text identifies C with the tuple configuration (B, IntEqs, IntNEqs, and the modulus-n equality and disequality subsystems).",
+        "verdict": "stronger",
+        "why": "The Lean statement is the paper's soundness claim over the tuple encoding of the calculus, but it applies to arbitrary variable types and to all RuleStep applications even when redundant, so it proves soundness for a somewhat broader class of trees. ValidConfig records the paper's encoding invariant rather than adding a mathematical restriction beyond that encoding, and Prior is empty.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "(hprior : Prior), an empty Prop-valued structure used as an assumption bundle",
+        "where": "Model/Theorem.lean:23 (binder); Model/Prior.lean (structure Prior : Prop with no fields)",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No mathematical content: Prior has no fields and is trivially inhabited by ⟨⟩, so the theorem is unconditional. Either drop the binder (discharge by ⟨⟩) or leave it as the documented scaffold; if borrowed results are later added they must be placed and cited here."
+      },
+      {
+        "assumption": "hC : ValidConfig C, clause (∀ n ∈ C.moduli, 2 ≤ n): active moduli are at least 2",
+        "where": "Model/Theorem.lean:23 (binder hC); Model/Prelude.lean ValidConfig definition",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None required. The paper's encoding section fixes {n_1,...,n_k} as the integer constants greater than 1 appearing in C (dp.tex, 'Given a multimodular system C ... greater than 1'), so active moduli being ≥2 is the paper's own convention. Optionally state this encoding convention explicitly in the theorem docstring."
+      },
+      {
+        "assumption": "hC : ValidConfig C, clause (∀ n ∉ C.moduli, C.eqs n = ∅ ∧ C.neqs n = ∅): inactive moduli carry no constraints",
+        "where": "Model/Theorem.lean:23 (binder hC); Model/Prelude.lean ValidConfig definition; Config.eqs/neqs are total functions ℕ → Set",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "This is a representation invariant forced by modelling the paper's finite family of subsystems as total functions on ℕ. It rules out no paper configuration (Split/encoding produces only active moduli). If desired, remove it by defining eqs/neqs as functions on the finite modulus set, or prove a normalization lemma that maps an arbitrary Config to a ValidConfig preserving Satisfiable and RuleStep."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness' depends on axioms: [propext, Classical.choice, Quot.sound] (host-captured #print axioms output against the current project; module verification checkMessages empty)."
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "Headline binders re-read from source: (hprior : Prior), {X : Type}, (C : Config X), (hC : ValidConfig C), (hT : ClosedTree (Node.config C)). No `variable` lines in the audit surface; no auto-bound Prop; no instance binders (computational or mathematical) on the headline; no custom `axiom`, `sorry`, `admit`, `native_decide`, or `@[implemented_by]` in the headline's dependency closure. The host's direct-dependency list is soundness_proof, ClosedTree, Config, Node, Prior, Satisfiable, ValidConfig.",
+      "Prior is empty (no structure fields), and there is no evidence in the paper of any result the soundness proof borrows without proving: the appendix (apendix_material/soundness_and_termination.tex) gives a local-soundness argument per rule citing properties of ideals, interval arithmetic, and the four lifting/lowering lemmas, all of which appear as Lean lemmas (IdealSemantics, IntervalArithmetic). So the empty structure is genuine, not a hidden sorry/axiom (the axiom profile confirms no sorryAx or extra axioms).",
+      "Variables: the paper takes X = {x_1,...,x_k} a finite set of variables; Lean quantifies over an arbitrary type X : Type. This is a generalization (the polynomial support/calcBds definitions and proofs do not use finiteness), not an extra assumption.",
+      "Definition-level comparison of RuleStep (Model/Prelude.lean) against Figure fig:calculus: the Lean relation omits the paper's redundancy side conditions (e.g. LiftEq's `dbk e ∉ I∞(IntEqs)`, LowerEq's `simplify_n(e) ∉ I_n`, PrimeSqr's `s ∉ I_n` / `s-1 ∉ I_n`) and allows all rule applications, not just non-redundant ones. This enlarges the class of ClosedTrees and therefore strengthens soundness; it is not an extra assumption. Conversely ConstrBds carries an explicit `a ≠ 0`; the paper's conclusion divides by a, so a ≠ 0 is implicit and its explicit presence only narrows that rule. Both are sound restrictions/strengthenings and do not add hypotheses to the theorem's input.",
+      "The hC : ValidConfig C hypothesis is used in the proof (ruleStep_valid, zmod_one_ne_zero for 1 ≠ 0 in ZMod n under n ≥ 2), and matches the paper's encoding convention that moduli exceed 1; the inactive-moduli clause is a harmless artefact of total-function encoding and is preserved by every rule (validConfig_update_eqs / validConfig_update_neqs).",
+      "Mechanical flags (`cost-seal`, `partial`, `closure-check`, `print-axioms`) occur only in Meta tooling (Meta/CostSeal.lean, Meta/ModelClosure.lean), Verify.lean, and the meta-level RecoveryRequestsV1.lean; the `opaque`/`partial def` declarations there (closureAux, reaches, underBinders, canonicalExpr, requests) are not in the headline's transitive dependency closure and are not part of the theorem's trusted code base. They are outside this theorem's proof obligations.",
+      "The requested statement is a soundness-only, deterministic claim; no probability monad is involved, and there is no cost/time bound in the headline, consistent with correctness.tex:13 ('If T is a closed derivation tree with root node C, then C is unsatisfiable in T_Int')."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem thm:soundness (correctness.tex:13) concerns deterministic logical soundness of a refutation calculus: if a closed derivation tree has root configuration C, then C is unsatisfiable in T_Int. The Lean statement formalization37pertsevacav25smt_soundness likewise asserts ¬ Satisfiable C from hT : ClosedTree (Node.config C). It contains no sampling algorithm, probability, expectation, confidence, or failure-probability claim. The rules in Prelude.lean are deterministic conditions modifying configurations or branching into children; no probability law is needed or used.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "No sampling or probabilistic claim is present; the theorem is purely deterministic soundness of a calculus."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "2d62273b11fdc63bb46b41b5f79fef2b7208643068c153423262072338d1c071",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "dcd5afc1c9991518325ad97c10c3837607f5da835916baa325343e7b59ba9012",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "658b7ff4b3fa99e44bb2e1f2ec6c2d2e5cceeea13d5de86d3d388c0e53aa22a0",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit report: `thm:soundness`\n\nThe practical conclusion is that the selected Lean declaration has a\nkernel-checked proof, and its mathematical scope lies in the paper's\ntuple-implemented soundness theorem, with some harmless generalizations\nand representation notes. The proof claim applies only to the named\ndeclaration, not to every declaration in its files or imports.\n\nThe audited declaration is\n\n`Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness`\n\n## What the theorem says\n\nThe supplied Lean signature takes an empty prior bundle, an arbitrary type\n`X`, a configuration `C`, evidence `hC : ValidConfig C`, and a closed\nderivation tree rooted at `C`. It concludes `¬ Satisfiable C`. In concrete\nterms, no integer valuation can satisfy the configuration's bounds, integer\nequalities and disequalities, and active modular equalities and\ndisequalities. `ClosedTree` represents finite closed derivation trees, and\n`RuleStep` contains the displayed calculus rules. `Node.config C` is the root\nconfiguration used in the tree hypothesis.\n\nThe correspondence review labels the Lean statement generalized and\nstronger. The Lean version quantifies over an arbitrary variable type\n`X`, not only the paper's finite set of logical variables, and can therefore\ninclude infinite variable or constraint sets. It also omits the paper's\nnon-redundancy side conditions on several rules, so `ClosedTree` admits\nredundant applications too. That enlarges the class of derivation trees and\nstrengthens the soundness claim rather than adding an assumption.\nConversely, `RuleStep.ConstrBds` explicitly requires `a ≠ 0`; the paper's\ndisplayed rule divides by `a` without displaying that premise, which is\nneeded for the division to be meaningful.\n\n`ValidConfig C` requires every active modulus to be at least 2 and every\ninactive modulus to have empty modular equality and disequality subsystems.\nThe review reports that moduli at least 2 match the paper's convention that\nactive moduli are the constants greater than 1 appearing in `C`; the\ninactive-modulus clause is a representation invariant arising from encoding\nthe finite family of subsystems as total functions on natural numbers. The\nassumption audit says this clause rules out no paper configuration. The\nbinder `(hprior : Prior)` is also noted: `Prior` is a `Prop`-valued structure\nwith no fields, so it adds no mathematical hypothesis. The `hC` hypothesis is\nreported as used in the proof, including for rule validity and arithmetic in\nmodular rings.\n\n## Semantic bridge to the paper's calculus\n\nThe correspondence evidence reports no standalone Lean predicates named\n`Liftable` or `Lowerable`. Their operative content is encoded directly by\nthe `LiftEq` and `LiftDiseq`, or `LowerEq` and `LowerDiseq`, constructors of\n`RuleStep`. Likewise, no standalone Lean statements were supplied for the\nequisatisfiability lemmas `lem:eq_lift`, `lem:diseq_lift`, `lem:eq_lower`,\nand `lem:diseq_lower`, or their appendix duplicates. Their needed\nsatisfiability-preservation directions are absorbed into the corresponding\ncases of `Analysis.ruleStep_sound`. This placement is the semantic bridge\nthat allows the selected theorem to be read as soundness of the paper's\ncalculus over tuple configurations. The appendix duplicate `t16` maps to\nthe same Lean declaration under the same generalizations.\n\n## Kernel status and trust boundary\n\nThe supplied axiom-profile verification reports that the selected\ndeclaration depends on `propext`, `Classical.choice`, and `Quot.sound`, with\nmodule verification messages empty. The assumption audit also reports no\ncustom `axiom`, `sorry`, `admit`, `native_decide`, or `@[implemented_by]` in\nthe headline's dependency closure. This supports the kernel proof claim for\nthat declaration. It does not certify unrelated declarations in the same\nfiles or in imported modules.\n\nSome mechanical flags and `partial` or `opaque` definitions occur in\n`Meta/CostSeal.lean`, `Meta/ModelClosure.lean`, `Verify.lean`, and\nmeta-level recovery tooling. The assumption audit places those declarations\noutside the selected theorem's transitive dependency closure. They are\nseparate project material, not part of this theorem's proof obligations.\n\n## Out-of-scope material\n\n- `thm:termination` and its appendix duplicate have no supplied Lean\n  counterpart. They are not dependencies of the selected theorem because\n  `ClosedTree` is directly inductive.\n- The `Refute` procedure in `alg:overview` has no supplied formal\n  counterpart and is outside the requested theorem.\n- Weighted Gröbner-basis completeness and integer-linear-constraint\n  lifting completeness, with their appendix duplicates, have no supplied\n  Lean counterparts and are separate results.\n- The soundness claim is deterministic; the probability audit found no\n  sampling or probabilistic claim to assess.\n\n## Follow-up\n\nNo proof change is required by the noted representation details. Two\noptional cleanups are supported by the assumptions audit. First, the\ntheorem documentation could state explicitly that `ValidConfig` encodes the\npaper's active-modulus convention and the total-function inactivity clause.\nSecond, `(hprior : Prior)` can either be discharged with `⟨⟩` and removed or\nretained as documented scaffolding; if borrowed results are later placed\nthere, they would need to be placed and cited there. Separate work on\ntermination, the `Refute` procedure, and the completeness results lies\noutside this selected theorem.",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:thm:soundness",
+      "paperDigest": "4d744b443597",
+      "declaration": "Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness",
+      "sourceFingerprint": "sha256:16ada1d708389724054b98f50a5679586990b87686957a4b6c6b5bc867d20467",
+      "compilerContextFingerprint": "sha256:38a7f60fdb00bca7cc36007880598d085ab50136ae4874e5737c22bf0f5cc9d4"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

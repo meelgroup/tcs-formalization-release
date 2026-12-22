@@ -1,0 +1,29 @@
+/-
+The whole-development checks, invoked where the whole development is in scope.
+
+**This file is written by the tool and regenerated at every phase boundary.**
+Regeneration requires verified generated-file ownership. Edited or unverified
+existing files are preserved for review; the tool never restores an older file.
+
+The import list below is every module the project has. It grows as the
+development does so the model-closure report sees the declarations available at
+that boundary.
+-/
+import Formalization3KonradEsa26Matchin.Meta.ModelClosure
+import Formalization3KonradEsa26Matchin.Analysis.AugPathLengthCountBound
+import Formalization3KonradEsa26Matchin.Analysis.AugPathLengthPathBound
+import Formalization3KonradEsa26Matchin.Analysis.CorApproxProof
+import Formalization3KonradEsa26Matchin.Analysis.MainApproxProof
+import Formalization3KonradEsa26Matchin.Analysis.OptCardStarts
+import Formalization3KonradEsa26Matchin.Analysis.TerminalWalk
+import Formalization3KonradEsa26Matchin.Model.Prelude
+import Formalization3KonradEsa26Matchin.Model.Prior
+import Formalization3KonradEsa26Matchin.Model.Program
+import Formalization3KonradEsa26Matchin.Model.Theorem
+import Tex2Lean.RecoveryRequestsV1
+
+namespace Formalization3KonradEsa26Matchin.Meta
+
+#surplusIn Formalization3KonradEsa26Matchin.Model from Formalization3KonradEsa26Matchin.lem_aug_path_length Formalization3KonradEsa26Matchin.opt_card_le_card_add_starts_card Formalization3KonradEsa26Matchin.cor_approx Formalization3KonradEsa26Matchin.runMatching_card_approx Formalization3KonradEsa26Matchin.runMatching_card_approx_real Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact
+
+end Formalization3KonradEsa26Matchin.Meta

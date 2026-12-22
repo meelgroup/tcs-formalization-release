@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formalizing research papers with open models | Tex2Lean</title>
+  <meta name="description" content="Follow a CAV proof from LaTeX to Lean with DeepSeek, then connect Tex2Lean to OpenCode Go or a model on your own hardware.">
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #202c29; background: #fff; font: 17px/1.7 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif }
+    a { color: #256247; text-underline-offset: 4px }
+    a:hover { color: #174e37 }
+    nav, main { width: min(100% - 40px, 720px); margin: auto }
+    nav { display: flex; align-items: center; gap: 1rem; padding: 16px 0; font-size: 15px; border-bottom: 1px solid #dce2df }
+    nav a:first-child { margin-right: auto; font-size: 21px; font-weight: 750; text-decoration: none }
+    main { padding: clamp(28px, 6vw, 60px) 0 }
+    h1, h2 { line-height: 1.16; letter-spacing: -.035em; text-wrap: balance }
+    h1 { font-size: clamp(34px, 6vw, 50px); margin: 0 }
+    h2 { font-size: 27px; margin: 1.6em 0 .5em }
+    header p { color: #256247; font-size: 1.15em }
+    code { font: .91em/1.6 ui-monospace, Consolas, monospace; overflow-wrap: anywhere }
+    pre { background: #f1f4f2; border-left: 3px solid #256247; padding: 14px 20px; white-space: pre-wrap }
+    footer { border-top: 1px solid #dce2df; margin-top: 2em; padding-top: 1em; font-size: 15px }
+  </style>
+</head>
+<body>
+  <nav aria-label="Main navigation">
+    <a href="https://www.tex2lean.com/">Tex2Lean</a>
+    <a href="https://www.tex2lean.com/tutorial.html">Tutorial</a>
+    <a href="https://github.com/meelgroup/tex2lean-releases">GitHub</a>
+  </nav>
+  <main>
+    <article>
+      <header>
+        <h1>Formalizing research papers with open models</h1>
+        <p>Tex2Lean now lets you use an open-weight model through OpenCode Go
+          or connect to a model running on your own hardware.</p>
+      </header>
+
+      <p>What can you prove for 57 cents? In one run with DeepSeek V4.1 Flash,
+        Tex2Lean proved that a learning algorithm returns a smallest possible
+        weighted automaton for its target language, <em>if the algorithm terminates</em>.
+        Those last four words are easy to overlook. They tell us exactly what to
+        look for in the Lean proof.</p>
+
+      <h2>Where the “if” goes in Lean</h2>
+      <p>In <a href="https://arxiv.org/abs/2605.07758v2">Ferreira et al.’s CAV 2026 paper</a>,
+        the learner asks a teacher questions about a language and tries to build
+        an automaton that reproduces its answers. The authors assume that the
+        routine that proposes candidate automata is sound. Under that assumption,
+        what can we say about a candidate the learner actually returns?</p>
+
+      <p>The <a href="https://github.com/meelgroup/tcs-formalization-release/blob/3112c162a2b39a5d64b380c61edcbd7d3005e70a/4-ferreira-cav-26-automata/lean/Formalization20FerreiraCav26Auto/Model/Theorem.lean#L114-L124">Lean theorem</a>
+        calls the returned automaton <code>H</code> and the target language
+        <code>L</code>. Its conclusion fits on one line.</p>
+      <pre><code>H.sem = L ∧ Minimal H</code></pre>
+      <p>The left half says that <code>H</code> gives the right answer on
+        every input word. The right half says that no automaton with fewer
+        states does the same job. The “if” appears just above this line.
+        A hypothesis named <code>hrun</code> supplies a run that returned
+        <code>H</code>. Proving that every run eventually returns an answer
+        would take a separate argument.</p>
+
+      <p>This is why Tex2Lean checks a result twice. Lean checks the proof of
+        the formal statement. A correspondence review compares that statement
+        with the paper. A reviewer can now request additional passages from
+        the LaTeX source and Lean definitions when an excerpt leaves a question
+        open. If the evidence still falls short, the review can remain unresolved
+        even after Lean accepts the proof.</p>
+
+      <h2>What the runs cost</h2>
+      <p>The automata proof took 2 hours and 54 minutes of active time.
+        The $0.57 was the model usage cost recorded for that run through
+        OpenCode Go. In another run, DeepSeek spent 3 hours and 34 minutes on
+        <a href="https://arxiv.org/abs/2502.13636v2">Reinstädtler et al.’s ESA 2025 paper</a>
+        and proved an approximation guarantee for streaming hypergraph matching.
+        That run recorded $0.61 in model usage.</p>
+
+      <p>Our <a href="https://github.com/meelgroup/tcs-formalization-release">collection of 23 case studies</a>
+        includes 16 papers for which Lean checked a proof and the reviewer
+        accepted the match to the selected main result. Seven of those proofs
+        used DeepSeek V4.1 Flash, seven used Claude Opus 5.5 and two used
+        GPT-6.3 Astra. The models tackled different papers, so these counts
+        cannot tell us which model would do best on the same problem.
+        The costs above exclude follow-up reviews and local computing expenses.</p>
+
+      <h2>Try it with your own paper</h2>
+      <p>Install OpenCode on the machine where the Tex2Lean extension runs.
+        In VS Code, open the folder containing your LaTeX sources and choose
+        how you want to run the model.</p>
+      <p><strong>Hosted.</strong> Make your <code>OPENCODE_API_KEY</code>
+        available to the extension host. In <strong>Connect a model</strong>,
+        choose <strong>OpenCode Go</strong> and select a model and reasoning effort.
+        We used high effort for the DeepSeek examples above.</p>
+      <p><strong>Self-hosted.</strong> In the Tex2Lean sidebar, open
+        <strong>Settings → Run access</strong> and choose
+        <strong>Local / self-hosted model via OpenCode</strong>. Enter your
+        OpenAI-compatible server address and select <strong>Connect</strong>.
+        Use <strong>Test generation</strong> to confirm the server can answer
+        a prompt. With Remote SSH, the server must be reachable from the remote host.</p>
+
+      <p>Scan the paper and pick one theorem. Before starting proof work, find
+        one assumption in the manuscript and locate its counterpart in Lean.
+        For the automata paper, it was the word <em>if</em>. What is it in yours?</p>
+      <footer>
+        <a href="https://www.tex2lean.com/tutorial.html">Follow the VS Code tutorial</a>
+        · <a href="https://www.tex2lean.com/cli.html">Use the CLI</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

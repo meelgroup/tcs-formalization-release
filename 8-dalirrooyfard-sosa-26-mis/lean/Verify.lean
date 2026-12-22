@@ -1,0 +1,4 @@
+import Formalization1DalirrooyfardSosa2.Model.Theorem
+open Formalization1DalirrooyfardSosa2
+#check (formalization1dalirrooyfardsosa2_main ⟨⟩)
+#print axioms Formalization1DalirrooyfardSosa2.formalization1dalirrooyfardsosa2_main

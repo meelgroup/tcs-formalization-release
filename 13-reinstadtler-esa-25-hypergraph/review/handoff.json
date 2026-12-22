@@ -1,0 +1,257 @@
+{
+  "generatedAt": "2026-12-17T05:18:09.458Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t1",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "comparison:blog-swap",
+    "body": "\\label{comparison:blog-swap}\nLet $M$ be the matching returned by the algorithm and $W(M)$ its total weight. Suppose each hyperedge has positive weight, contains between $1$ and $d$ vertices, and appears only once in the stream. For a swap parameter $\\alpha>0$, the following bound holds for every feasible matching $M^*$ in the stream.\n\\[\nW(M^*) \\leq (1+\\alpha)\\cdot(d+(d-1)/\\alpha)\\cdot W(M).\n\\]",
+    "start": {
+      "file": "comparison.tex",
+      "line": 5
+    },
+    "end": {
+      "file": "comparison.tex",
+      "line": 10
+    },
+    "sectionPath": []
+  },
+  "selectedHeadline": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "comparison.tex:5–10, comparison:blog-swap\n\\label{comparison:blog-swap}\nLet $M$ be the matching returned by the algorithm and $W(M)$ its total weight. Suppose each hyperedge has positive weight, contains between $1$ and $d$ vertices, and appears only once in the stream. For a swap parameter $\\alpha>0$, the following bound holds for every feasible matching $M^*$ in the stream.\n\\[\nW(M^*) \\leq (1+\\alpha)\\cdot(d+(d-1)/\\alpha)\\cdot W(M).\n\\]",
+      "leanDeclaration": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main",
+      "leanStatement": "theorem formalization5reinstadtleresa25h_main\n    (hprior : Prior) {V I : Type} [DecidableEq V] [DecidableEq I]\n    (d : ℕ) (hd : 1 ≤ d) (alpha : ℝ) (halpha : 0 < alpha)\n    (edge : I → Finset V) (hne : ∀ i, (edge i).Nonempty)\n    (hcard : ∀ i, (edge i).card ≤ d)\n    (wt : I → ℝ) (hw : ∀ i, 0 < wt i)\n    (stream : List I) (hstream : stream.Nodup) :\n    IsMatchingOfStream edge stream (run edge wt alpha stream).M ∧\n      ∀ Mstar : Finset I,\n        IsMatchingOfStream edge stream Mstar →\n          W wt Mstar ≤\n            (1 + alpha) * (((d : ℝ) - 1) / alpha + (d : ℝ)) *\n              W wt (run edge wt alpha stream).M",
+      "verdict": "formalized",
+      "why": "The selected declaration at lean/Formalization5ReinstadtlerEsa25H/Model/Theorem.lean:120 proves the requested blog guarantee on its stated positive-rank domain. For arbitrary vertex and edge-index types, positive real weights, nonempty edges of size at most d, a duplicate-free finite stream and every positive real α, the deterministic fold returns a feasible stream matching M and establishes the displayed inequality for every feasible stream matching M*. Both conjuncts concern the identical final state. The order of the two summands in the factor is immaterial. The theorem requires no optimality, attained maximum rank, positive output weight or nonempty stream.\n\nThe algorithm correspondence follows from the supplied pseudocode at target.tex:467–494. Interpret each nonempty vertex reference as the unique current matching edge containing that vertex. Under pairwise disjointness, the union of references on an arriving edge is precisely Lean's filtered conflict set, with each conflicting edge counted once. The pseudocode clears each old conflicting edge on its first encountered vertex. Its other references have then been cleared, and no other old edge can clear a vertex already assigned to the incoming edge. The resulting matching is exactly (M ∖ C) ∪ {e}. Rejection leaves it unchanged. Nonemptiness ensures every selected edge appears in the final union of references. This establishes the mathematical correspondence directly from the transition rules. A separate Lean simulation theorem for the reference array is not supplied.\n\nThe proof supports arbitrary positive integer upper bounds d. Analysis/QualityProof.lean:757–905 establishes a prefix invariant using only the cardinality upper bound and derives the final factor from αW(D) ≤ W(M) and the bound on the seen comparison edges. At line 906 the proof uses M* ⊆ stream.toFinset to recover all of M*. Analysis/TheoremProof.lean:25 assembles this result with structural correctness. Neither an edge of size exactly d nor the manuscript's trail argument is required.\n\nGate 2 is supported by the supplied successful Lake build, zero direct sorry warnings across 14 checked files, current declaration receipts and the exact compiler answer [propext, Classical.choice, Quot.sound]. The older comment claiming sorryAx is stale. The supplied compiler diagnostics confirm both model-closure checks. The partial definitions flagged in the inventory are metaprogramming or recovery utilities, with no identified role in the mathematical statement or proof. I reviewed these supplied observations without rerunning Lean. The axiom check can be reproduced from lean/ with `lake env lean Formalization5ReinstadtlerEsa25H/Model/Theorem.lean`.\n\nGate 3 is not applicable. The program is deterministic and the selected claim contains no probability or resource guarantee. The separate manuscript's unrestricted empty-edge domain, complexity claims and optimized parameter choice are outside this comparison.",
+      "mismatches": [
+        {
+          "paperSide": "The blog says each hyperedge contains between 1 and d vertices. It does not separately specify the domain of d for an empty input.",
+          "leanSide": "The explicit binder `(d : ℕ) (hd : 1 ≤ d)` uses the conventional positive integer rank bound. This follows from the size constraints whenever any edge exists. If d = 0 is permitted for an empty edge family under a purely vacuous reading, that degenerate instance is excluded from the declaration, although its inequality is trivially 0 ≤ 0. This is a modelling boundary, not a failure of the positive-rank guarantee.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The original hypergraph definition at target.tex:165–167 describes a set of hyperedges. The blog requires that each hyperedge appears only once.",
+          "leanSide": "`edge : I → Finset V` and `stream.Nodup` distinguish edge identities. Different indices may have identical vertex sets. This permits additional inputs and covers ordinary simple hypergraphs by indexing their edges directly. The positivity and size assumptions apply to every index, including unused indices. Choosing the index type to consist of the stream's edges recovers the requested input domain.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The algorithm at target.tex:467–494 stores per-vertex references and returns their union.",
+          "leanSide": "`State.M` represents the matching directly. `State.D` additionally records removed indices, but neither the acceptance condition nor the update of M reads D. The extra history is proof instrumentation and does not change the returned matching. This representation does not establish the paper's separate space bound.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The pseudocode tests `\\weight(e)\\geq(1+\\alpha)\\cdot\\Phi_e`, while the subsequent prose says “larger than”.",
+          "leanSide": "`Program.step` uses the non-strict comparison from the displayed algorithm. At α = 1, an incoming edge of weight 2 conflicting with one edge of weight 1 is accepted. A strict interpretation of the prose would reject it. The selected algorithm is the displayed pseudocode.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The blog presupposes that M is the returned matching and states its weight guarantee.",
+          "leanSide": "The first conjunct independently proves feasibility and stream membership of the returned M. This makes the presupposition explicit and strengthens the guarantee.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "comparison.tex:5–10, comparison:blog-swap",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:120–134 gives the exact coefficient and universal comparison quantifier, additionally proves output feasibility, and permits distinct edge identities with equal vertex sets. Every positive integer upper bound d is supported. This is the sole statement in the supplied comparison inventory. There are no missing target statements. The original manuscript's per-survivor trail claim is superseded as a proof technique by the aggregate prefix invariants and is not an additional comparison target.",
+        "headlineDependsOnIt": true
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_correct_matching",
+        "file": "lean/Formalization5ReinstadtlerEsa25H/Model/Theorem.lean",
+        "claims": "For every admissible input, the M component of the final fold consists of stream edges whose vertex sets are pairwise disjoint.",
+        "paperSays": "comparison.tex:6 says “Let $M$ be the matching returned by the algorithm”. The original definition at target.tex:172 requires that “all (hyper-)edges in $M$ are pairwise disjoint”. The algorithm returns the union of the final vertex references.",
+        "verdict": "agrees",
+        "why": "`IsMatchingOfStream` is exactly `M ⊆ stream.toFinset ∧ PairwiseDisjoint edge M`. Analysis/MatchingProof.lean:35–145 proves both properties by induction over the actual fold. The numerical and duplicate-free assumptions are unnecessary for this structural fact but are already present in the selected domain. This public theorem is a separate wrapper around the proof used by the capstone.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_correct_quality",
+        "file": "lean/Formalization5ReinstadtlerEsa25H/Model/Theorem.lean",
+        "claims": "For every admissible stream and every feasible finite matching Mstar drawn from that stream, its summed weight is at most (1 + α)((d − 1)/α + d) times the summed weight of the final matching.",
+        "paperSays": "comparison.tex:6–9 says “the following bound holds for every feasible matching $M^*$ in the stream” and displays `W(M^*) \\leq (1+\\alpha)\\cdot(d+(d-1)/\\alpha)\\cdot W(M).`",
+        "verdict": "agrees",
+        "why": "`W` is definitionally the finite sum of weights. The coefficient is identical by commutativity of real addition. The proof handles every positive α and every positive integer size bound d, including d = 1, where the coefficient becomes 1 + α. At d = 2 and α = 1 it gives 6, as in the blog. The separate public wrapper has the same quality conclusion as the second conjunct of the capstone.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main",
+        "file": "lean/Formalization5ReinstadtlerEsa25H/Model/Theorem.lean:120–134",
+        "claims": "For all admissible indexed weighted hyperedge streams and positive swap parameters, the concrete run returns a feasible matching and simultaneously satisfies the stated approximation bound against every feasible stream matching.",
+        "paperSays": "comparison.tex:6–9 requires positive weights, sizes between 1 and d, single appearances, α > 0 and `W(M^*) \\leq (1+\\alpha)\\cdot(d+(d-1)/\\alpha)\\cdot W(M)` for every feasible matching. The release blog states the same guarantee.",
+        "verdict": "stronger",
+        "why": "The complete requested inequality is present, together with an explicit feasibility guarantee. The paper-stated assumptions correspond to `halpha`, `hne`, `hcard`, `hw` and `hstream`. The rank convention is recorded separately. `Prior` is a fieldless proposition constructible by `⟨⟩`, so it grants no mathematical result. Decidable equality on V and I and the real-order decision used by the program are computational modelling requirements available classically. No additional input invariant is assumed. `runPrefix []` initializes both sets to empty, the first positive-weight edge is accepted against zero conflict weight, `run` processes the complete list, and `SwapSet` is definitionally its M projection. The empty stream gives 0 ≤ 0. The surplus warning from Meta/Audit.lean:24 concerns the two public component wrappers and `SwapSet`, which the headline expresses directly through the underlying proof pair and run projection. The broader check in Model/Theorem.lean includes those wrappers as seeds and succeeds. Neither finding changes the theorem. The successful seal checks concern program definitions and do not establish machine execution over arbitrary exact real comparisons or any resource bound. The nonempty-edge restriction is essential to the direct reference-array correspondence. For example, in the separate unrestricted manuscript domain, take a weight-2 empty edge and a weight-1 singleton, d = 1 and α = 1. The array returns only the singleton, whereas both edges form a feasible matching of weight 3, exceeding the bound 2. The blog expressly excludes this instance, so it produces no defect in the selected result.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "(hprior : Prior)",
+        "where": "Model/Theorem.lean:120 and Model/Prior.lean, Formalization5ReinstadtlerEsa25H.Prior",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No mathematical obligation. The declaration `structure Prior : Prop where` has zero fields and is inhabited by `⟨⟩`. The binder can be eliminated or discharged immediately."
+      },
+      {
+        "assumption": "[DecidableEq V] [DecidableEq I]",
+        "where": "Model/Theorem.lean:120 and the finite-set operations in Model/Prelude.lean and Model/Program.lean",
+        "kind": "typeclass",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "These supply equality decisions for vertices and edge identities. Classical instances suffice for arbitrary types. Removing the explicit instances would require supplying them locally and would introduce no mathematical restriction."
+      },
+      {
+        "assumption": "(d : ℕ) (hd : 1 ≤ d)",
+        "where": "Model/Theorem.lean:120, with uses in Analysis/QualityProof.lean:333,563,836",
+        "kind": "binder",
+        "classification": "should-be-discharged-internally",
+        "severity": "note",
+        "fix": "The comparison statement says each hyperedge contains between 1 and d vertices. For any existing edge, nonemptiness and the cardinality bound imply 1 ≤ d. For an empty edge family with d = 0, those hypotheses are vacuous and the requested inequality still reads 0 ≤ 0. To cover that literal boundary, split on d = 0, discharge the empty-stream case directly, and apply the existing theorem otherwise. No change is needed under the conventional positive-integer interpretation of d."
+      },
+      {
+        "assumption": "(alpha : ℝ) (halpha : 0 < alpha)",
+        "where": "Model/Theorem.lean:120 and comparison.tex:6",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The source explicitly says “For a swap parameter $\\alpha>0$”. Lean permits every positive real parameter."
+      },
+      {
+        "assumption": "(hne : ∀ i, (edge i).Nonempty) (hcard : ∀ i, (edge i).card ≤ d)",
+        "where": "Model/Theorem.lean:120 and comparison.tex:6",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. These express “contains between $1$ and $d$ vertices”. No edge must attain d. Taking I to be the edge family gives exactly the requested domain."
+      },
+      {
+        "assumption": "(hw : ∀ i, 0 < wt i)",
+        "where": "Model/Theorem.lean:120 and comparison.tex:6",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The source explicitly requires that “each hyperedge has positive weight”."
+      },
+      {
+        "assumption": "(hstream : stream.Nodup)",
+        "where": "Model/Theorem.lean:120 and comparison.tex:6",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. This encodes “appears only once in the stream” using edge identities. The model additionally permits distinct identities with identical vertex sets, which does not exclude simple hypergraphs."
+      },
+      {
+        "assumption": "IsMatchingOfStream edge stream Mstar",
+        "where": "Model/Theorem.lean:120 and Model/Prelude.lean, Formalization5ReinstadtlerEsa25H.IsMatchingOfStream",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The source quantifies over “every feasible matching $M^*$ in the stream”. Lean requires precisely stream membership and pairwise vertex disjointness, with no optimality assumption."
+      },
+      {
+        "assumption": "[DecidableRel (· ≤ · : ℝ → ℝ → Prop)]",
+        "where": "Model/Program.lean, Program.step, Program.runPrefix, Program.run and Program.SwapSet",
+        "kind": "definition-argument",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "The instance supplies the branch decision for exact real comparison and is synthesized in the headline. It imposes no additional mathematical hypothesis. The generic definitions could instead use a local classical decision, at the expense of noncomputable definitions."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "The selected declaration is Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main at lean/Formalization5ReinstadtlerEsa25H/Model/Theorem.lean:120. The assessment concerns the independent comparison claim, comparison:blog-swap, rather than the unrestricted manuscript lemma.",
+      "The comparison statement at comparison.tex:6–9 reads “Let $M$ be the matching returned by the algorithm and $W(M)$ its total weight. Suppose each hyperedge has positive weight, contains between $1$ and $d$ vertices, and appears only once in the stream. For a swap parameter $\\alpha>0$, the following bound holds for every feasible matching $M^*$ in the stream. \\[ W(M^*) \\leq (1+\\alpha)\\cdot(d+(d-1)/\\alpha)\\cdot W(M). \\]” Lean concludes `IsMatchingOfStream edge stream (run edge wt alpha stream).M ∧ ∀ Mstar : Finset I, IsMatchingOfStream edge stream Mstar → W wt Mstar ≤ (1 + alpha) * (((d : ℝ) - 1) / alpha + (d : ℝ)) * W wt (run edge wt alpha stream).M`. The factors agree by commutativity of addition. Lean also proves feasibility of the output.",
+      "The explicit binders and compiler-reported signature agree. V and I are arbitrary types, edge maps identities to finite vertex sets, wt gives real weights, and stream is an arbitrary finite list. No Fintype, Nonempty typeclass, Fact instance, stream nonemptiness, positive output weight, maximum-size witness, optimal comparator or additional order hypothesis occurs. The universal edge conditions apply to all of I. Any stream-only instance can use its own edge family as I.",
+      "Arbitrary positive natural upper bounds d are supported directly. Analysis/QualityProof.lean:220 bounds the weighted intersection sum using only `(edge i).card ≤ d`, and chargeSum_le at line 836 uses that bound and `alpha * W wt s.D ≤ W wt s.M`. Neither step needs an edge of size exactly d. The empty stream is covered for every d ≥ 1. The sole domain qualification is the d = 0 empty-family boundary described above.",
+      "The program matches the supplied SwapSet pseudocode at target.tex:467–494. It folds from `⟨∅, ∅⟩`, deduplicates conflicts with `M.filter (fun c => Meets edge c e)`, sums their weights once each and tests `if wt e ≥ (1 + alpha) * Phi wt edge s.M e then`. Acceptance replaces the conflicts with e, and rejection preserves the state. The non-strict comparison follows the displayed algorithm, despite the surrounding prose saying “larger than”.",
+      "The array representation and matching representation agree on this domain. Initially every reference is empty. In a matching, the distinct references at vertices of e are exactly the matching edges meeting e. Clearing all vertices of each such edge and assigning e at its vertices produces `(M \\ C) ∪ {e}`. Every retained edge has a vertex, so the final union of references recovers M. The extra history D never affects a branch or the M update. This correspondence follows directly from the supplied definitions and algorithm. A separate machine-checked array refinement theorem is not among the supplied declarations.",
+      "The comparison claim explicitly excludes empty hyperedges. This condition matters for the original array algorithm. With edges ∅ of weight 3 and {v} of weight 1, d = 1 and alpha = 1, the array can return only {v}, while the feasible matching containing both edges has weight 4, exceeding the advertised bound 2. This is outside the selected blog domain and is not an extra Lean assumption for this review.",
+      "Checked the enclosing variable declarations, structure constructors, definition arguments and auto-bound implicits. The variable block in Analysis/MatchingProof.lean:29 supplies types and decision instances for internal lemmas. It adds no hidden headline premise. State contains only the data fields M and D. Prior has no fields. The six fields of Analysis.Inv are established by Inv_runPrefix, including the two weight invariants, and are not assumed by the caller. No auto-bound proposition or borrowed theorem was found.",
+      "The proof uses an independent prefix-invariant argument covering all four membership and acceptance cases. The assembly in Analysis/TheoremProof.lean:25 invokes the matching and quality proofs directly. No claim about the manuscript's original charging argument, parameter optimization, running time or space complexity is needed for the selected result. The algorithm is deterministic, and the target contains no probability or resource claim.",
+      "The supplied host evidence reports a successful build of 1074 jobs, zero direct sorry warnings across 14 checked files, current transitive axiom receipts and successful program and statement closure checks. The actual #print axioms output supersedes the stale source comment predicting sorryAx. No custom axiom, sorry, admit, native_decide, implemented_by or unsafe dependency was identified in the selected proof. The partial and opaque declarations identified in the project belong to metaprogramming and recovery tooling, outside the selected mathematical statement and proof.",
+      "The single-headline surplus warning concerns the two companion theorem wrappers and Program.SwapSet. The selected theorem uses their proof-side owners and the definitionally identical `(run edge wt alpha stream).M` directly. The warning exposes extra audit-surface declarations without introducing an assumption or weakening the result.",
+      "The compiler observations were supplied for this snapshot. I reviewed their outputs and the source without independently rerunning the build. The axiom check can be reproduced from the Lean project directory with `lake env lean Formalization5ReinstadtlerEsa25H/Model/Theorem.lean`. No approval has been inferred from source comments."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem (comparison.tex:5–9) gives a deterministic inequality for “every feasible matching $M^*$ in the stream.” SwapSet (target.tex:467–494) processes edges “in arbitrary order” and accepts when “$\\weight(e)\\geq(1+\\alpha)\\cdot\\Phi_e$”. The order is an input, with no sampling law. Model/Program.lean defines Program.runPrefix by `p.foldl (step edge wt alpha) ⟨∅, ∅⟩`, and Program.step uses exactly `if wt e ≥ (1 + alpha) * Phi wt edge s.M e then`. The conflict set counts each intersecting matching edge once, and the replacement history D never influences acceptance. Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main (Model/Theorem.lean:120) bounds the weight of every feasible comparison matching against `(run edge wt alpha stream).M`. Its arbitrary positive real alpha and positive natural upper bound d are deterministic parameters. The proof uses `hcard : ∀ i, (edge i).card ≤ d` without requiring that d be attained. No probability, expectation, random tape, or distributional bridge is involved.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "SwapSet performs no continuous or discrete sampling. Real-valued weights and the swap parameter are supplied inputs."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "54f29550feca1c31c99e6efbac2f428b0e22f6b077bfd19dfce7cee21e752081",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "ee4d234b37fa4d65a8d1c6777bba7f4d650ddf61b071d63585bddf736a533b29",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "1c24b15637d81b5faa02ff63f5f61d2d5dfb91e1e393f5af4970f5ebeaa49a27",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of `comparison:blog-swap`\n\nThe selected Lean theorem proves the requested weight bound for every positive\ninteger rank bound $d$ and every real $\\alpha > 0$. It also proves that the\nsame run returns a feasible matching drawn from the stream. The main evidence\nlimitation concerns the algorithm representation. The correspondence between\nLean's matching and the paper's vertex references follows from the transition\nrules, but the supplied Lean declarations contain no separate proof of that\ncorrespondence.\n\nThe selected declaration is\n`Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main`\nat `lean/Formalization5ReinstadtlerEsa25H/Model/Theorem.lean:120–134`.\nThe comparison target is `comparison.tex:5–10`.\n\n## Mathematical scope\n\nFor every feasible stream matching $M^*$, the theorem gives\n\n$$\nW(M^*) \\leq (1+\\alpha)\\bigl(d+(d-1)/\\alpha\\bigr)W(M).\n$$\n\nLean reverses the order of the two summands in the coefficient. Both\nconjuncts use `(run edge wt alpha stream).M`. The comparison matching need\nonly consist of pairwise disjoint stream edges. It need not be optimal.\n\nThe proof uses invariants over stream prefixes in\n`Analysis/QualityProof.lean:757–906`. It bounds the weight of removed edges\n$D$ by $\\alpha W(D) \\leq W(M)$ and accounts for comparison edges seen so far.\nAt the end, stream membership ensures that all of $M^*$ has been counted.\nThis argument uses only the upper bound on edge size. No edge must attain\n$d$, and the proof does not rely on the manuscript's per-survivor trail\nargument.\n\nLean distinguishes edge identities from vertex sets. `stream.Nodup` prevents\nan identity from appearing twice, while distinct identities may have identical\nvertex sets. The positive-weight and size conditions apply to every index,\nincluding unused ones. Taking the stream's edges as the index type recovers\nthe ordinary simple-hypergraph setting.\n\nThe explicit premise `1 ≤ d` follows from the size conditions whenever an\nedge exists. Lean covers the empty stream for every $d \\geq 1$. If the blog\nis read as allowing $d = 0$ for an empty edge family, that instance lies\noutside the declaration. Its inequality is $0 \\leq 0$.\n\n## Correspondence with SwapSet\n\nIn the pseudocode at `target.tex:467–494`, each occupied vertex refers to\nits unique current matching edge. Pairwise disjointness makes the distinct\nreferences on an arriving edge exactly the conflicts that Lean filters from\n`State.M`. Both representations count each conflicting edge's weight once.\n\nOn acceptance, the pseudocode clears each conflicting edge's references at\nits first encounter. No other old matching edge can clear a vertex already\nassigned to the incoming edge. This gives the same update as removing the\nconflicts from $M$ and inserting the incoming edge. Rejection leaves $M$\nunchanged. Every selected edge is nonempty, so the final union of references\nrecovers the entire matching. This last step would break for empty edges,\nwhich the blog excludes.\n\n`Program.step` follows the displayed pseudocode's non-strict comparison,\ndespite the surrounding prose saying “larger than”. At $\\alpha = 1$, an edge\nof weight 2 conflicting with one edge of weight 1 is accepted. `State.D`\nrecords removals for the proof and affects neither acceptance nor the update\nof `State.M`.\n\nStream order is an input to a deterministic fold. There is no probabilistic\nclaim. The selected theorem establishes no running-time or space bound,\nparameter optimization, or machine execution guarantee for exact real\ncomparisons.\n\n## Kernel proof evidence\n\nFor the selected declaration, the supplied compiler output reports exactly\n`[propext, Classical.choice, Quot.sound]`. This supersedes the stale source\ncomment predicting `sorryAx`. The supplied snapshot also records a successful\nLake build, zero direct `sorry` warnings across 14 checked files, and\nsuccessful program and statement closure checks. The readers reviewed these\noutputs without independently rerunning Lean. The axiom result applies only\nto the selected theorem and does not certify every declaration in its files\nor imports.\n\n`Prior` has no fields and is inhabited by `⟨⟩`. The equality and real-order\ndecisions are available classically. The proof establishes its prefix\ninvariants internally. None of these introduces an additional mathematical\npremise for the caller.\n\nThe surplus warning concerns two public component wrappers and `Program.SwapSet`.\nThe selected theorem uses the underlying proofs and the run's `M` projection\ndirectly. The partial and opaque declarations identified elsewhere belong to\nmetaprogramming and recovery utilities, with no identified role in this proof.\n\n## Follow-up\n\nNo change is needed under the conventional positive-integer reading of $d$.\nIf coverage of the vacuous $d = 0$ instance is intended, split on $d = 0$,\nprove the empty-stream inequality directly, and apply the existing theorem\nin the positive case.\n\nTo reproduce the axiom check, run this command from `lean/`.\n\n```sh\nlake env lean Formalization5ReinstadtlerEsa25H/Model/Theorem.lean\n```",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:comparison:blog-swap",
+      "paperDigest": "19a2f99ba766",
+      "declaration": "Formalization5ReinstadtlerEsa25H.formalization5reinstadtleresa25h_main",
+      "sourceFingerprint": "sha256:78625e1a77f6c139b089a95708ac8d71a03da1a2f613b522622066706b0f6f60",
+      "compilerContextFingerprint": "sha256:296f403b89e0951949ce957ab9ef0a763666bfd4689c1dc9ce69255486719029"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

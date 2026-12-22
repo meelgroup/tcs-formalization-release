@@ -1,0 +1,6 @@
+import Formalization37PertsevaCav25Smt.Model.Theorem
+
+open Formalization37PertsevaCav25Smt
+
+#check (formalization37pertsevacav25smt_soundness ⟨⟩)
+#print axioms Formalization37PertsevaCav25Smt.formalization37pertsevacav25smt_soundness

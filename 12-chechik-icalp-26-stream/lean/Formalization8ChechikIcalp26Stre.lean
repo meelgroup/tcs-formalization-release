@@ -1,0 +1,1 @@
+import Formalization8ChechikIcalp26Stre.Model.Theorem

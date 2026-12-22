@@ -1,0 +1,390 @@
+{
+  "generatedAt": "2026-12-17T05:14:56.826Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t4",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "thm:GrayKN",
+    "body": "~\\label{thm:GrayKN}\nThe algorithm {\\sc GenS} generates a pivot Gray code for the spanning trees of $K_n$.",
+    "start": {
+      "file": "main.tex",
+      "line": 499
+    },
+    "end": {
+      "file": "main.tex",
+      "line": 501
+    },
+    "sectionPath": [
+      "Pivot Gray codes for spanning trees of complete graphs.",
+      "Pivot Gray code construction."
+    ]
+  },
+  "selectedHeadline": "Formalization77LiuSoda26Gray.gens_pivotGrayCode",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "main.tex:499–501, thm:GrayKN\n~\\label{thm:GrayKN}\nThe algorithm {\\sc GenS} generates a pivot Gray code for the spanning trees of $K_n$.",
+      "leanDeclaration": "Formalization77LiuSoda26Gray.gens_pivotGrayCode",
+      "leanStatement": "theorem gens_pivotGrayCode (hprior : Prior) (n : ℕ) (hn : 1 ≤ n) (sel : SiblingSelector n)\n    (hsel : SiblingSelectorSpec sel) :\n    IsPivotGrayCode ((gensListing n sel).map ParentMap.toGraph) :=\n  ⟨gens_isTree hprior n hn sel hsel, gens_complete hprior n hn sel hsel,\n    gens_nodup hprior n hn sel hsel, gens_pivot hprior n hn sel hsel⟩",
+      "verdict": "formalized",
+      "why": "For every positive natural number n and every admissible sibling-selection function, Lean proves that the undirected graphs printed by the concrete GenS run are trees, include every tree on Fin n, contain no repetitions, and form a chain of single-edge exchanges sharing an endpoint. Prior has no fields. This matches thm:GrayKN under the paper's operational description of GenS, with the implementation choices detailed below. The paper explicitly permits alternative suitable underlying Gray listings. Its proof at main.tex:503–507 requires that each tree appears exactly once and consecutive trees differ by a single pivot. All four conjuncts concern the same list. Every simple graph on Fin n is a spanning subgraph of the complete graph on those vertices. The order-preserving relabelling sends paper vertex 1 to Lean vertex 0. The selector requirement expresses the paper's case-(b) choice, and a selector taking the first positive position witnesses that the requirement is satisfiable. The positive domain follows from the specified initial root and word. No resource bound, cyclicity, or probability claim occurs in the requested theorem. Gate 2 is supported by the supplied successful Lake build, zero direct sorry warnings across 15 checked files, the current exact axiom answer [propext, Classical.choice, Quot.sound], and the successful statement closure check over 42 project constants. The four surplus warnings concern component theorems used directly by the headline proof. The partial definitions are audit or recovery tooling, outside its mathematical statement and proof. Gate 3 is not applicable because the program is deterministic for fixed sel. I reviewed the supplied source and compiler evidence without rerunning the build. The axiom answer can be reproduced from lean/ with `lake env lean Formalization77LiuSoda26Gray/Model/Theorem.lean`. The verdict concerns the mathematical algorithm described by the paper. Literal execution of every printed pseudocode line or the supplied appendix Python is a distinct issue, documented below.",
+      "mismatches": [
+        {
+          "paperSide": "The theorem gives no explicit lower bound on n. The setup specifies a tree rooted at vertex 1 and the initial call GenS({1,…,n}, 10^{n-1}) at main.tex:474–496.",
+          "leanSide": "`(n : ℕ) (hn : 1 ≤ n)` makes the implicit domain explicit. This is a paper-stated setup requirement. At n = 0 there is no vertex 1 and the specified initial word is undefined in the paper. Lean's totalized listing returns [] there. The cases n = 1 and n = 2 are covered.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 1, main.tex:466,492, permits `c_j ∈ C` where `b_j > 0`, leaving the choice open.",
+          "leanSide": "`(sel : SiblingSelector n) (hsel : SiblingSelectorSpec sel)` universally quantifies over functions of the current parent map, ordered C and new word. The positive-position requirement is paper-stated. Requiring the selector to satisfy it even on unreachable arguments is a modelling artifact that can be discharged by selecting the first positive entry, with an arbitrary default when none exists. The theorem does not separately establish equivalence to a particular history-dependent linked-list implementation.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "No separate prior-result hypothesis occurs in thm:GrayKN.",
+          "leanSide": "`(hprior : Prior)` is a modelling artifact. `structure Prior : Prop where` has zero fields and is inhabited by `⟨⟩`. No mathematical result is granted through it.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 1 writes NextK both in the guard and in the assignment. The prose says it iteratively updates the word, and the appendix uses `next(K)` followed by `for t_l, idx in K:`.",
+          "leanSide": "`nextKSteps := (genKListing k j α).tail` and the fold in `gensAux` consume one successor per iteration. This implements the prose and iterator convention. Two destructive advances would skip configurations, already for the binary listing 10, 11, 01.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 1 writes the new parent before Lift. The appendix instead saves the old parent, detaches the old child, calls `lift_node(C[idx[1]])`, and reattaches the new child.",
+          "leanSide": "`branchUpdate` implements the appendix order using `Function.update (lift (Function.update π c0 none) c1) c1 temp`. The ordering is significant because overwriting c1's pointer first loses the old ancestor path. `liftAux_spec`, `bu_swap`, and `swap_pivot` establish the intended rerooting and pivot semantics.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 2 appends changed indices to δ without explicitly removing a repeated index. The appendix contains `if len(idx) > 1 and idx[0] == idx[1]: idx.pop()`. The prose describes δ as the positions changed between emitted strings.",
+          "leanSide": "`genKEmit` drops the repeated position. In base 3 with a one-digit start 1, the internal traversal 1, 0, 2 emits 1, 2. The raw change log would contain the same index twice and incorrectly invoke case (d). Lean implements the appendix normalization and the stated changed-position semantics.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper gives the binary example starting at 11 as `11, 01, 10` and discusses rotating cyclic listings. Algorithm 2 leaves some initialization implicit. The appendix initializes directions by `d = [1 if a != 1 else -1 for a in alpha]`.",
+          "leanSide": "`genKListing` uses that direction rule and the initial digit sum. For binary 11 it emits 11, 10, 01. This differs from the printed example but satisfies the paper's three requirements for the underlying listings. The selected theorem does not prescribe a unique output order.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "Algorithm 2 explicitly reduces the new digit modulo k. In the supplied appendix text the line `a_a = (alpha[i_] + d[i_] + k_list[i_] + 1)` has no visible modular reduction.",
+          "leanSide": "`genKAdvance` performs `% (k : ℤ)` as Algorithm 2 requires. Without reduction, even the binary transition from 1 with direction −1 would produce 2. The supplied appendix text therefore cannot establish literal Python equivalence. The mathematical GenK update is explicit in Algorithm 2 and is proved directly in Lean.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "lem:exhaust (main.tex:331)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization77LiuSoda26Gray.Analysis.GensCompleteProof.gensAux_complete",
+        "verdict": "superseded",
+        "note": "Analysis/GensComplete.lean:1970 proves coverage for each compatible target parent map. Together with genK_contract at line 1744, GensNodupProof.genKListing_nodup, levelWord_of_graph_eq and gensAux_nodup, this establishes exhaustive, disjoint recursive blocks. The paper's general necessity formulation is bypassed. A level word can occur in multiple output trees within one block, so exactly once must refer to visiting the block.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:diff (main.tex:350)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization77LiuSoda26Gray.Analysis.GensPivotProof.step_eqOrPivot",
+        "verdict": "specialized",
+        "note": "Analysis/GensPivot.lean:336, with single_eqOrPivot at 103, swap_pivot at 152, GensCompleteProof.bu_step at 1820 and GensIsTreeProof.branch_ok, treats the concrete updates for valid nonzero new words. The literal lemma needs this validity condition. On K₂, changing t₁ = 1 to 0 leaves no possible rooted spanning tree. The algorithm excludes that boundary internally. Graph distinctness removes the equality alternative in the final chain.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "alg:spanning_complete (main.tex:439)",
+        "kind": "algorithm",
+        "leanDeclaration": "Formalization77LiuSoda26Gray.Program.gensAux",
+        "verdict": "exact",
+        "note": "Model/Program.lean:295–315, entered by gensListing at 330. Implements the ordered split, print base case, current level encoding, first recursive block, successive word updates and recursive blocks with the returned parent map threaded through them. Correspondence uses the prose and appendix interpretations of NextK and Lift recorded above.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:GrayKN (main.tex:499)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization77LiuSoda26Gray.gens_pivotGrayCode",
+        "verdict": "exact",
+        "note": "Model/Theorem.lean:82–86 proves all four required properties of the concrete undirected output listing for n ≥ 1 and every admissible sibling selector. The empty Prior contributes no assumption.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "t5 (main.tex:520)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The paper uses reflectability for k > 2 to justify GenK. Lean proves properties of the actual recursive digit sweeps directly, including genKVisit_Z, genKVisit_shape and genKVisit_cover. No reflectable-language theorem is needed in the Lean proof.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "alg:k-ary (main.tex:543)",
+        "kind": "algorithm",
+        "leanDeclaration": "Formalization77LiuSoda26Gray.Program.genKVisit",
+        "verdict": "partial",
+        "note": "Model/Program.lean:181–212 implements the recursive k-way sweep, direction updates, modulo arithmetic, sum check and emitted words. genKListing initializes the state and genKEmit normalizes repeated indices following the appendix. This is a concrete completion of the algorithm, with the documented differences from the literal change log and one printed example.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:genk_gc (main.tex:595)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization77LiuSoda26Gray.Analysis.GensCompleteProof.genK_contract",
+        "verdict": "partial",
+        "note": "Analysis/GensComplete.lean:1744 proves a chain of Shape transitions along with start, validity and coverage. Shape at line 373 permits agreement at the designated position and permits a swap carrying any common positive symbol. GensNodupProof.genKListing_nodup excludes repeated words. The fresh_emit proof at line 1468 establishes k = 2 and symbol 1 for distinct-position swaps, but the exported Shape contract forgets that restriction. The selected tree theorem needs only the common positive symbol and proves strict pivots.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:gens_complexity (main.tex:620)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Constant amortized time and O(n²) space are separate claims. The selected theorem has no cost bound. Its list-producing program materializes listings and does not certify the optimized implementation's resource usage.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t9 (main.tex:645)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Cayley's formula is a separate enumeration theorem. The selected proof establishes exhaustive uniqueness without deriving n^(n−2).",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:kg-ary (main.tex:761)",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "GenMR handles mixed radices for general graphs. The selected algorithm uses uniform base |P|+1.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t11 (main.tex:796)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Reflectability of mixed-radix strings belongs to the general-graph extension.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:genk_gcg (main.tex:823)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The transition theorem for GenMR is independent of the complete-graph GenK proof.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:spanning_general (main.tex:925)",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "GenG introduces connected-component processing and graph-dependent parent lists.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:spanning_general2 (main.tex:954)",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "GenT implements the separate recursion across connected components.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t15 (main.tex:1008)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Edge-exchange correctness for general graphs is a separate theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t16 (main.tex:1046)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The quadratic time and space theorem in the GenG section is outside the requested correctness claim, including its printed complete-graph wording.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:bipartite_complexity (main.tex:1078)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Complete bipartite graph generation and its complexity are separate results.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:fan_complexity (main.tex:1097)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Fan graph generation and its complexity are separate results.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:wheel_complexity (main.tex:1101)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Wheel graph generation and its complexity are separate results.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "alg:spanning_complete_opt (appendix/appendix_optimization.tex:26)",
+        "kind": "algorithm",
+        "verdict": "out-of-scope",
+        "note": "The optimized GenS uses a counter, parent-index hash table and linked active-sibling structure. Lean formalizes the original mathematical GenS, with some operational details clarified by the appendix. It supplies no refinement theorem for this optimized interface.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization77LiuSoda26Gray.gens_isTree",
+        "file": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:56",
+        "claims": "For every n ≥ 1 and admissible selector, every graph obtained by converting a printed parent map to an undirected graph is a tree. The Prior argument is empty.",
+        "paperSays": "main.tex:477–478 states that when the rooted tree includes all n vertices, “the algorithm prints the spanning tree and returns.” The introduction defines a spanning tree as a subgraph that “includes all vertices of G and forms a tree.”",
+        "verdict": "agrees",
+        "why": "The graph type fixes the full vertex set Fin n. ParentMap.toGraph uses SimpleGraph.fromRel, and rooted_isTree establishes connectivity and the tree edge count. initial_callInv and gensAux_ok establish the required rootedness for every printed map. No validity condition is imposed on the input beyond the positive size and the paper's sibling rule.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization77LiuSoda26Gray.gens_complete",
+        "file": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:62",
+        "claims": "For every n ≥ 1 and admissible selector, every simple graph on Fin n satisfying IsTree belongs to the converted output list.",
+        "paperSays": "main.tex:504–506 says “each spanning tree of $K_n$ appears exactly once in the listing” and argues by contradiction that no tree is missing.",
+        "verdict": "agrees",
+        "why": "tree_parentMap at Analysis/GensComplete.lean:2073 constructs a rooted representation of any target tree. gensAux_complete at line 1970 proves coverage using the concrete GenK listing. The graph quantifier ranges over all labelled spanning trees of K_n. The proof establishes C.length + 1 ≤ V.length at nonterminal calls, so the initial fuel n suffices.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization77LiuSoda26Gray.gens_nodup",
+        "file": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:68",
+        "claims": "For every n ≥ 1 and admissible selector, the list after conversion to undirected graphs contains no duplicate entries.",
+        "paperSays": "main.tex:504 requires that “each spanning tree of $K_n$ appears exactly once in the listing.”",
+        "verdict": "agrees",
+        "why": "The Nodup property is checked after ParentMap.toGraph. genKListing_nodup establishes distinct level words, levelWord_of_graph_eq separates recursive blocks by their undirected graphs, and gensAux_nodup propagates uniqueness. This supplies the at-most-once argument that the paper's missing-tree contradiction alone does not establish.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization77LiuSoda26Gray.gens_pivot",
+        "file": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:75",
+        "claims": "For every n ≥ 1 and admissible selector, every consecutive pair of converted output graphs differs by deleting an existing edge and inserting a previously absent edge with a common endpoint.",
+        "paperSays": "main.tex:241–242 defines a pivot Gray code by requiring “that the removed and added edges share a common vertex.” Main.tex:504 says “consecutive spanning trees differ by a single pivot change.”",
+        "verdict": "agrees",
+        "why": "IsPivot requires `T'.edgeSet = insert f (T.edgeSet \\ {e}) ∧ ∃ v : Fin n, v ∈ e ∧ v ∈ f`, with e present and f absent. swap_pivot proves that rerooting preserves other undirected edges. gensAux_chain records both the first printed map and the last returned map, ensuring cross-block adjacency. gens_pivot_proof at Analysis/GensPivot.lean:509 uses graph-level Nodup to eliminate equality. No last-to-first pivot is required.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization77LiuSoda26Gray.gens_pivotGrayCode",
+        "file": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:82",
+        "claims": "For every positive n and every sibling selector satisfying the positive-entry specification, the undirected output of gensListing consists exactly once of all trees on Fin n, with consecutive entries related by IsPivot. Prior is an empty proposition structure.",
+        "paperSays": "main.tex:499–501, thm:GrayKN, states “The algorithm {\\sc GenS} generates a pivot Gray code for the spanning trees of $K_n$.” Main.tex:496 specifies the initial call with all vertices and $10^{n-1}$.",
+        "verdict": "agrees",
+        "why": "The entry point executes `gensAux sel n (List.finRange n) (initialWord n) (initialParentMap n)` and takes the printed list. The path initialization, ordered split, recursive calls, updates and final output projection are explicit. The one-vertex case prints once, and the two-vertex case has no successor word. The auxiliary GenK and Lift contracts and reachable index bounds are established in the supplied proofs. The four component declarations are direct proof dependencies despite the type-based surplus warning. The exact compiler axiom answer contains only the ambient defaults. The implementation differences recorded in the headline preserve the paper's mathematical GenS semantics. No selected-theorem validity question remains open on the supplied evidence.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "hprior : Prior",
+        "where": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:82 and Model/Prior.lean, `structure Prior : Prop where`",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "Prior has zero fields and is discharged by ⟨⟩. The binder can be removed without proving any additional mathematical result."
+      },
+      {
+        "assumption": "hn : 1 ≤ n",
+        "where": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:82",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "The numerical restriction is implicit in the paper's rooted construction. Main.tex:476 specifies vertex 1 as root and main.tex:496 initializes GenS on {1,…,n} with 10^{n−1}. State n ≥ 1 explicitly in the mathematical restatement. At n = 0 the prescribed root does not exist. The theorem covers n = 1 and n = 2."
+      },
+      {
+        "assumption": "sel : SiblingSelector n, with the case-(b) obligation to select a position having a positive digit",
+        "where": "lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:82–83, Model/Prelude.lean, `SiblingSelector` and `SiblingSelectorSpec`, and Model/Program.lean, `branchUpdate`",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "Algorithm 1, main.tex:466 and 492, requires choosing `c_j ∈ C` where `b_j > 0`. Lean quantifies over admissible deterministic selection functions. No additional graph hypothesis is needed."
+      },
+      {
+        "assumption": "SiblingSelectorSpec requires the positive-digit selection rule for every π, C and t containing a positive digit, including unreachable arguments.",
+        "where": "lean/Formalization77LiuSoda26Gray/Model/Prelude.lean, `SiblingSelectorSpec`, inherited through hsel at Model/Theorem.lean:83",
+        "kind": "definition-argument",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "The global specification is stronger than the paper's requirement at actual calls. It is satisfiable by choosing the first positive position, with an arbitrary default when none exists. A concrete selector and its elementary specification proof would give a directly instantiated corollary. Alternatively, restrict the specification to reachable calls."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization77LiuSoda26Gray.gens_pivotGrayCode' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "The selected declaration is Formalization77LiuSoda26Gray.gens_pivotGrayCode.",
+      "The paper states at main.tex:499–501, “The algorithm {\\sc GenS} generates a pivot Gray code for the spanning trees of $K_n$.” The Lean statement at Model/Theorem.lean:82–84 reads `theorem gens_pivotGrayCode (hprior : Prior) (n : ℕ) (hn : 1 ≤ n) (sel : SiblingSelector n) (hsel : SiblingSelectorSpec sel) : IsPivotGrayCode ((gensListing n sel).map ParentMap.toGraph)`. Its conclusion covers tree validity, exhaustive coverage, graph-level uniqueness and consecutive single-edge exchanges sharing a vertex, all on the same listing.",
+      "Checked all five explicit binders and the definitions in the statement's closure. The four Analysis variable declarations introduce only `{n : ℕ}`. No additional mathematical instance binder, auto-bound proposition, input well-formedness proof or hidden assumption was found. Finite indexing and decidability are computational or supplied by the ambient library. The proof-local `[DecidablePred R]` in `liftAux_spec` does not reach the headline as a hypothesis.",
+      "Prior is empty. GenKState contains only the word, directions, digit sum, changed positions and accumulated outputs. No field grants a correctness result. Neither the paper's own lemmas nor a conjecture or external Gray-code theorem is assumed. The concrete GenK proof uses `genK_contract` and `genKListing_nodup`. The GenS proofs establish the recursive invariants, completeness, uniqueness and pivot transitions internally.",
+      "The paper's `lem:diff` at main.tex:350 needs a valid nonzero destination word. For K₂, changing the sole digit of t₁ = 1 to 0 would leave vertex 2 disconnected. Lean's `WordOK` excludes this case, and `genK_contract` establishes that restriction for emitted words. This repairs a subsidiary lemma's literal formulation without adding an assumption to the selected theorem.",
+      "Fuel and index fallbacks introduce no caller obligations. `gensAux_chain` and `gensAux_complete` establish the decreasing vertex-count bound, `bu_swap` and `swap_pivot` establish sufficient Lift fuel, and `bu_single` and `branch_ok` establish the relevant index bounds. These facts follow from the initial path and recursively maintained invariants.",
+      "The program resolves ambiguities in the paper by advancing NextK once per iteration, normalizing duplicate changed indices and detaching before lifting and reattaching in case (d). The latter order is supported by `spanning_level` in appendix/appendix_complete.tex. The binary start 11 yields 11, 10, 01 under the Lean recursion, whereas main.tex:612 gives 11, 01, 10. The supplied appendix text also omits the modulo operation in its displayed `a_a` assignment, while Algorithm 2 and Lean include it. The result establishes the requested Gray-code property for the concrete Lean construction. Exact reproduction of every illustrative order or the displayed Python listing is a separate claim. Approval provenance for these choices is unavailable.",
+      "The supplied compiler observations establish a successful 1360-job build, zero direct sorry warnings across 15 checked files, and the exact default axiom profile. No custom axiom, sorry, admit, native_decide, implemented_by, unsafe or opaque dependency was identified in the selected result. The four partial definitions belong to inspection and recovery tooling, outside the theorem's mathematical dependencies.",
+      "The supplied closure check reports `OK — the STATEMENT is under Model/ or an admitted module (42)`. The surplus warning concerns the four component theorems, which the capstone proof directly invokes. It reflects the distinction between statement closure and proof dependencies and adds no hypothesis.",
+      "The selected claim is deterministic and concerns correctness only. Probability semantics, cyclicity, the separate complexity theorem at main.tex:620, Cayley's formula and the general-graph extensions are outside its scope.",
+      "This review used the supplied source and compiler observations. To reproduce the axiom and statement-closure checks from the lean directory, run `lake env lean Formalization77LiuSoda26Gray/Model/Theorem.lean`."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem (main.tex:499) states, “The algorithm {\\sc GenS} generates a pivot Gray code for the spanning trees of $K_n$.” It makes no probabilistic claim. Algorithm 1 permits choosing a sibling “where $b_j > 0$” without specifying a sampling law. Model/Prelude.lean represents this choice as `SiblingSelector n`, a function constrained by `SiblingSelectorSpec`. Model/Program.lean defines `gensListing` through deterministic recursion, digit updates and list folds. Model/Theorem.lean:82 quantifies over every admissible selector and concludes `IsPivotGrayCode ((gensListing n sel).map ParentMap.toGraph)`. This asserts tree validity, exhaustive coverage, uniqueness and consecutive pivots. No sampling, probability, expectation or failure risk occurs in the requested result or its Lean representation.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "GenS performs deterministic enumeration for each fixed admissible sibling selector. No continuous or discrete probability law is involved."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "96a52b94adbc6220acfe638a724f872cab76572833ea4d4f913b91b6a4e44cfd",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "461443da2359442f373971da0ed8d7cbf697d887bb2c303370df78bb2a927237",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "f9232c93f709cfa9f45903ab8b6dbc1f0498cd49a0dde29c45f0c7eff1c1f814",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of GenS on complete graphs\n\nFor every $n \\ge 1$ and every admissible sibling selector, the selected Lean\nproof establishes that GenS lists every labelled spanning tree of $K_n$\nexactly once and that consecutive trees differ by a single pivot. The main\nqualification concerns how to read the algorithm in `thm:GrayKN`\n(`main.tex:499–501`). The Lean program follows the paper's operational\ndescription, using the appendix to resolve several ambiguities. The evidence\ndoes not establish literal equivalence to the displayed Python or reproduction\nof every example order.\n\n## Kernel proof evidence\n\nThe selected declaration is\n`Formalization77LiuSoda26Gray.gens_pivotGrayCode` in\n`lean/Formalization77LiuSoda26Gray/Model/Theorem.lean:82–86`.\nThe supplied Lake build succeeded across 1,360 jobs. The compiler reported\nonly `[propext, Classical.choice, Quot.sound]` as axioms of this declaration.\nThere were no direct `sorry` warnings across the 15 checked files. The\nreaders used the supplied compiler observations without rerunning the build.\n\nThe statement closure check succeeded over 42 project constants. Its four\nsurplus warnings concern `gens_isTree`, `gens_complete`, `gens_nodup` and\n`gens_pivot`. The selected proof invokes all four directly, although they do\nnot occur in its statement. Four `partial` definitions belong to inspection\nand recovery tooling outside the selected proof's mathematical dependencies.\nThese checks give no blanket assurance about other declarations in the same\nfiles or imports.\n\n## What the theorem says about the output\n\nAll four properties concern the same list,\n`(gensListing n sel).map ParentMap.toGraph`. The conversion matters because\nuniqueness is established for undirected graphs, even after parent pointers\nare forgotten. The vertex type `Fin n` fixes the full vertex set, with paper\nvertex 1 relabelled as Lean vertex 0. Every simple graph on that set is a\nspanning subgraph of $K_n$.\n\nThe proof covers every target tree by constructing a rooted representation.\nIt separately establishes that distinct recursive blocks cannot print the\nsame undirected tree. This supplies the at-most-once argument that the\npaper's missing-tree contradiction alone does not establish. A level word\ncan occur in several trees within one block. It is the block that GenS\nvisits once.\n\nFor each consecutive pair, the pivot removes an existing edge and inserts a\npreviously absent edge sharing an endpoint with it. The proof tracks the\nfirst printed map and last returned map across recursive blocks. Graph-level\nuniqueness rules out equality between consecutive outputs. The theorem\nrequires no pivot from the last tree back to the first.\n\n## Assumptions and choices\n\nThe bound `hn : 1 ≤ n` makes explicit the paper's use of root 1 and initial\nword $10^{n-1}$. The theorem covers $n = 1$ and $n = 2$. At $n = 0$ the\nprescribed root does not exist. The binder `hprior : Prior` contributes no\nmathematical assumption. `Prior` has zero fields and is inhabited by `⟨⟩`.\n\nIn case (b), `SiblingSelectorSpec` requires a choice at a positive digit\nwhenever one exists. Lean imposes this rule even on unreachable inputs.\nChoosing the first positive position, with an arbitrary default when none\nexists, satisfies the rule. GenS is deterministic for each fixed selector.\nNeither the paper's claim nor the Lean theorem involves a probability law.\nThe proof establishes sufficient recursion fuel and valid indices internally.\n\n## How Lean interprets the algorithms\n\nThree operational choices affect which configurations GenS visits and how\nit changes the tree.\n\n- **NextK.** `gensAux` consumes one successor per iteration, following the\n  prose and appendix iterator. Treating the guard and assignment in\n  Algorithm 1 as two destructive advances would skip configurations.\n- **Lift.** `branchUpdate` saves the old parent, detaches the old child,\n  reroots and then reattaches the new child, following the appendix.\n  Writing the new parent before lifting would lose the old ancestor path.\n  `liftAux_spec`, `bu_swap` and `swap_pivot` establish the rerooting and\n  edge exchange used by the selected proof.\n- **Changed positions.** `genKEmit` removes a repeated index as the appendix\n  does. For the base-three traversal `1, 0, 2`, only `1, 2` are emitted.\n  Keeping both changes to the same position would incorrectly invoke\n  case (d).\n\nFor binary start `11`, the appendix direction rule gives Lean the order\n`11, 10, 01`. The example at `main.tex:612` gives `11, 01, 10`. The paper\npermits alternative suitable listings, and the selected theorem prescribes\nno unique order. `genKAdvance` also reduces digits modulo $k$, as Algorithm 2\nrequires. The displayed appendix assignment omits that reduction, so the\nsupplied Python text cannot establish literal execution equivalence.\n\n## Differences in the supporting mathematics\n\nLean proves coverage and disjointness for the concrete recursive blocks and\nanalyzes GenK's digit sweeps directly. This bypasses the general necessity\nclaim in `lem:exhaust` and the paper's reflectability argument.\n\nThe use of `lem:diff` requires a valid nonzero destination word. On $K_2$,\nchanging the sole digit from 1 to 0 would disconnect vertex 2. `WordOK`\nexcludes this case, and `genK_contract` establishes validity for emitted\nwords. This adds no hypothesis to the selected theorem.\n\nThe exported `Shape` contract in `genK_contract` is weaker than the paper's\n`lem:genk_gc`. It permits agreement at the designated position and swaps of\nany common positive symbol. Internally, `fresh_emit` establishes base 2 and\nsymbol 1 for distinct-position swaps. The exported contract drops that\nrestriction. The selected tree proof needs only a common positive symbol\nand uses graph-level uniqueness to obtain strict pivots.\n\n## Scope and follow-up\n\nThe selected result gives no time or space bound, derivation of Cayley's\nformula, or correctness claim for the general-graph extensions. It supplies\nno refinement theorem connecting the list-producing program to the optimized\nappendix implementation or its history-dependent linked-list selector.\n\nFor a mathematical restatement, make $n \\ge 1$ explicit. For a directly\ninstantiated corollary, supply the first-positive selector and its\n`SiblingSelectorSpec` proof. The empty `Prior` binder can be removed without\nproving another mathematical result.\n\nTo reproduce the axiom and statement closure checks, run this from `lean/`.\n\n```sh\nlake env lean Formalization77LiuSoda26Gray/Model/Theorem.lean\n```",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:thm:GrayKN",
+      "paperDigest": "3f1df9be766a",
+      "declaration": "Formalization77LiuSoda26Gray.gens_pivotGrayCode",
+      "sourceFingerprint": "sha256:5be2b15cc71a0bec683237f2e315b7c55b5176bbb4cb8b9e7c5ffdc20cf3c31f",
+      "compilerContextFingerprint": "sha256:14d2713efcd041b0ad32abf3cb7c9f01af44c72c78369a42adb77d62faea018b"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

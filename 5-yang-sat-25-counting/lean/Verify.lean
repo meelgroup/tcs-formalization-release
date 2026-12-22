@@ -1,0 +1,7 @@
+import Formalization15YangSat25Counting.Model.Theorem
+
+open Formalization15YangSat25Counting
+
+#check (formalization15yangsat25counting_main ⟨⟩)
+#print axioms Formalization15YangSat25Counting.formalization15yangsat25counting_main
+#print axioms Formalization15YangSat25Counting.formalization15yangsat25counting_correct

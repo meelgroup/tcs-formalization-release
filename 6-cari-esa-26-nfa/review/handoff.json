@@ -1,0 +1,482 @@
+{
+  "generatedAt": "2026-12-17T05:19:22.348Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t2",
+    "kind": "theorem",
+    "environment": "restatable",
+    "titleCitations": [],
+    "label": "theo:UFA-disambiguation",
+    "body": "\\label{theo:UFA-disambiguation}\n\t\tFor every NFA $\\cA = (Q, \\Sigma, \\Delta, I, F)$, the following properties hold: (1) $\\cA_{\\cO_{\\CF}}$ is always unambiguous; (2) if $\\cA$ is unambiguous, then $\\cA_{\\cO_{\\CF}}$ and $\\cA$ are isomorphic; and (3) the relation $\\CF_\\cA$ can be computed in time $O(|\\cA|^2)$. \n\tThat is, the disambiguation scheme $\\cD_{\\CF}$ that assigns the relational partition oracle $\\cO_{\\CF}$ is an efficient UFA-disambiguation scheme.",
+    "start": {
+      "file": "sections/disambiguationConditions-new.tex",
+      "line": 44
+    },
+    "end": {
+      "file": "sections/disambiguationConditions-new.tex",
+      "line": 47
+    },
+    "sectionPath": [
+      "Disambiguation schemes for different levels of ambiguity"
+    ]
+  },
+  "selectedHeadline": "Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "sections/disambiguationConditions-new.tex:44–47\n\\label{theo:UFA-disambiguation}\nFor every NFA $\\cA = (Q, \\Sigma, \\Delta, I, F)$, the following properties hold: (1) $\\cA_{\\cO_{\\CF}}$ is always unambiguous; (2) if $\\cA$ is unambiguous, then $\\cA_{\\cO_{\\CF}}$ and $\\cA$ are isomorphic; and (3) the relation $\\CF_\\cA$ can be computed in time $O(|\\cA|^2)$.\nThat is, the disambiguation scheme $\\cD_{\\CF}$ that assigns the relational partition oracle $\\cO_{\\CF}$ is an efficient UFA-disambiguation scheme.",
+      "leanDeclaration": "Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full",
+      "leanStatement": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:298–322\ntheorem ufa_disambiguation_cf_full.{u, v} (hprior : Prior) :\n    (∀ {α : Type u} {σ : Type v} (M : NFA α σ),\n      IsUnambiguous (framework M (cfOracle M)) ∧\n        IsUnambiguous (restrictReachable (framework M (cfOracle M)))) ∧\n    (∀ {α : Type u} {σ : Type v} (M : NFA α σ), IsUnambiguous M →\n      (∀ q, q ∈ reachableStates M) →\n        Nonempty (NFAIso M (restrictReachable (framework M (cfOracle M))))) ∧\n    (∃ C : ℕ, ∀ (α σ : Type) [Fintype σ] [DecidableEq σ] [DecidableEq α]\n      (A : FinNFA α σ) (L : Program.Listing A),\n      (∀ p q : σ, (p, q) ∈ (Program.cfProgram A L).val.toFinset ↔ commonFuture A.toNFA p q) ∧\n        Arlib.Computation.Charged.steps Model.Operations.unitRate (Program.cfProgram A L) ≤\n          C * A.size ^ 2 + C) ∧\n    (∃ C : ℕ, ∀ (α σ : Type) [Fintype σ] [DecidableEq σ] [DecidableEq α]\n      (A : FinNFA α σ) (L : Program.Listing A) (S : Finset σ) (LS : Program.StateListing S),\n      {B : Set σ | ∃ R ∈ (Program.cfOracleProgram A L S LS).val.toList, B = ↑R.toFinset}\n          = cfOracle A.toNFA ↑S ∧\n        Arlib.Computation.Charged.steps Model.Operations.unitRate\n          (Program.cfOracleProgram A L S LS) ≤ C * A.size ^ 2 + C) ∧\n    (∀ {α : Type u} {σ : Type v} (M : NFA α σ),\n      (∀ S, IsPartitionOf S (cfOracle M S)) ∧\n        (framework M (cfOracle M)).accepts = M.accepts ∧\n        (restrictReachable (framework M (cfOracle M))).accepts = M.accepts) := by\n  have h := ufa_disambiguation_cf.{u, v} hprior\n  exact ⟨h.1, h.2.1, h.2.2, cfOracle_efficient hprior, Analysis.cfOracle_language hprior⟩",
+      "verdict": "formalized",
+      "why": "The selected declaration covers all three numbered claims and the efficient-scheme conclusion under the paper's stated conventions. Its five conjuncts assert unambiguity of both constructions, isomorphism of the reachable construction for reachable unambiguous inputs, uniform quadratic computation of the common-future relation, uniform quadratic computation of the partition oracle, and partition and language preservation.\n\nGate 1 — correspondence. The state type σ represents Q and α represents Σ. FinNFA.toNFA interprets transition triples, initial states and final states directly. The unrestricted mathematical conjuncts can be instantiated with this same A.toNFA. Thus the correctness and complexity statements concern the same commonFuture and cfOracle. The arbitrary universes of the mathematical statements and the Type 0 computational representation accommodate every finite automaton in the paper. AcceptingRun uses exactly |w|+1 states, indexed from 0 through Fin.last w.length, with the transition from i.castSucc to i.succ labelled w.get i. IsUnambiguous compares entire state sequences. This includes the empty word and distinct initial states. NFAIso requires a bijection preserving and reflecting start, acceptance and every labelled transition.\n\nThe paper explicitly says in sections/preliminaries-new.tex:17, “In this work, we assume all NFAs are \\emph{trimmed}, namely, that every $q \\in Q$ is (co-)reachable.” Sections/framework.tex:39 specifies “keeping only the states reachable from $\\cO(I)$.” Consequently the reachability premise in part (2) is paper-states-it. Lean needs only that half of trimming. Its restricted isomorphism is the requested isomorphism. The proof constructs q ↦ {q}. No extra mathematical input condition is required.\n\nThe relational oracle is the connected-component construction on S. The paper says “$\\cO_R(S) = \\kappa(R \\cap (S \\times S))$” and “since $\\cA$ is trimmed, $\\CF_\\cA$ is reflexive.” Lean uses restricted reflexive-transitive reachability and proves the partition property using symmetry. These coincide on the paper's domain. The resulting extension to non-co-reachable states is harmless for the target.\n\nPart (3) is an execution-linked time result. Sections/app-disambiguationConditions.tex:11–13 describes “looking at each tuple” in Δ × Δ and adding a product transition “iff $a_1 = a_2$.” Lines 186–187 specify the reversed product with “$F\\times F$ as its initial set of states.” Program.cfProgram implements the nested scan, reversed equal-letter adjacency, seeding, worklist removal, adjacency scans, visited tests and insertions, and returns the visited roster. The program's .val.toFinset and Charged.steps refer to the same computation. Interface.cfAnswer is definitionally that observation. Interface.cfPseudo is a proof-side reachability specification. The current proof cfProgram_val_toFinset_eq_cfPseudo rewrites through Interface.cfProgram_val and applies drain_seeded_eq_cfPseudo, whose invariant and internally chosen fuel bounds are proved. Analysis.mem_cfPseudo_iff_commonFuture proves both directions, including zero-step reachability from F × F. The historical comment mentioning a sorry is obsolete. The bridge has a current clean named axiom receipt.\n\nThe resource is abstract graph-algorithm time. FinNFA.size is exactly “$|\\cA| = |Q| + |\\Delta|$” from sections/preliminaries-new.tex:14. The supplied Arlib definitions make pure free, bind additive, op a singleton tally, and Rate.unit assign cost one to each operation. The local primitives inspect transition and final-state pairs and compare letters. The remaining charged operations implement roster membership and insertion, dictionary lookup and insertion, and queue operations. Analysis/CfProgramTime.lean:148–300 bounds adjacency construction by 5|Δ|², seeding by 3|F|² and search by 4(2|Q|²+2|Δ|²)+1. The proof supplies C = 24. The component search explicitly assigns roots and discovers neighbours inside S, with a proved bound 5|S|²+7|S|. Analysis/CfOracleProgram.lean:594 proves the composite bound with C₀+12, hence 36 using the preceding witness. Each existential constant precedes all types, instances, automata, listings and subsets in its conjunct. For size n ≥ 1, Cn²+C ≤ 2Cn², giving a uniform cutoff of 1. At n = 0 the empty worklist still incurs a dequeue and the additive constant covers it. Empty final sets produce no seeds, empty subsets produce no blocks, and the zero-length future correctly relates every pair of final states. No positivity assumption is hidden.\n\nThe efficient-scheme sentence is independently covered. Sections/framework.tex:50–52 requires an algorithm that “outputs $[\\cD(\\cA)](S)$ in polynomial time in $|\\cA|$ and $|S|$.” Program.cfOracleProgram binds the charged relation computation to the component search. Its returned queue, observed as a set of blocks, equals cfOracle A.toNFA ↑S. The time includes both phases. The quadratic bound suffices since |S| ≤ |Q|. Earlier comments describing omitted oracle coverage do not describe the current selected theorem.\n\nGate 2 — supplied verification evidence supports the proof and assumption profile. Prior is a fieldless Prop structure, discharged by ⟨⟩. Fintype σ reflects finite states. DecidableEq σ and DecidableEq α are computational representation requirements. The listings supply each member of Δ, F and S exactly once, with order universally quantified. These are modelling-artifacts of explicit finite input, available for every such finite set. No preprocessing result, correctness invariant, common-future oracle or cost upper bound is assumed. The supplied compiler answer is “'Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full' depends on axioms: [propext, Classical.choice, Quot.sound]”. The host reports a successful 1104-job build, zero direct sorry warnings across 26 checked files and current named axiom receipts for all 307 inventoried declarations. The selected statement closure reports OK with 95 project constants. Both program modules have successful seal and executability diagnostics. The flagged partial definitions are metaprogramming or recovery tooling. The supplied target source shows no custom axiom, native_decide, implemented_by or unsafe proof dependency. The surplus warnings concern additional declarations and differing audit seed lists. In particular Meta/Audit.lean:31 omits the selected full theorem from its seeds. Its warning about the oracle program does not establish that the selected theorem omits it. I reviewed supplied source and compiler observations, without independently running a build. A reproducible check from lean/ is `lake env lean Formalization4CariEsa26Nfa/Model/Theorem.lean`.\n\nGate 3 — not applicable. Both programs are deterministic. The arbitrary product final set mentioned in the appendix is immaterial to reachability and introduces no sampling requirement. Gates 4–5 are reflected in the statement inventory below. There is no outstanding mathematical gap in the selected result on the supplied evidence.",
+      "mismatches": [
+        {
+          "paperSide": "The paper restricts inputs globally to trimmed finite NFAs and uses the reachable portion of the framework construction.",
+          "leanSide": "Parts (1) and (5) also cover arbitrary state and alphabet types and the full powerset construction. Part (2) assumes only input reachability in addition to unambiguity. This is a generalization. Reachability matters outside the paper's domain. For example, an automaton with one initial final state and one unreachable final state, with no transitions, is unambiguous but has two states whereas its reachable framework has one.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The oracle is defined through components on the active domain of a symmetric reflexive relation. The paper obtains CF reflexivity from co-reachability.",
+          "leanSide": "The restricted ReflTransGen definition also retains isolated vertices as singleton blocks. For a non-co-reachable state p, commonFuture M p p can fail while cfOracle M {p} still contains {p}. This extension agrees with the paper on every trimmed input.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The part (2) proof says “Consequently, the oracle $\\cO_{\\CF}$ partitions the state set into singletons.”",
+          "leanSide": "Analysis.cfOracle_eq_singletons_of_subset_eval requires T ⊆ M.eval w. The unrestricted assertion is false even for trimmed UFAs. Take Q = {p,q}, I = {p}, F = {p,q} and the sole transition p →a q. The accepted words ε and a each have one run, yet p and q share ε as a future and form one block on Q. Only the sets queried along reachable executions need split into singletons. The theorem survives this correction to the proof.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper gives finite sets as data and describes quadratic product construction and reachability without specifying concrete containers or a detailed price table.",
+          "leanSide": "The programs take arbitrary duplicate-free listings of Δ, F and S and use decidable equality. Unit-cost operations cover pair inspections, equality, finite sets, dictionaries and queues. This is an explicit abstract cost convention. The tally excludes pure bookkeeping such as computing list lengths for fuel, as well as the specification-only output views. Even repeated calculation of the component fuel length takes at most quadratic list traversal overall. The result makes no claim about machine-level runtime, encoding conversion or actual container implementations.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The numbered time claim is O(|A|²) for CF. The efficient-scheme sentence requires polynomial-time oracle evaluation.",
+          "leanSide": "Two independently uniform constants bound the relation and the complete oracle computation by C|A|²+C. The proof gives witnesses 24 and 36 respectively. The latter strengthens the requested polynomial bound. The additive constant handles the legal zero-size boundary.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The requested theorem refers to an efficient UFA-disambiguation scheme. General language preservation is stated separately in prop:frameworkEquivalence.",
+          "leanSide": "The final conjunct additionally proves that every oracle answer is a partition and that both the full and reachable constructions preserve the language. The empty Prior binder adds no borrowed mathematical result.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "prop:frameworkEquivalence (sections/framework.tex:43)",
+        "kind": "proposition",
+        "leanDeclaration": "Formalization4CariEsa26Nfa.framework_language_eq",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean. Covers arbitrary state and letter types and both full and reachable constructions under the standard nonempty-block partition convention. The CF instance is proved again through Analysis.cfOracle_language in the selected theorem. The paper's abbreviated full-oracle example raises a separate empty-block convention issue, with no effect on CF.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "theo:UFA-disambiguation (sections/disambiguationConditions-new.tex:44)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:298. All three numbered claims, efficient evaluation on every subset, partition validity and language preservation. The original trimmed finite case follows directly.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "theo:UFA-minimality (sections/disambiguationConditions-new.tex:64)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Refinement against every competing unambiguous partition oracle is a separate result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "theo:finFA-polyFA-disambiguation (sections/disambiguationConditions-new.tex:213)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Concerns ICF and ECF, different target ambiguity classes and different time bounds.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "theo:minimalityICF-ECF (sections/disambiguationConditions-new.tex:270)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Minimality of the two other relational schemes is independent of the requested result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:wfaFrameworkEquivalence (sections/weighted.tex:76)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Weighted semantics and PF-oracles are outside the selected NFA theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "theo:WFA-disambiguation (sections/weighted.tex:97)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Weighted disambiguation and identity factorization are separate claims.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "theo:WFAtermination (sections/weighted.tex:128)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Tropical weighted termination under the twins property is independent.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lemma:predecessor (sections/app-framework.tex:7)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization4CariEsa26Nfa.Analysis.sUnion_framework_evalFrom",
+        "verdict": "generalized",
+        "note": "Analysis/FrameworkAccepts.lean:55 proves equality of the union of reached blocks with ordinary evaluation for every starting family. Taking the family {S} gives the word predecessor assertion, and line 32 supplies its one-letter version. Analysis/CfUnambiguous.lean:56 independently extracts accepting suffix witnesses for the unambiguity argument.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "prop:frameworkIsomorphic (sections/app-disambiguationConditions.tex:24)",
+        "kind": "proposition",
+        "leanDeclaration": "Formalization4CariEsa26Nfa.Analysis.cfFramework_iso_of_isUnambiguous_proof",
+        "verdict": "superseded",
+        "note": "Analysis/CfIsomorphism.lean:128,161. The paper invokes a generic proposition about singleton framework states. Lean proves precisely the needed CF instance directly by identifying the reachable singletons and constructing the bijection. The general arbitrary-oracle implication is not separately stated.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "app:idaprime (sections/app-disambiguationConditions.tex:78)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "The IDA characterization supports finite ambiguity.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "app:edaprime (sections/app-disambiguationConditions.tex:141)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "The EDA characterization supports polynomial ambiguity.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t13 (sections/app-disambiguationConditions.tex:220)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The fifth- and third-power costs concern ICF and ECF.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t14 (sections/app-disambiguationConditions.tex:244)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Finite ambiguity and isomorphism for ICF.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t15 (sections/app-disambiguationConditions.tex:361)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Polynomial ambiguity and isomorphism for ECF.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t16 (sections/app-disambiguationConditions.tex:483)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Refinement minimality for ICF.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t17 (sections/app-disambiguationConditions.tex:566)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Refinement minimality for ECF.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:wfaFrameworkIsomorphic (sections/app-weighted.tex:7)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Singleton vector support and weighted isomorphism are separate results.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:wfaDeltaFinite (sections/app-weighted.tex:54)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Finite per-word reachability in the weighted construction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:wfaResidual (sections/app-weighted.tex:78)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Tropical residual-weight identity.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "cor:wfaResidualVictorious (sections/app-weighted.tex:121)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "Victorious-run interpretation of tropical residuals.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization4CariEsa26Nfa.framework_accepts_eq",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "For arbitrary NFA M and any function O giving a partition of every subset, the full powerset framework accepts precisely M's language.",
+        "paperSays": "sections/framework.tex:43–45, “For every partition oracle $\\cO$ of $\\cA$, it holds that $\\cL(\\cA) = \\cL(\\cA_{\\cO})$.”",
+        "verdict": "stronger",
+        "why": "The full construction is defined by the paper before reachable restriction. Lean covers arbitrary types without trimming. IsPartitionOf uses the standard nonempty-block convention. If the paper intends its example O_full(∅) = {∅} literally, that example falls outside this generic hypothesis. The proof uses only inclusion and cover, and the selected CF oracle always satisfies the stronger partition predicate.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.framework_restrictReachable_accepts_eq",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "The restriction of the framework automaton to reachable subsets accepts precisely the original language for every partition oracle.",
+        "paperSays": "sections/framework.tex:39, “keeping only the states reachable from $\\cO(I)$.” Lines 43–45 state “$\\cL(\\cA) = \\cL(\\cA_{\\cO})$.”",
+        "verdict": "stronger",
+        "why": "The restriction is exactly the specified one. The result also holds for nontrimmed inputs and arbitrary types under the nonempty-block convention. Analysis/RestrictReachable.lean:27,62 proves the reachability and language identities.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.framework_language_eq",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "Both the full framework and its reachable restriction preserve language for any oracle satisfying IsPartitionOf on every subset.",
+        "paperSays": "sections/framework.tex:43–45, “For every partition oracle $\\cO$ of $\\cA$, it holds that $\\cL(\\cA) = \\cL(\\cA_{\\cO})$.”",
+        "verdict": "stronger",
+        "why": "Combines the two construction readings and drops finiteness and trimming. The nonempty-block convention is explicit and is satisfied by CF, including on the empty subset.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfFramework_isUnambiguous",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "For every NFA, both its full common-future framework and its reachable restriction admit at most one accepting state sequence per word.",
+        "paperSays": "sections/disambiguationConditions-new.tex:45, “(1) $\\cA_{\\cO_{\\CF}}$ is always unambiguous”.",
+        "verdict": "stronger",
+        "why": "No trim or finiteness premise is imposed. Analysis/CfUnambiguous.lean:56,92 proves accepting suffix witnesses and equality at every index, including index zero. This accounts for multiple initial blocks and the empty word.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfFramework_iso_of_isUnambiguous",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "An unambiguous input whose every state is reachable is isomorphic to its reachable common-future framework, through a state bijection preserving and reflecting all automaton structure.",
+        "paperSays": "sections/disambiguationConditions-new.tex:45, “(2) if $\\cA$ is unambiguous, then $\\cA_{\\cO_{\\CF}}$ and $\\cA$ are isomorphic”. The preliminaries assume “all NFAs are \\emph{trimmed}”.",
+        "verdict": "stronger",
+        "why": "The reachability condition is already part of trimming. Co-reachability and finiteness are unnecessary here. Analysis/CfIsomorphism.lean:161 explicitly constructs the singleton bijection and verifies all three iff fields. The conclusion uses the required reachable construction.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfProgram_correct",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "For every finite-state input and valid listing, the charged relation program returns exactly the pairs possessing a common accepting continuation.",
+        "paperSays": "sections/disambiguationConditions-new.tex:45, “the relation $\\CF_\\cA$ can be computed”. The proof at sections/app-disambiguationConditions.tex:186–187 says “For any state $(p,q)$ that is reachable from some state in $F\\times F$ it must hold that $p$ and $q$ share a common future.”",
+        "verdict": "stronger",
+        "why": "The iff gives the exact relation required by computation, including the converse left implicit in the paper's proof. The current Interface/ProgramModel.lean bridge proves equality of the charged result and reversed-product reachability. Analysis/CfProgramCorrect.lean:33,78 connects that reachability to the common-future definition. Arbitrary input order, nontrimmed inputs and unrestricted alphabet types are covered.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfProgram_time",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "One natural constant bounds the charged relation program by C times the square of the number of states plus transitions, with an additional C, uniformly over all represented inputs, equality instances and listings.",
+        "paperSays": "sections/disambiguationConditions-new.tex:45, “the relation $\\CF_\\cA$ can be computed in time $O(|\\cA|^2)$.” sections/preliminaries-new.tex:14 defines “$|\\cA| = |Q| + |\\Delta|$”.",
+        "verdict": "stronger",
+        "why": "Analysis/CfProgramTime.lean:271 supplies 24 before all input binders. For n ≥ 1 the bound entails 48n². The additive term allows n = 0. The cost counts the actual nested scans and amortized worklist processing under the displayed source-level operation model. The proof covers nontrimmed inputs as well.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.ufa_disambiguation_cf",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "The full and reachable common-future constructions are unambiguous, reachable unambiguous inputs are preserved up to isomorphism, and one charged program computes exactly CF in uniform quadratic time.",
+        "paperSays": "sections/disambiguationConditions-new.tex:45 states the three numbered properties. Line 46 adds “the disambiguation scheme $\\cD_{\\CF}$ that assigns the relational partition oracle $\\cO_{\\CF}$ is an efficient UFA-disambiguation scheme.”",
+        "verdict": "stronger",
+        "why": "This intermediate theorem covers the three numbered properties over broader domains. Its own statement does not include the separate component-evaluation cost. The selected full theorem explicitly adds that conclusion via cfOracle_efficient. No claim about the full selected result is lost.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfOracleProgram_correct",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "For every explicitly presented finite transition and final-state relation and every listed finite subset S, the set of returned blocks equals the specified common-future oracle on S.",
+        "paperSays": "sections/disambiguationConditions-new.tex:14, “$\\cO_R(S) = \\kappa(R \\cap (S \\times S))$.” Sections/framework.tex:50–52 requires the algorithm to output “$[\\cD(\\cA)](S)$”.",
+        "verdict": "stronger",
+        "why": "The equality observes the returned queue as a set of blocks, the paper's output type. Analysis/CfOracleProgram.lean:465,578 proves component correctness and supplies symmetry from commonFuture. It handles S = ∅ and arbitrary listing orders without requiring a finite ambient state type for correctness alone.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfOracleProgram_time",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "One constant bounds the entire charged common-future oracle program by C|A|²+C for every finite-state input, subset and valid listing.",
+        "paperSays": "sections/framework.tex:50–52, “in polynomial time in $|\\cA|$ and $|S|$.” Sections/disambiguationConditions-new.tex:46 calls the scheme efficient.",
+        "verdict": "stronger",
+        "why": "The proof adds the relation cost to the component cost 5|S|²+7|S| and uses |S| ≤ |Q| ≤ |A|. The uniform quadratic bound is stronger than the requested polynomial bound and includes the computation of CF.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.cfOracle_efficient",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean",
+        "claims": "For every represented A and S, one and the same charged oracle run has the specified block-set output and a uniform quadratic time bound.",
+        "paperSays": "sections/disambiguationConditions-new.tex:46, “the disambiguation scheme $\\cD_{\\CF}$ that assigns the relational partition oracle $\\cO_{\\CF}$ is an efficient UFA-disambiguation scheme.” Sections/framework.tex:50–52 defines efficiency through polynomial-time evaluation on A and S.",
+        "verdict": "stronger",
+        "why": "The two claims are paired under a constant chosen before the input. The explicit program binds cfProgram to cfComponents and returns the latter's actual output. This proves the efficiency component, with the UFA and isomorphism components supplied separately in the selected theorem.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full",
+        "file": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:298",
+        "claims": "For arbitrary automata the common-future framework is unambiguous and language preserving, and the oracle partitions every subset. Reachable unambiguous inputs are preserved up to isomorphism. On finite explicit inputs the relation and the oracle are each computed correctly by their displayed programs with uniform quadratic time bounds.",
+        "paperSays": "sections/disambiguationConditions-new.tex:44–47, “For every NFA $\\cA = (Q, \\Sigma, \\Delta, I, F)$, the following properties hold: (1) $\\cA_{\\cO_{\\CF}}$ is always unambiguous; (2) if $\\cA$ is unambiguous, then $\\cA_{\\cO_{\\CF}}$ and $\\cA$ are isomorphic; and (3) the relation $\\CF_\\cA$ can be computed in time $O(|\\cA|^2)$. That is, the disambiguation scheme $\\cD_{\\CF}$ that assigns the relational partition oracle $\\cO_{\\CF}$ is an efficient UFA-disambiguation scheme.”",
+        "verdict": "stronger",
+        "why": "All requested conclusions follow on the original trimmed finite domain. Lean additionally proves partition validity and both language equalities, gives a quadratic bound for evaluating the entire oracle, and generalizes the mathematical claims beyond finite trimmed inputs. The direct compiler dependencies and proof body establish that the selected theorem includes ufa_disambiguation_cf, cfOracle_efficient and Analysis.cfOracle_language. Prior has no fields. The current axiom and closure observations support the selected proof independently of obsolete progress comments.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "(hprior : Prior), where Prior is a fieldless proposition inhabited by ⟨⟩.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:298 and Model/Prior.lean",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No mathematical obligation remains. The binder could be eliminated by supplying ⟨⟩ internally."
+      },
+      {
+        "assumption": "IsUnambiguous M, exclusively in the isomorphism implication.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:302-304",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. This is exactly the antecedent of part (2) of theo:UFA-disambiguation."
+      },
+      {
+        "assumption": "∀ q, q ∈ reachableStates M, exclusively in the isomorphism implication.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:303 and Model/Prelude.lean, reachableStates",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper globally assumes trimmed NFAs in sections/preliminaries-new.tex:17. Reachability is the necessary half of that convention."
+      },
+      {
+        "assumption": "[Fintype σ] for the two time bounds.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:305-315 and Model/Prelude.lean, FinNFA.size",
+        "kind": "typeclass",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper defines Q as finite. The computational clauses use its cardinality in the stated size measure."
+      },
+      {
+        "assumption": "[DecidableEq σ] [DecidableEq α] for the charged programs.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:305-315, Model/Operations.lean and Model/Program.lean",
+        "kind": "typeclass",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "These are computational interfaces for equality, available for finite encoded inputs. Eliminating the explicit instances would require choosing a concrete input encoding or supplying equality internally. The abstract time model charges comparisons and container operations at unit cost."
+      },
+      {
+        "assumption": "Program.Listing A supplies trans and final lists satisfying trans_eq and final_eq as multiset equalities with A.trans.val and A.final.val.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Program.lean, Program.Listing, and Model/Theorem.lean:305-315",
+        "kind": "structure-field",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "This represents explicit, duplicate-free input in arbitrary order. Every finite set admits such a listing. A list-based input type with its finite-set interpretation derived internally could eliminate the separate certificate. A Nonempty (Program.Listing A) lemma would make nonvacuity explicit."
+      },
+      {
+        "assumption": "Program.StateListing S supplies elems with elems_eq : (elems : Multiset σ) = S.val.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Subroutines.lean, Program.StateListing, and Model/Theorem.lean:310-315",
+        "kind": "structure-field",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "The oracle accepts every duplicate-free ordering of S. As with the automaton listing, existence follows from the finite-set representation. A list-based input or an explicit nonemptiness lemma could expose this directly."
+      },
+      {
+        "assumption": "Unit-cost abstract pair inspection, letter comparison, roster membership and insertion, dictionary lookup and insertion, and queue operations. Pure bookkeeping and specification-only output observations carry no separate charge.",
+        "where": "lean/Formalization4CariEsa26Nfa/Model/Operations.lean, CFOp and unitRate, and Model/Program.lean and Model/Subroutines.lean",
+        "kind": "definition-argument",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "Retain the explicit cost convention. It is appropriate to the paper's product construction and graph-search abstraction. A different resource model would require a separate cost analysis."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "The selected declaration is Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full at lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:298. No additional substantive mathematical hypothesis or unresolved proof obligation was identified for this result.",
+      "Paper, sections/disambiguationConditions-new.tex:44-47, states “For every NFA $\\cA = (Q, \\Sigma, \\Delta, I, F)$, the following properties hold: (1) $\\cA_{\\cO_{\\CF}}$ is always unambiguous; (2) if $\\cA$ is unambiguous, then $\\cA_{\\cO_{\\CF}}$ and $\\cA$ are isomorphic; and (3) the relation $\\CF_\\cA$ can be computed in time $O(|\\cA|^2)$.” The Lean counterpart includes “IsUnambiguous (framework M (cfOracle M)) ∧ IsUnambiguous (restrictReachable (framework M (cfOracle M)))”, “IsUnambiguous M → (∀ q, q ∈ reachableStates M) → Nonempty (NFAIso M (restrictReachable (framework M (cfOracle M)))))”, and the exact membership equivalence together with “Charged.steps Model.Operations.unitRate (Program.cfProgram A L) ≤ C * A.size ^ 2 + C”.",
+      "The reachability premise is justified directly by sections/preliminaries-new.tex:17, “In this work, we assume all NFAs are \\emph{trimmed}, namely, that every $q \\in Q$ is (co-)reachable.” The relevant output convention is sections/framework.tex:39, “keeping only the states reachable from $\\cO(I)$”. Without input reachability, take Q = {p,q}, I = F = {p}, and no transitions. This UFA has two states but the reachable construction has only {p}. The paper excludes this example. Lean does not require co-reachability because its reflexive-transitive component encoding also covers isolated vertices.",
+      "The paper's proof at sections/app-disambiguationConditions.tex:180-183 says “the oracle $\\cO_{\\CF}$ partitions the state set into singletons.” Taken for arbitrary subsets, this is false even for a trimmed UFA. Take Q = {p,q}, I = {p}, F = {p,q}, with the sole transition p —a→ q. The empty word witnesses a common future for p and q, so the oracle merges them on Q. Lean proves singleton partitions on subsets of M.eval w in Analysis.cfOracle_eq_singletons_of_subset_eval and constructs the required bijection directly in Analysis.cfFramework_iso_of_isUnambiguous_proof. The main theorem survives. Neither the overstatement nor prop:frameworkIsomorphic is assumed.",
+      "Checked the explicit and implicit binders, enclosing variable declarations, definition arguments, instance arguments and structure fields. The seven reported variable declarations occur in proof or interface modules and introduce no additional headline premise. No auto-bound proposition, Fact instance, required nonempty state type, or unstated mathematical class was found. The Nonempty around NFAIso is a conclusion. FinNFA stores only the transition, initial and final sets. AcceptingRun and NFAIso encode the specified run conditions and the bijection preserving and reflecting initial states, final states and transitions. Their proof fields are not additional input hypotheses.",
+      "Prior is literally declared “structure Prior : Prop where” with no fields. There is no borrowed theorem, conjecture or assumed paper contribution. The general semantic clauses also omit finiteness requirements, and the computational clauses allow arbitrary alphabet types with decidable equality and a finite transition relation. Restriction of charged inputs to Type 0 is an encoding convention covering ordinary finite automata.",
+      "The resource claim uses the paper's size definition from sections/preliminaries-new.tex:14, “$|\\cA| = |Q| + |\\Delta|$”. The product construction at sections/app-disambiguationConditions.tex:11-13 examines each transition pair and adds a product edge iff the letters agree. Its application at lines 186-187 starts from “$F\\times F$ as its initial set of states.” Program.cfProgram implements the reversed equal-letter adjacency scan, seeding and visited-worklist traversal explicitly. The charged computation supplies both the returned relation and its cost. The pinned Charged.bind adds tallies and Rate.unit assigns one per operation.",
+      "The current Interface/ProgramModel.lean bridge ends with “rw [Formalization4CariEsa26Nfa.Interface.cfProgram_val]” and “exact drain_seeded_eq_cfPseudo A L”. Its worklist invariants and fuel bounds are proved internally. Analysis.mem_cfPseudo_iff_commonFuture proves both directions of the semantic equivalence. The current named axiom receipt for cfProgram_val_toFinset_eq_cfPseudo contains only the ambient defaults. The historical comment mentioning a sorry is obsolete.",
+      "The efficient-scheme conclusion is covered explicitly. Sections/framework.tex:50-52 requires oracle output in “polynomial time in $|\\cA|$ and $|S|$”. The fourth conjunct equates the blocks returned by Program.cfOracleProgram with cfOracle A.toNFA ↑S and bounds that same run quadratically. Analysis.CfProgramTime.cfProgram_time_main supplies C = 24. Analysis.CfOracle.steps_cfComponents_le bounds the additional component work by 5|S|² + 7|S|, and cfOracleProgram_time_main uses C₀ + 12. The constants are uniform over the inputs and their listings. The additive constant covers zero-sized inputs. Fuel-length bookkeeping is outside the charged currency and does not alter the quadratic order. No machine-level runtime, space bound or quadratic construction of the entire output automaton is asserted.",
+      "The fifth conjunct proves the partition property and language equality for both constructions. In particular, partition validity and symmetry are discharged internally. The supplied source also establishes the general framework language proposition. No additional proof of the paper's generic singleton-isomorphism proposition is required by this direct proof route.",
+      "The supplied host observations report a successful Lake build of all local modules, zero direct sorry warnings across 26 checked files, current transitive axiom receipts for all 307 inventoried declarations, and the selected statement's closure check passing with 95 project constants. Both program seals and executable-module checks succeeded. I reviewed the supplied source and compiler observations without independently running the build.",
+      "Checked the reported source markers for custom axioms, sorry, admit, native_decide, implemented_by, opaque, unsafe and partial definitions. The four partial definitions belong to audit or recovery tooling. No such trusted-code-base expansion was identified in the selected mathematical result. The surplus warnings identify extra surface declarations and an older audit seed list that excludes the full headline. They do not introduce hypotheses or invalidate its separate closure and axiom checks.",
+      "The algorithm is deterministic. Probability semantics are inapplicable. The other ambiguity classes, weighted automata and minimality results are outside this selected review. No approval is inferred from historical comments.",
+      "To reproduce the axiom and statement-closure output from the lean directory, run `lake env lean Formalization4CariEsa26Nfa/Model/Theorem.lean`."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem (sections/disambiguationConditions-new.tex:44–47) claims unambiguity, isomorphism and deterministic quadratic-time computation. Its proof uses reachability from “$F\\times F$ as its initial set of states” in the reversed product. The appendix's “random $F'$” is an arbitrary unused final set for the product construction. No sampling law or probabilistic guarantee depends on it. The selected declaration Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full (Model/Theorem.lean:298) uses deterministic Charged computations. Program.cfProgram builds adjacency, seeds the worklist and drains it. Program.cfOracleProgram computes the components from that result. Input listings are universally quantified. Both time bounds apply to every permitted input and listing. The current Interface/ProgramModel.lean proof of cfProgram_val_toFinset_eq_cfPseudo establishes the deterministic output connection, and Analysis/CfProgramCorrect.lean proves mem_cfPseudo_iff_commonFuture. The supplied compiler evidence confirms only the ambient axioms for these bridges and the selected headline. The reachability hypothesis for isomorphism follows from the paper's global trimming convention (sections/preliminaries-new.tex:17). No probability semantics or normalization obligation arises.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "Neither the requested construction nor its Lean implementation samples from a continuous or discrete distribution."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "4de6be03b00a27d8e209c1da8fad9383edee608551ad99c6a1045ea4369a8b63",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "5718b78d4c5a6591b01d7bd293efe88714db538719b4d7500d34e5d2a2410eb5",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "84aa0982c68ae3250e27e7bec4514a66a4a77d36edb3300c578a5c66e7b0afbc",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of the common-future UFA disambiguation theorem\n\nThe selected Lean statement covers all three numbered claims and the efficient\nscheme conclusion under the paper’s conventions for trimmed finite NFAs. The\nmain correction concerns the paper’s proof of isomorphism. Its singleton\npartition claim is too broad. Lean establishes the narrower property needed\nfor reachable executions and constructs the isomorphism directly.\n\nThe quadratic bounds cover both the common-future relation and evaluation of\nthe partition oracle. They measure abstract graph operations. They do not\nestablish machine-level runtime or a quadratic bound for constructing the\nentire output automaton.\n\n## Kernel proof evidence\n\nThe selected declaration is\n`Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full` at\n`lean/Formalization4CariEsa26Nfa/Model/Theorem.lean:298–322`.\n\nFor this declaration, the supplied compiler output reports only `propext`,\n`Classical.choice` and `Quot.sound` as axiom dependencies. The statement\nclosure check succeeded with 95 project constants. The `Prior` proposition\nhas no fields and is inhabited by `⟨⟩`. It supplies no mathematical result.\nThe readers identified no additional substantive hypothesis or unresolved\nproof obligation for the selected theorem.\n\nThe readers reviewed supplied source and compiler observations without\nindependently rerunning the build. The host reported a successful build and\nzero direct `sorry` warnings across 26 checked files. The proof assessment\nhere applies only to the selected declaration. An older audit seed list in\n`Meta/Audit.lean:31` omits that declaration, which explains why its warnings\nabout oracle coverage do not describe the selected statement.\n\n## Correspondence with the paper\n\nThe target is `theo:UFA-disambiguation` in\n`sections/disambiguationConditions-new.tex:44–47`. Lean asserts unambiguity\nand language preservation for both the full powerset construction and its\nreachable restriction. It also establishes that the common-future oracle\npartitions every subset. Unambiguity compares entire accepting state\nsequences, including the initial state and the run on the empty word.\n\nOnly the isomorphism clause requires every input state to be reachable.\nThis follows from the paper’s trimming convention in\n`sections/preliminaries-new.tex:17`. The output restriction follows\n`sections/framework.tex:39`. Lean needs no co-reachability assumption here.\nThe bijection `q ↦ {q}` preserves and reflects initial states, final states\nand every labelled transition.\n\nOutside the trimmed domain, Lean’s component definition retains isolated\nvertices as singleton blocks even when a state has no common future with\nitself. On trimmed inputs, co-reachability makes the common-future relation\nreflexive, so the two definitions agree.\n\n### Why the singleton claim needs qualification\n\nThe proof in `sections/app-disambiguationConditions.tex:180–183` says the\noracle partitions the state set into singletons. Consider a trimmed UFA with\ninitial state `p`, final states `p` and `q`, and sole transition `p —a→ q`.\nThe empty word and `a` each have one accepting run. Yet both states accept\nthe empty continuation, so the oracle puts them together on `{p, q}`.\n\n`Analysis.cfOracle_eq_singletons_of_subset_eval` establishes the singleton\nproperty for `T ⊆ M.eval w`. These are the subsets needed along reachable\nexecutions. `Analysis.cfFramework_iso_of_isUnambiguous_proof` uses that\nproperty directly, without assuming the unrestricted claim or invoking the\npaper’s generic singleton-isomorphism proposition.\n\n## What the algorithms compute and what the bounds count\n\n`FinNFA.toNFA` connects the explicit finite input to the automaton used in\nthe mathematical clauses. The programs accept arbitrary duplicate-free\nlistings of transitions, final states and the queried subset, with decidable\nequality on states and letters. Every finite set admits such a listing.\n\n`Program.cfProgram` scans transition pairs, builds reversed product edges\nfor matching letters and searches from `F × F`. The crucial connection is\n`cfProgram_val_toFinset_eq_cfPseudo`, which identifies the returned pairs\nwith reversed-product reachability. The worklist invariants and fuel bounds\nare proved internally. `Analysis.mem_cfPseudo_iff_commonFuture` establishes\nboth directions of the equivalence with a common accepting continuation,\nincluding zero steps from a pair of final states. The historical comment\nmentioning a `sorry` in this connection is obsolete.\n\n`Program.cfOracleProgram` computes the relation and then finds components\ninside `S`. Its returned blocks, viewed as a set, equal `cfOracle A.toNFA ↑S`.\nFor each program, the output and cost refer to the same deterministic run.\nThe appendix’s arbitrary product final set plays no role in reachability.\nNo probability assumptions arise.\n\nWith `n = |Q| + |Δ|`, the proof supplies uniform bounds over all permitted\ninputs and listing orders.\n\n- Computing the common-future relation costs at most `24n² + 24`.\n- Evaluating the entire oracle costs at most `36n² + 36`, including the\n  relation computation and at most `5|S|² + 7|S|` for component search.\n\nThe second bound uses `|S| ≤ |Q|` and strengthens the paper’s polynomial\nrequirement. The additive constants cover zero-sized inputs. Pair inspection,\nletter comparison, membership, insertion, dictionary and queue operations\ncarry unit cost. Pure bookkeeping and specification-only views of the output\ncarry no separate charge. The bounds exclude encoding conversion and the\ncost of concrete container implementations.\n\n## Follow-up\n\nQualify the singleton claim in `sections/app-disambiguationConditions.tex`\nto refer to subsets of states reached after a common word. This aligns the\npaper’s argument with the property used to construct the bijection and\nleaves the theorem statement unchanged.\n\nTo reproduce the selected declaration’s axiom and statement closure output,\nrun the following from `lean/`.\n\n```sh\nlake env lean Formalization4CariEsa26Nfa/Model/Theorem.lean\n```",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:theo:UFA-disambiguation",
+      "paperDigest": "cb3b78b3ad0c",
+      "declaration": "Formalization4CariEsa26Nfa.ufa_disambiguation_cf_full",
+      "sourceFingerprint": "sha256:8f1ccc9f2d9196125d397328d76bd3c9ad2bd7a63714669c3cf929ac2f517e84",
+      "compilerContextFingerprint": "sha256:8e90fdd3216eceb1967bb9e5f14321a1ba240331ed1573a1f423597b26b45339"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

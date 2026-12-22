@@ -1,0 +1,355 @@
+{
+  "generatedAt": "2026-12-17T05:15:04.174Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t4",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "experiment:alt",
+    "body": "\\label{experiment:alt}\n Our version of the \\textsc{ALT}-algorithm listed in Algorithm~\\ref{alg:1-eps} is a $(1-\\epsilon)$-approximation algorithm for \\textsf{MM} on bipartite graphs.",
+    "start": {
+      "file": "target.tex",
+      "line": 242
+    },
+    "end": {
+      "file": "target.tex",
+      "line": 244
+    },
+    "sectionPath": [
+      "Analysis"
+    ]
+  },
+  "selectedHeadline": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "target.tex:242, experiment:alt\n\\label{experiment:alt}\n Our version of the \\textsc{ALT}-algorithm listed in Algorithm~\\ref{alg:1-eps} is a $(1-\\epsilon)$-approximation algorithm for \\textsf{MM} on bipartite graphs.",
+      "leanDeclaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact",
+      "leanStatement": "theorem runMatching_card_approx_real_exact {A B : Type} [Fintype A] [Fintype B]\n    [DecidableEq A] [DecidableEq B]\n    (hprior : Prior) (E : Finset (A × B)) (OPT : Finset (A × B))\n    (hOPT : IsMatching E OPT) (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε < 1)\n    (Ns : List (Finset (A × B)))\n    (hlen : ⌊(49 : ℝ) / ε ^ 2⌋₊ ≤ Ns.length)\n    (hmax : ∀ (r : ℕ) (hr : r < Ns.length),\n      IsMaximalIn (Demand E (Program.run Program.initialState (Ns.take r)).1\n        (Program.run Program.initialState (Ns.take r)).2) Ns[r]) :\n    (1 - ε) * (OPT.card : ℝ) ≤\n        (Program.runMatching Program.initialState Ns).card ∧\n      IsMatching E (Program.runMatching Program.initialState Ns) := by",
+      "verdict": "formalized",
+      "why": "The selected declaration at lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:290 asserts that for every finite bipartite edge set, every comparison matching, every real 0 < ε < 1 and every sequence of at least ⌊49/ε²⌋ successive maximal demand matchings, the returned edge set is a matching in E of size at least (1−ε)|OPT|. Both conclusions concern the same run.\n\nGate 1 passes for the paper's defined approximation guarantee. The Introduction defines an α-approximation for “any $0 < \\alpha \\le 1$” as outputting “a matching of size at least $\\alpha$ times the size of a maximum matching.” Taking α = 1−ε with the algorithm's ε > 0 gives precisely 0 < ε < 1. Specializing Lean's arbitrary comparison matching to a maximum matching gives the requested guarantee. The literal wider input range and integer-round convention are recorded separately below.\n\nThe operational correspondence follows from the definitions. Program.initialState is (∅, fun _ => 0). Demand filters E for unmatched A-endpoints and minimum-cost neighbours. IsMaximalIn requires a matching in that graph covering an endpoint of every demand edge. Program.step applies exactly the deletion, union and unit counter increments of target.tex:138–139, including first assignments and without freezing. Program.run processes the list in order. Analysis.run_take_succ and run_reachable_prefix establish the prefix-state connection. Thus hmax quantifies over all legal choices, including adaptive choices, using the actual preceding state. Program.runMatching returns the first component of that same final state. The paper leaves maximal matching selection unspecified. Supplying its successive answers under this precise contract faithfully expresses correctness for every execution. A separate selector implementation or existence theorem is not part of the selected statement. Existence is elementary for finite demand graphs by greedily adding disjoint edges until none can be added.\n\nThe unused Program.states wrapper also has the documented indexing by inspection. An empty list gives [s], a singleton gives [s, step s N], and recursion gives the initial state at index zero, the state after r updates at index r and the final state at index Ns.length. No wrapper discrepancy affects the result.\n\nThe proof repairs two boundary problems in the printed counting argument. For nonintegral thresholds, unit increments starting below x can occur ⌈x⌉ times. At ε = 4/5, the thresholds 6/ε and 2/ε are 7.5 and 2.5, allowing eight and three increments respectively. Analysis/RealBudget.lean:580,695,815 uses the actual ceilings and, under failure, bounds the two round counts by strict upper bounds (6/ε)⌈6/ε⌉(1−ε) and (6/ε)⌈2/ε⌉. Their sum is at most 48/ε²−24/ε−6 < 49/ε²−1, which suffices even for the floor. Also, when |OPT| = 0, every round satisfies the paper's large-round test, so the unconditional X ≤ 36/ε² assertion fails, for example 196 versus 144 rounds at ε = 1/2 on an edgeless graph. Lean derives |OPT| > 0 inside the contradiction argument before cancellation. The headline survives both issues.\n\nGate 2 passes on the supplied current compiler evidence. Prior is an empty proposition structure, inhabited by ⟨⟩, so it grants no external result. Fintype expresses the finite graph setting and DecidableEq supplies computational equality. There is no perfect-matching, nonempty-side, positive-optimum or global non-isolation assumption. The Nonempty instances in TerminalWalk are discharged by explicit empty-side cases in OptCardStarts.lean. The selected proof delegates to Analysis.runMatching_card_approx_floor_proof. The supplied exact #print axioms answer is [propext, Classical.choice, Quot.sound]. The host reports a successful Lake build, zero direct sorry warnings across 24 checked files, and the selected statement closure check OK at Theorem.lean:321. The partial definitions reported are metaprogramming and recovery utilities outside the mathematical statement. Historical comments mentioning sorry do not override the current receipts. The surplus warnings concern additional declarations and generated constructors, with no missing selected proof dependency. The program executability and seal diagnostics also succeeded. These are supplied compiler observations, not commands independently run during this review. The axiom output can be reproduced from lean/ with `lake env lean Formalization3KonradEsa26Matchin/Model/Theorem.lean`.\n\nGate 3 is not applicable. Maximal-matching choices are universally quantified and there is no sampling or probabilistic guarantee. The selected claim concerns correctness after the specified rounds. The paper's separate streaming and resource discussion does not add a time, space or machine-model conjunct to experiment:alt.",
+      "mismatches": [
+        {
+          "paperSide": "Algorithm alg:1-eps, target.tex:126, takes “parameter $\\epsilon > 0$”. The Introduction defines approximation factors only for “$0 < \\alpha \\le 1$”.",
+          "leanSide": "The selected theorem explicitly requires (hε1 : ε < 1). This is the paper-stated approximation-factor domain after substituting α = 1−ε. The theorem does not literally quantify over all positive algorithm inputs. At ε = 1 the numeric lower bound is zero and for ε > 1 it is nonpositive. Those inequalities follow from cardinal nonnegativity, and Analysis.runMatching_isMatching proves validity without an ε restriction. No nontrivial approximation case is lost.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The analysis fixes “an arbitrary but fixed maximum matching” OPT.",
+          "leanSide": "(hOPT : IsMatching E OPT) permits every matching. This generalizes the comparison and includes the maximum case. The algorithm itself receives no OPT input.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The loop runs “$r = 1, 2, \\ldots, 49/\\epsilon^2$” without an explicit rounding convention.",
+          "leanSide": "The threshold is ⌊49/ε²⌋₊ ≤ Ns.length. This covers the integer-index reading, ceiling-length runs and every longer legal run. At ε = 4/5 it covers 76 and 77 rounds. There is no inflation to 49⌈1/ε⌉² in the selected declaration.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The pseudocode says “Compute a maximal matching $N_r$ in $H_r$” and leaves the choice procedure unspecified.",
+          "leanSide": "Program.run consumes Ns, with hmax imposing exactly that subroutine contract at every prefix. This is a modelling choice for arbitrary legal tie-breaking. The executable fold alone does not generate or validate the list, and the selected declaration does not construct a standalone solver from E and ε. The prefix identity and exact demand predicate establish the required execution correspondence for the correctness claim.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The algorithm defines the minimum over Γ(a) for every unmatched a. P3 says that if it remains unmatched, its minimum cost “increases by one in this iteration.”",
+          "leanSide": "cmin returns zero on an empty neighbourhood. An isolated a remains unmatched and its totalized minimum stays zero, so unrestricted P3 is false under this convention and the paper's minimum is undefined there. Analysis.cmin_stepC_ge_of_maximal_unmatched requires a neighbour and proves the needed increase of at least one. Analysis.rbD_le_rbQ_step derives that neighbour from each counted vertex's OPT edge. This is a paper boundary issue resolved internally, with no additional headline hypothesis.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The theorem's proof uses the unrounded potential caps 6/ε and 2/ε and claims X ≤ 36/ε² before assuming approximation failure.",
+          "leanSide": "The real-budget proof uses ceiling caps and derives positive comparator cardinality from failure. These repairs avoid fractional-counter and zero-optimum errors while preserving the stated factor and round constant. They change intermediate reasoning only.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "There is no prior-result bundle in the paper.",
+          "leanSide": "The binder (hprior : Prior) is a modelling artifact. Model/Prior.lean defines `structure Prior : Prop where` with no fields. Its constructor supplies a proof without any mathematical assumption.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "alg:1-eps (target.tex:126–143)",
+        "kind": "algorithm",
+        "leanDeclaration": "Formalization3KonradEsa26Matchin.Program.runMatching",
+        "verdict": "generalized",
+        "note": "Model/Program.lean:112–133 defines initialization, step, run and output. Model/Prelude.lean defines demand, maximality and the two updates. The selected theorem supplies the budget and the contract for every successive choice. The executable fold also accepts arbitrary lengths and unchecked lists. Restricted to the paper's legal runs, it gives the specified output. No separate maximal-matching implementation is claimed.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:aug-path-length (target.tex:200–217)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization3KonradEsa26Matchin.lem_aug_path_length",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:128 combines the path and counting clauses for any comparison matching and any state reachable through demand matchings, even nonmaximal ones. The second clause counts starting vertices. For two matchings the alternating successor is forced, so each augmenting start determines one path. Lean directly proves the start count needed by the headline. The displayed cardinality theorem does not separately state a bijection with a collection of paths.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "cor:approx (target.tex:231–239)",
+        "kind": "corollary",
+        "leanDeclaration": "Formalization3KonradEsa26Matchin.cor_approx",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:183 retains the strict 2/ε threshold, the ε|OPT|/2 count hypothesis and the factor 1−ε. OPT may be any matching. Reachability supplies matching validity through Analysis.reachable_isMatching. The selected proof uses Analysis.corApprox in rb_low_round.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "experiment:alt (target.tex:242–269)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:290. The requested positive approximation-factor range, constant 49, matching validity and cardinality guarantee are present. The theorem additionally covers arbitrary comparison matchings and longer valid runs. The input-range and rounding conventions are detailed in the headline findings."
+      },
+      {
+        "paperRef": "lem:lower_max (target.tex:647)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The Ω(n²) hard-instance lower bound for obtaining a maximum matching is a separate Section 4 result. No corresponding theorem appears in the supplied declaration inventory.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t6 (target.tex:660)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "The Ω(1/ε²) approximation lower bound with or without freezing belongs to the separate hard-instance analysis. The selected theorem concerns the unfrozen algorithm's upper guarantee.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.lem_aug_path_length_path_bound",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:95",
+        "claims": "For any comparison matching and reachable state, every explicit alternating augmenting path of length 2k+1 has initial minimum neighbourhood cost at most k.",
+        "paperSays": "target.tex:200–203, “For any $k \\ge 0$, let $\\mathcal{P}$ be an augmenting path of length $2k+1$ in $M_r \\oplus OPT$ ... Then: $$k \\ge \\cmin(a_0) \\ . $$”",
+        "verdict": "stronger",
+        "why": "Reachable allows any matching in the current demand graph, and OPT need only be a matching. AugPath explicitly requires distinct vertices on each side, alternating membership and unmatched endpoints. Matching uniqueness excludes common edges on such a path. The numerical conclusion agrees.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.lem_aug_path_length_count_bound",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:109",
+        "claims": "For a reachable state and any comparison matching, (k+1) times the number of augmenting starts whose minimum cost is at least k is at most |OPT|.",
+        "paperSays": "target.tex:203, “at most $\\frac{1}{k+1} \\cdot |OPT|$ augmenting paths that start at $S_r$-vertices $a$ with $\\cmin(a) \\ge k$.”",
+        "verdict": "stronger",
+        "why": "In a pair of matchings, the next OPT edge and then the next M edge are unique wherever they exist. A given unmatched A-start therefore determines its augmenting path uniquely. The start-count formulation is mathematically equivalent here, over a wider state and comparator domain. The proof injects start-index pairs into OPT and establishes disjointness for distinct starts. It does not need a separately formalized path-count equivalence.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.lem_aug_path_length",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:128",
+        "claims": "For the same state, comparator and natural k, both the path-length lower bound and the high-cost start counting bound hold.",
+        "paperSays": "target.tex:200–204, “$$k \\ge \\cmin(a_0) \\ . $$ Furthermore, the set $M_r \\oplus OPT$ contains at most $\\frac{1}{k+1} \\cdot |OPT|$ augmenting paths” subject to the stated start-cost condition.",
+        "verdict": "stronger",
+        "why": "Both clauses are retained. Reachability and the comparator are generalized as in the two component declarations. The selected proof uses the underlying Analysis results directly.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.opt_card_le_card_add_starts_card",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:161",
+        "claims": "For any two matchings in E, |OPT| ≤ |M| + |Starts OPT M|, without a maximum or reachability condition.",
+        "paperSays": "target.tex:238, “Since $|M| + |\\mathcal{A}| = |OPT|$, the result follows.” The analysis has fixed OPT to be maximum.",
+        "verdict": "different",
+        "why": "The Lean result broadens the hypotheses and proves the sufficient inequality. The paper's equality holds for maximum OPT because a component augmenting OPT would contradict maximal cardinality. For arbitrary OPT it can fail, as two disjoint singleton matchings give 1 < 1+1. This is a valid auxiliary generalization of the needed direction. The selected proof uses Analysis.optCardLeCardAddStartsCard through Analysis.corApprox, without assuming the paper's equality. The public wrapper itself is outside the selected proof dependency chain.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.cor_approx",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:183",
+        "claims": "In any reachable state, if at most ε|OPT|/2 augmenting starts have minimum cost below 2/ε for positive real ε, then |M| ≥ (1−ε)|OPT| for any comparison matching.",
+        "paperSays": "target.tex:231–233, “the number of vertices of $S_r$ with minimum neighbourhood cost less than $2/\\epsilon$ is at most $\\epsilon / 2 \\cdot |OPT|$. Then, the current matching $M_r$ is a $(1-\\epsilon)$-approximation.”",
+        "verdict": "stronger",
+        "why": "The thresholds and constants agree. Reachable implies IsMatching E M, as established in Analysis/AugPathLengthCountBound.lean:56. The result encompasses nonmaximum comparison matchings and the broader reachability relation. It uses the necessary cardinal inequality without assuming a perfect matching.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:236",
+        "claims": "For natural n ≥ 1 and any legal list of at least 49n² rounds, the result is a matching and satisfies (n−1)|OPT| ≤ n|M_out|.",
+        "paperSays": "target.tex:126–134 specifies “parameter $\\epsilon > 0$” and “$49/\\epsilon^2$” rounds. Theorem experiment:alt gives a “$(1-\\epsilon)$-approximation”.",
+        "verdict": "weaker",
+        "why": "This supplies only the reciprocal-integer error specialization ε = 1/n, although it permits arbitrary comparison matchings. At n = 1 the factor is zero. This peer is not the selected theorem or a required premise of its direct real-budget proof.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:267",
+        "claims": "For 0 < ε < 1 and at least 49⌈1/ε⌉² legal rounds, the result is a matching of size at least (1−ε)|OPT|.",
+        "paperSays": "target.tex:134 gives “$49/\\epsilon^2$” rounds, and target.tex:242 gives the factor “$(1-\\epsilon)$”.",
+        "verdict": "weaker",
+        "why": "The required number of rounds can be larger. For ε = 4/5 this peer requires 196 rounds while the printed real budget is 76.5625. The selected theorem separately removes this inflation and does not depend on this peer.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:290",
+        "claims": "Every legal sequence of at least ⌊49/ε²⌋ rounds, for arbitrary real 0 < ε < 1, returns a matching in E of size at least (1−ε) times that of every comparison matching.",
+        "paperSays": "target.tex:242, “Our version of the \\textsc{ALT}-algorithm listed in Algorithm~\\ref{alg:1-eps} is a $(1-\\epsilon)$-approximation algorithm for \\textsf{MM} on bipartite graphs.” Algorithm alg:1-eps runs “$r = 1, 2, \\ldots, 49/\\epsilon^2$”.",
+        "verdict": "stronger",
+        "why": "The definition of approximation in the Introduction supplies the positive-factor range. The selected theorem covers both conventional integer round interpretations and all longer legal runs. It quantifies over every comparator and every legal maximal-matching choice. The explicit prefix-dependent contract, update recurrence and matching projection establish the algorithm correspondence. Its empty Prior and computational instances impose no additional mathematical restriction.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_ceiling",
+        "file": "lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:306",
+        "claims": "For 0 < ε < 1, any legal list whose integer length is at least the real value 49/ε² returns a matching meeting the factor 1−ε against every comparison matching.",
+        "paperSays": "target.tex:134, “$r = 1, 2, \\ldots, 49/\\epsilon^2$”. The paper does not specify integer rounding.",
+        "verdict": "weaker",
+        "why": "This peer requires at least ⌈49/ε²⌉ rounds. It agrees with a ceiling convention and covers longer runs, but omits the floor-length case for nonintegral budgets under the integer-index reading. Analysis.runMatching_card_approx_exact_proof derives it from the floor theorem. Its surplus warning has no effect on the selected result.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "[Fintype A] [Fintype B]",
+        "where": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact, Model/Theorem.lean:290",
+        "kind": "typeclass",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. These express the finite graph setting implicit in the paper's n-vertex computational model and matching cardinalities. Empty vertex classes are allowed."
+      },
+      {
+        "assumption": "[DecidableEq A] [DecidableEq B]",
+        "where": "Model/Theorem.lean:290–291, Model/Prelude.lean:93 and Model/Program.lean:108",
+        "kind": "typeclass",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "These support finite-set operations. Classical decidable equality would remove the explicit instances from a purely mathematical statement without changing its graph domain."
+      },
+      {
+        "assumption": "(hprior : Prior)",
+        "where": "Model/Theorem.lean:292 and Model/Prior.lean, structure Prior : Prop where",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "Prior has zero fields and is inhabited by ⟨⟩. It grants no mathematical result. The binder can be removed by supplying ⟨⟩ internally."
+      },
+      {
+        "assumption": "(hOPT : IsMatching E OPT)",
+        "where": "Model/Theorem.lean:293 and Model/Prelude.lean, IsMatching",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper fixes a maximum matching at target.tex:177. Lean requires only a matching and quantifies universally over it, so choosing a maximum matching recovers the requested comparison."
+      },
+      {
+        "assumption": "(hε0 : 0 < ε)",
+        "where": "Model/Theorem.lean:293",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. Algorithm alg:1-eps explicitly requires ε > 0 at target.tex:127."
+      },
+      {
+        "assumption": "(hε1 : ε < 1)",
+        "where": "Model/Theorem.lean:293",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "The algorithm input states only ε > 0, but the paper defines approximation factors for 0 < α ≤ 1, which entails ε < 1 when α = 1 − ε. To cover the literal full input range as a cardinality inequality, split off ε ≥ 1, use nonnegativity of the output cardinality and apply Analysis.runMatching_isMatching. The selected declaration omits that trivial extension."
+      },
+      {
+        "assumption": "(Ns : List (Finset (A × B))) with (hlen : ⌊(49 : ℝ) / ε ^ 2⌋₊ ≤ Ns.length)",
+        "where": "Model/Theorem.lean:294–295 and Model/Program.lean, Program.run",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None for the approximation guarantee. The paper specifies rounds 1 through 49/ε² at target.tex:134. The floor threshold covers the integer rounds in that range, ceiling rounding and longer executions. Lean takes the round sequence as input and does not establish a separate execution-time upper bound."
+      },
+      {
+        "assumption": "hmax requires every Ns[r] to be maximal in the demand graph computed from the state after Ns.take r.",
+        "where": "Model/Theorem.lean:296–298, Model/Prelude.lean, IsMaximalIn and Demand",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None at the paper's abstract subroutine level. This is precisely the legal-choice condition in target.tex:135–137. The theorem covers every such sequence. The executable fold itself neither selects nor validates the matchings."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact",
+      "Gate 2 passes with scope notes. No substantive unproved mathematical hypothesis was found. The selected theorem gives the requested guarantee throughout the paper's defined approximation-factor domain.",
+      "Paper, target.tex:242–243, experiment:alt — “Our version of the \\textsc{ALT}-algorithm listed in Algorithm~\\ref{alg:1-eps} is a $(1-\\epsilon)$-approximation algorithm for \\textsf{MM} on bipartite graphs.” Lean, Model/Theorem.lean:290–301 — “(1 - ε) * (OPT.card : ℝ) ≤ (Program.runMatching Program.initialState Ns).card ∧ IsMatching E (Program.runMatching Program.initialState Ns)”. Both conclusions concern the same returned matching.",
+      "The parameter distinction is real. Algorithm alg:1-eps says “parameter $\\epsilon > 0$”, while the introduction defines approximation for “$0 < \\alpha \\le 1$”. At ε = 1 the numerical guarantee reduces to 0 ≤ |M_out|. For ε > 1 its left side is nonpositive. Neither case challenges the mathematical guarantee. Neither is included in the selected declaration.",
+      "The explicit graph binders {A B : Type} and E : Finset (A × B) represent the bipartition and edge set. IsMatching checks edge inclusion and endpoint uniqueness on both sides. IsMaximalIn adds coverage of at least one endpoint of every demand edge, exactly the paper's inclusion-maximality condition.",
+      "The execution condition is substantive but faithful. The paper says “Compute a maximal matching $N_r$ in $H_r$”. Lean uses “IsMaximalIn (Demand E (Program.run Program.initialState (Ns.take r)).1 (Program.run Program.initialState (Ns.take r)).2) Ns[r]”. Demand includes precisely the cheapest edges from currently unmatched A-vertices. Program.initialState, stepM, stepC, run and runMatching implement initialization, replacement, unit increments including first assignments, iteration and return. Analysis.run_take_succ and run_reachable_prefix establish the prefix connection. No freezing rule is introduced. Finite demand graphs always admit maximal matchings by greedy extension. The supplied development proves correctness for legal choices without supplying a standalone chooser or a legal-list existence theorem.",
+      "The selected proof directly uses Analysis.runMatching_card_approx_floor_proof at Analysis/RealBudget.lean:815. It retains 49/ε², unlike the separate peer using 49·⌈1/ε⌉². The high and low potential bounds use ⌈6/ε⌉ and ⌈2/ε⌉. Their combined upper bound under failure is strictly below 49/ε² − 1, which suffices for the floor budget. The paper's unrounded increment estimates require care because a counter can increment from 0, 1 and 2 while below 2.5. Lean handles this internally.",
+      "The paper's unconditional intermediate bound X ≤ 36/ε² fails for an edgeless graph. For ε = 1/2, all 196 rounds meet the threshold |N̂_r| ≥ 0, exceeding 144. The main result survives. RealBudget derives OPT.card > 0 from the contradiction hypothesis before cancellation, without assuming positive optimum.",
+      "P3 requires a neighbour. For an isolated A-vertex the paper's minimum is undefined and Lean's zero fallback stays zero. Analysis/P3.lean:40 requires “hne : ∃ b, (a, b) ∈ E”. Analysis.rbD_le_rbQ_step derives it from the vertex's incident OPT edge. No minimum-degree hypothesis reaches the selected theorem.",
+      "Checked all scoped variable declarations, instance binders, structure fields, definition arguments and auto-bound implicits. The surface uses autoImplicit false. The proof-only Nonempty instances in TerminalWalk are discharged by explicit empty-side cases in Analysis/OptCardStarts.lean:76 onward. No perfect matching, nonempty graph, positive optimum, reachability invariant or extra proposition is required of the caller.",
+      "The assumption structure is empty. The paper's augmenting-path lemma and approximation corollary are proved internally, as are the progress estimates and matching invariant. The arbitrary-comparator proof uses OPT.card ≤ M.card + (Starts OPT M).card. No cited result or conjecture is granted through Prior. No approval is inferred from source comments.",
+      "The supplied compiler evidence reports a successful build, zero direct sorry warnings across 24 checked files, current axiom receipts for all 220 inventoried declarations and the selected statement closure check passing at Model/Theorem.lean:321. The historical comment mentioning a sorry does not describe the current proof. The surplus warnings concern additional declarations and generated auxiliaries outside the selected statement's required vocabulary.",
+      "No custom axiom, sorry, admit, native_decide, implemented_by, opaque, unsafe or partial definition was identified in the selected mathematical closure. The flagged partial definitions belong to audit and recovery tooling. They add no mathematical assumption to this theorem. The supplied compiler observations were reviewed, not independently rerun.",
+      "To reproduce the axiom check from the Lean project directory, run `lake env lean Formalization3KonradEsa26Matchin/Model/Theorem.lean` and inspect the output for runMatching_card_approx_real_exact.",
+      "The result is deterministic and correctness-only. The hard-instance lower bounds at target.tex:647 and 660 are outside the selected claim. No separate probability, streaming implementation or machine-resource proof is required. No outstanding source question affecting the selected theorem's validity remains."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "Algorithm alg:1-eps (target.tex:126–143) says “Compute a maximal matching $N_r$ in $H_r$” and specifies no sampling law. The requested theorem (target.tex:242) claims a $(1-\\epsilon)$-approximation without any probabilistic qualification. In Model/Theorem.lean:290, Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact universally quantifies over `(Ns : List (Finset (A × B)))` and requires `IsMaximalIn` for each successive demand graph through `hmax`. Model/Program.lean defines the recursion `| s, N :: Ns => run (step s N) Ns` and returns `(run s Ns).1`. Each supplied sequence determines the output, and the guarantee applies to every valid sequence satisfying the round threshold. Unspecified matching choices introduce no probability distribution. No normalization, coupling, or output-law obligation arises.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "Neither the paper nor the selected Lean theorem samples from a continuous distribution. The real parameter ε controls the approximation guarantee and round threshold."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "cf977ab59aaf4c6fc9ae893cb100bb45e301a0da2d1d24d603f513ac1994a87a",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "a888ef663ccf97de80a699ba6eb95d8929080ff96408c9e2995cbb21ce9bfc84",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "a8f7c011c4db1b5da5d8003191c210eb038d07168800cb5b34d427a8c2a55e4c",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of the ALT approximation guarantee\n\nThe selected Lean theorem gives the approximation guarantee in\n`experiment:alt` at `target.tex:242–244` throughout the paper’s defined\napproximation-factor range. For every finite bipartite graph and every real\n`0 < ε < 1`, it gives both conclusions for the same output. The returned\nedge set is a matching in the graph, and its size is at least `1−ε` times\nthat of a maximum matching.\n\nThe main qualification concerns execution. Lean proves this guarantee for\n**every legal sequence of maximal demand matchings** lasting at least\n`⌊49/ε²⌋` rounds. The executable program consumes those choices. It does\nnot generate or validate them, and the selected theorem does not construct\na standalone solver from the graph and ε.\n\n## Kernel proof evidence\n\nThe selected declaration is\n`Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact`\nat `lean/Formalization3KonradEsa26Matchin/Model/Theorem.lean:290`.\n\nThe supplied compiler evidence reports a successful Lake build, zero direct\n`sorry` warnings across 24 checked files, and a successful check of the\nselected statement’s closure at `Model/Theorem.lean:321`. For this exact\ntheorem, `#print axioms` reports only `[propext, Classical.choice, Quot.sound]`.\nNo custom axiom or unfinished proof was identified in its mathematical\ndependencies. The flagged partial definitions belong to audit and recovery\nutilities outside those dependencies.\n\nThe readers reviewed the supplied compiler results without independently\nrerunning them. The proof evidence for this theorem does not certify every\ndeclaration in its files or imports.\n\nThe `hprior : Prior` argument supplies no mathematical result. `Prior` has\nno fields and is inhabited by `⟨⟩`. The `Fintype` instances express finiteness,\nand `DecidableEq` supports finite-set operations. The theorem requires no\nperfect matching, positive optimum, nonempty vertex class or minimum degree.\n\n## How the Lean execution corresponds to ALT\n\n`Program.initialState` starts with an empty matching and zero counters.\n`Demand` keeps the edges from currently unmatched A-vertices to their\nminimum-cost neighbours. For each round `r`, `hmax` requires `Ns[r]` to be\na matching in that demand graph covering at least one endpoint of every\ndemand edge. This is the paper’s inclusion-maximality condition.\n\nCrucially, the demand graph comes from running the preceding `Ns.take r`\nchoices. `Analysis.run_take_succ` and `run_reachable_prefix` establish the\nconnection between the prefix and the state used for the next round. Thus\nthe guarantee covers adaptive choices as well as fixed tie-breaking.\n`Program.step` performs the paper’s deletions, union and unit counter\nincrements, including first assignments, without freezing.\n`Program.runMatching` returns the matching from that same final state.\n\nFinite demand graphs admit maximal matchings by greedy extension. The\nselected statement includes no separate existence theorem for legal lists.\nNeither the paper nor Lean specifies a sampling law, so the guarantee has\nno probabilistic qualification.\n\n## Scope of the mathematical comparison\n\n- **Comparison matching.** Lean permits any matching `OPT`. Choosing a\n  maximum matching recovers the paper’s comparison. The algorithm receives\n  no `OPT` input.\n- **Parameter range.** The pseudocode accepts every `ε > 0`. The paper\n  defines approximation factors by `0 < α ≤ 1`, so `α = 1−ε` requires\n  `ε < 1`. The selected theorem omits `ε ≥ 1`, where the numerical lower\n  bound is zero or negative.\n- **Round count.** The paper leaves rounding unspecified. Lean’s floor\n  threshold covers integer indices through `49/ε²`, ceiling-length runs and\n  all longer legal runs. At `ε = 4/5`, it covers both 76 and 77 rounds. The\n  separate `runMatching_card_approx_real` requires 196 rounds in that\n  example. The selected proof does not depend on that weaker result.\n\nThe augmenting-path argument counts starting vertices. With two matchings,\neach successive alternating edge is forced, so each augmenting start\ndetermines one path. Lean proves the needed start count directly, without\nseparately stating a bijection with a collection of paths. It also uses\n`|OPT| ≤ |M| + |Starts OPT M|`. The paper’s equality holds for maximum `OPT`\nbut can fail for an arbitrary comparison matching. The inequality suffices\nfor the approximation corollary.\n\n## Where the proof repairs the printed argument\n\nThe selected proof uses `Analysis.runMatching_card_approx_floor_proof` in\n`Analysis/RealBudget.lean:815`. Three boundary cases matter when reading the\npaper alongside the proof.\n\n- **Fractional thresholds.** A counter below 2.5 can increment from 0, 1\n  and 2. Lean therefore uses `⌈6/ε⌉` and `⌈2/ε⌉` for the two increment caps.\n  Assuming the approximation bound is violated, the combined round count\n  is strictly below `49/ε² − 1`. This leaves enough room for the floor\n  convention while retaining the constant 49.\n- **Zero optimum.** On an edgeless graph at `ε = 1/2`, all 196 rounds meet\n  the paper’s large-round test, contradicting its unconditional bound of\n  144. Lean derives `OPT.card > 0` from the assumed violation before\n  cancelling that quantity.\n- **Isolated vertices.** The paper’s minimum neighbourhood cost is undefined\n  for an isolated vertex. Lean’s `cmin` returns zero there and stays zero,\n  so the unrestricted increase claimed in P3 would be false. The Lean\n  increase lemma requires a neighbour. `Analysis.rbD_le_rbQ_step` obtains\n  one from each counted vertex’s incident `OPT` edge.\n\n## Scope and reproducibility\n\nThe selected theorem concerns correctness after the specified rounds. It\nmakes no separate time, space or streaming implementation claim. The hard\ninstance lower bounds at `target.tex:647` and `target.tex:660` are separate\nresults outside this audit’s selected claim.\n\nTo reproduce the selected theorem’s axiom check, run the following from\n`lean/` and inspect the output for `runMatching_card_approx_real_exact`.\n\n```sh\nlake env lean Formalization3KonradEsa26Matchin/Model/Theorem.lean\n```",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:experiment:alt",
+      "paperDigest": "8d4c6d984787",
+      "declaration": "Formalization3KonradEsa26Matchin.runMatching_card_approx_real_exact",
+      "sourceFingerprint": "sha256:c50279287d0a53db874092c14f37047385b78925dcb70852768710235c4f2614",
+      "compilerContextFingerprint": "sha256:3cd4fb329da946fa6daeaaf60532d8dd91a2fa2c11cbe62a4c88bdeda214f8b7"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

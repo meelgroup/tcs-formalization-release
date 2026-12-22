@@ -1,0 +1,393 @@
+{
+  "generatedAt": "2026-12-17T05:21:34.038Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t6",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "th:main",
+    "body": "\\label{th:main}\n$\\cB$ contains $\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls and $S \\subset (1+\\varepsilon)\\cB$.",
+    "start": {
+      "file": "arxiv.tex",
+      "line": 253
+    },
+    "end": {
+      "file": "arxiv.tex",
+      "line": 255
+    },
+    "sectionPath": [
+      "The Guarded Ball Cover"
+    ]
+  },
+  "selectedHeadline": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "arxiv.tex:253–255, th:main\n\\begin{theorem}\\label{th:main}\n$\\cB$ contains $\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls and $S \\subset (1+\\varepsilon)\\cB$.\n\\end{theorem}",
+      "leanDeclaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main",
+      "leanStatement": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean:104\n\ntheorem formalization60halldorssonesa25d_main\n    (hprior : Prior)\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]\n    (meb : MEB E) (ε : ℝ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)\n    (l : List E) (hl : l ≠ []) :\n    Coverage ε l (Program.run meb ε l hl).cover ∧\n      CardBound ε (Program.run meb ε l hl).cover :=\n  ⟨formalization60halldorssonesa25d_correct hprior meb ε hε0 hε1 l hl,\n   formalization60halldorssonesa25d_space hprior meb ε hε0 hε1 l hl⟩",
+      "verdict": "formalized",
+      "why": "Lean asserts that for every finite-dimensional real inner-product space, every oracle satisfying the stated MEB contract, every real 0 < ε ≤ 1 and every nonempty ordered stream, the same computed cover contains every stream point in a closed (1+ε)-expansion and has cardinality at most 1 + log(80/ε²)/log(1+ε²/8). Both requested conclusions are present. The explicit bound uniformly implies the paper's asymptotic bound. Put L = log(1/ε). For 0 < ε ≤ 1/80, log(80/ε²) ≤ 3L and log(1+ε²/8) ≥ ε²/(8+ε²) ≥ ε²/9. Thus the bound is at most 1 + 27L/ε² ≤ 28L/ε². The constant 28 and cutoff 1/80 are independent of the dimension, oracle, stream and prefix. This derivation is mathematical review evidence. No separate Lean asymptotic theorem was found in the supplied inventory. The finite bound remains meaningful at ε = 1, where the asymptotic comparison function vanishes.\n\nThe three space instances express Euclidean geometry in coordinate-free form. The real parameter and its inequalities match the preliminaries. Lists preserve order and repetitions. The first-point convention explains the nonempty domain. Prior is an empty proposition with constructor ⟨⟩. The oracle's containment and boundary-witness fields are granted by the paper's exact-MEB assumption and lm:halfspace. No growth, input distinctness, positive-radius or nontrivial-dimension premise enters the headline. Classical decisions implement the exact tests without adding mathematical hypotheses.\n\nProgram.run folds the remaining points after initialization. Program.processOne tests the whole current cover, discards covered points and otherwise queries the pre-update guards together with p, inserts (c,r,p), and keeps precisely the old balls satisfying r' ≥ ε²r/80. The coreset always includes p₁. Interface/ProgramModel.lean:34–61 proves the initialization, step, fold, run and output identities. Interface/Encoding.lean:213–219 confirms the first-step and singleton conventions. Applying the result to each nonempty prefix gives the streaming interpretation. The algorithm is deterministic, so probability review is not applicable.\n\nThe supplied compiler evidence reports a successful build, zero direct sorry warnings across 27 checked files, successful program and statement closure checks, and exactly [propext, Classical.choice, Quot.sound] for the selected declaration. The partial and opaque metaprogramming markers concern inspection and recovery tooling. No additional proof axiom appears in the selected theorem. I reviewed the supplied source and compiler observations without rerunning the build. The axiom and closure observations can be reproduced from the Lean project directory with `lake env lean Formalization60HalldorssonEsa25D/Model/Theorem.lean`.",
+      "mismatches": [
+        {
+          "paperSide": "Theorem th:main gives the asymptotic expression “$\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls”.",
+          "leanSide": "Model.CardBound gives the stronger explicit inequality `(cover.card : ℝ) ≤ 1 + Real.log (80 / ε ^ 2) / Real.log (1 + ε ^ 2 / 8)`. The uniform implication is established above. A separate formal Big-O conversion is absent from the supplied declaration inventory.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The preliminaries allow ε ∈ (0,1]. At ε = 1 the displayed asymptotic comparison function is zero, although a singleton stream needs one ball.",
+          "leanSide": "The exact bound is positive at ε = 1. The usual asymptotic reading as ε tends to zero is valid. A uniform multiple of ε⁻² log(1/ε) over the entire stated interval would be false.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper says “We treat the first point $p_1\\in S$ specially by always having $p_1\\in Q$.” The algorithm caption excludes the first point. The initial cover is not explicitly assigned in the supplied TeX.",
+          "leanSide": "`hl : l ≠ []` and `initialState p1` prescribe the singleton cover `{⟨p1, 0, p1⟩}`. This natural completion covers the first point even on a singleton or all-duplicate stream. The empty stream has no run. This is a modelling convention whose provenance is unavailable, consistent with the paper's use of p₁.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The proof of th:main says “$p$ is in the $(1+\\varepsilon)$-expansion of a ball $B$ that entered $\\cB$.” The displayed theorem uses `\\subset`.",
+          "leanSide": "`Coverage` uses ordinary containment in a union of closed balls. This matches the proof. Proper inclusion would fail for the singleton stream, whose expanded cover is exactly {p₁}. Strict distance inequalities would also fail there.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The paper assumes an exact MEB algorithm and cites the half-space lemma for its outputs.",
+          "leanSide": "`Model.MEB` supplies a total finite-set function with containment and half-space witnesses on nonempty inputs. It does not independently require minimal radius. Minimality is derived in `Analysis.cornew4_meb_radius_min` for nontrivial spaces. In dimension zero the half-space clause is vacuous, but every arrival is already covered by the initial radius-zero ball. The headline still applies to every exact oracle.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The requested resource is the number of balls in the current collection. The algorithm removes small balls from that collection.",
+          "leanSide": "`retainedBalls` counts exactly `cover.card`. `State.history`, `State.ghost` and `State.lastBall` are additional data in the actual fold. They never determine a future cover update. The history can grow with the stream, so this theorem gives no bound on total storage of the instrumented State. That limitation does not change the selected cover-cardinality claim.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "alg:2prime / alg:2 / alg:ours (arxiv.tex:152–169)",
+        "kind": "algorithm",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.Program.processOne",
+        "verdict": "exact",
+        "note": "Model/Program.lean, per-point update and Program.run. The discard branch, pre-update MEB input, insertion, inclusive retention threshold and derived coreset match all four lines. The initialization convention and extra analysis fields are disclosed separately. Interface/ProgramModel.lean:40–61 proves correspondence through the final cover.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lm:halfspace (arxiv.tex:174–176)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.Model.MEB.halfspace",
+        "verdict": "partial",
+        "note": "Model/Prelude.lean, MEB structure. The cited result is an oracle contract field for nonempty finite inputs, not a proved theorem about an independently defined minimum ball. A half-space through the center with nonzero normal suffices for any containing half-space by translating its boundary to the center. This is a paper-stated external result used by Analysis.meb_radius_growth.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lm:close (arxiv.tex:182–197)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.Analysis.CardSpaceInv.hghost",
+        "verdict": "partial",
+        "note": "Analysis/SpaceProof.lean:266,343–470 proves the ε²r/40 estimate for deleted guards outside the new coreset. The paper states containment of the entire deleted ball. The proof establishes the needed guard case internally using both point memberships and the strict deletion test. Analysis/CoverageProof.lean:63–89 handles arbitrary expanded points directly. The full standalone lemma is unnecessary for this proof.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lm:expon (arxiv.tex:202–231)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.Analysis.sc_pair_growth",
+        "verdict": "exact",
+        "note": "Analysis/SpaceProof.lean:307–340 proves `(1 + ε ^ 2 / 8) * s.lastBall.radius ≤ (Pseudocode.newBall meb p1 s.cover p).radius` at every creation. The initial zero radius is handled separately. Analysis/ExponGrowth.lean:43 supplies the geometric estimate, and sc_spaceInv_step and sc_spaceInv_cons establish its invariant on actual runs. The optional approximate-MEB variant is outside the selected exact-oracle result.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lm:small (arxiv.tex:241–249)",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.Analysis.expand_subset_of_deleted",
+        "verdict": "superseded",
+        "note": "Analysis/CoverageProof.lean:63–89 proves expanded containment for any two balls sharing p₁ and satisfying the radius inequality. processOne_invariant at line 122 applies it at the deletion step, and fold_invariant at line 211 propagates coverage. The paper's separate statement about every later creation is bypassed.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "th:main (arxiv.tex:253–258)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:104. Both claims concern the same retained cover. The explicit cardinality estimate strengthens the stated asymptotic bound, with uniform constants as derived in the headline review. The original coverage factor and parameter range are preserved.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t7 (arxiv.tex:333)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "The farthest-neighbor and farthest-pair guarantees are downstream applications. No corresponding theorem appears in the supplied inventory.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "th:chanPathak (arxiv.tex:341)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The cited 1.22+ε bounding-ball theorem is used in the MEB application, independently of the selected result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t9 (arxiv.tex:348)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "The 1.22+ε approximate-MEB application is separate from coverage and retained-ball count.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "cor:new4 (arxiv.tex:392–394)",
+        "kind": "corollary",
+        "leanDeclaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_coreset_space",
+        "verdict": "partial",
+        "note": "Model/Theorem.lean, final two coreset declarations. The ε/4 run gives the requested √2+ε expansion about MEB(Q) and CardBound (ε/4) on that same run. The companion `_cornew4_coreset` proves Q ⊆ S. Both require [Nontrivial E]. The measured quantity is cover cardinality. The conversion to stored guards uses |Q| ≤ 1 + |cover| and is not separately stated as a point-count theorem. This downstream result does not affect th:main.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t11 (arxiv.tex:407)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The randomized coreset-based streaming lower bound is an independent result. It does not introduce randomness into the selected algorithm.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_correct",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "For every permitted oracle, finite-dimensional real inner-product space, 0 < ε ≤ 1 and nonempty stream, each stream point lies in a closed (1+ε)-expansion of some ball of the final cover.",
+        "paperSays": "arxiv.tex:254,258. “$S \\subset (1+\\varepsilon)\\cB$.” The proof says “$p$ is in the $(1+\\varepsilon)$-expansion of a ball $B$ that entered $\\cB$.”",
+        "verdict": "agrees",
+        "why": "Interface.coverage_iff exposes exactly the required existential distance inequality. The fold establishes containment in surviving balls, including when a previously covering ball is deleted. The first-point domain and closed-ball reading are consistent with the proof.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_space",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "For all permitted parameters and nonempty streams, the number of distinct retained guarded triples is at most 1 + log(80/ε²)/log(1+ε²/8).",
+        "paperSays": "arxiv.tex:254,257. “$\\cB$ contains $\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls” and “The first claim follows from Lemma~\\ref{lm:expon} and line 3 of the algorithm.”",
+        "verdict": "stronger",
+        "why": "Model/Operations.lean measures `cover.card`. Analysis/SpaceProof.lean:498 uses the threshold ε²r/80 and growth ratio 1+ε²/8 in Analysis/CountBound.lean:211. The singleton case is separated before division by a positive radius. The resulting finite inequality uniformly implies the paper's asymptotic claim.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean:104",
+        "claims": "Every nonempty input list in a finite-dimensional real inner-product space, for any oracle with the stated two properties and any 0 < ε ≤ 1, produces a cover satisfying both the exact retained-ball bound and closed expanded coverage.",
+        "paperSays": "arxiv.tex:253–255. “$\\cB$ contains $\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls and $S \\subset (1+\\varepsilon)\\cB$.”",
+        "verdict": "stronger",
+        "why": "Both projections are literally `(Program.run meb ε l hl).cover`. The count is uniform and more precise. The oracle fields are paper-stated, and the empty Prior contributes no assumption. The additional state is irrelevant to the cover transition. The compiler identifies the two preceding component theorems as direct dependencies and reports only ambient axioms.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_encloses",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "Every point lies within (√2+2ε) times the last created ball's radius of its center.",
+        "paperSays": "arxiv.tex:355–375. “Namely, we show that each point $y \\in S$ has $\\lVert y c\\Vert \\le (\\sqrt{2}+\\varepsilon')r_m$, for $\\varepsilon' = 2\\varepsilon$.”",
+        "verdict": "agrees",
+        "why": "The factor and last-ball object match the intermediate enclosure argument exactly. This declaration alone would be insufficient for the final stored-coreset corollary.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_radius",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "In a nontrivial ambient space the last ball has radius at most that of every closed ball enclosing the whole nonempty stream.",
+        "paperSays": "arxiv.tex:355. “The $\\MEB(S)$ has radius at least $r_m$, since $B$ is an $\\MEB$ of a subset of $S$.”",
+        "verdict": "weaker",
+        "why": "Comparison with all enclosing radii expresses the same minimal-radius consequence. `[Nontrivial E]` is an additional modelling restriction. In the zero space an oracle could return radius 1 on {0} while satisfying both contract fields, so unrestricted oracle minimality fails. The actual run in that space stays at its initial radius 0, making the restriction avoidable for this run-level conclusion. It is absent from th:main.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "The last created ball gives √2+2ε enclosure, and its radius is bounded by every enclosing radius if the ambient space is nontrivial.",
+        "paperSays": "arxiv.tex:392–394. “For a stream $S$ of points in $\\mathbb{R}^{d}$, the Guarded Ball Cover of $\\mathcal{O}((1/\\varepsilon)^{2}\\log(1/\\varepsilon))$ stored points maintains $(\\sqrt{2}+\\varepsilon)$-$\\coreset(S)$.”",
+        "verdict": "different",
+        "why": "This combines two intermediate geometric facts about lastBall. The corollary concerns the MEB of a stored subset, its smaller approximation coefficient and a resource bound. The later coreset declarations address these distinctions. The old handoff comments do not describe all current declarations.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_rescaled",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "Running at ε/2 yields √2+ε enclosure of the stream about the last created ball.",
+        "paperSays": "arxiv.tex:355–357. “We claim that $(\\sqrt{2}+\\varepsilon)B$ contains all points in $S$” followed by the intermediate estimate with ε′ = 2ε.",
+        "verdict": "agrees",
+        "why": "Substitution of ε/2 into the proved intermediate enclosure gives the displayed coefficient. The explicit rescaling sentence near line 388 belongs to an inactive TeX block, so it supplies no independent active-source instruction. The declaration still establishes the mathematical rescaling. It concerns lastBall only.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_source",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "The final last ball has radius zero or equals the oracle ball of the current coreset together with the ghost guards. It contains every current coreset point, and every ghost guard is within ε²r_m/40 of p₁.",
+        "paperSays": "arxiv.tex:210–211 writes “$B_{i+1} = \\MEB(Q \\cup \\{p\\})$ and $B_i = \\MEB(Q \\cup \\hat{Q}_D)$.” Lemma lm:close gives the ε²r/40 estimate. The paper does not state this three-part run invariant as a theorem.",
+        "verdict": "not-in-paper",
+        "why": "This is a proved internal connection between the last ball and the retained guards. The zero-radius disjunction preserves the initialization case. It supports the separate coreset application and could reside in proof content.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_coreset",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "For nontrivial E, the guard set augmented with p₁ from the ε/4 run is a subset of the input stream, and its oracle MEB expanded by √2+ε covers the stream.",
+        "paperSays": "arxiv.tex:112. “A set $S'\\subseteq S$ is $\\alpha$-$\\coreset(S)$ for the \\MEB, if each point of $S$ is contained in the $\\alpha$-expansion of $\\MEB(S')$.” The coefficient in cor:new4 is √2+ε.",
+        "verdict": "weaker",
+        "why": "Both defining coreset conditions and the requested coefficient are proved for the actual stored guards. The ε/4 internal parameter permits the center and radius comparison proved in Analysis/Cornew4Coreset.lean:180. The nontrivial-space restriction remains. This declaration does not itself include a size claim.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_cornew4_coreset_space",
+        "file": "lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean",
+        "claims": "For nontrivial E, the same ε/4 run satisfies CardBound (ε/4) and every stream point lies in the √2+ε expansion of the MEB of its stored coreset.",
+        "paperSays": "arxiv.tex:392–394. “For a stream $S$ of points in $\\mathbb{R}^{d}$, the Guarded Ball Cover of $\\mathcal{O}((1/\\varepsilon)^{2}\\log(1/\\varepsilon))$ stored points maintains $(\\sqrt{2}+\\varepsilon)$-$\\coreset(S)$.”",
+        "verdict": "weaker",
+        "why": "The approximation coefficient and MEB(Q) object match. The companion theorem supplies the subset condition. CardBound measures balls, from which the guard-set bound follows by |Q| ≤ 1 + |cover|. For sufficiently small ε, replacing ε by ε/4 preserves the asymptotic order uniformly. A point-count statement for the full instrumented State is not established, and `[Nontrivial E]` narrows this peer result. Neither issue affects the selected headline.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "(hprior : Prior)",
+        "where": "Model/Theorem.lean:104 and Model/Prior.lean",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "Prior is an empty proposition structure, inhabited by ⟨⟩. The binder can be removed without mathematical work. It grants no result."
+      },
+      {
+        "assumption": "{E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]",
+        "where": "Model/Theorem.lean:104–108",
+        "kind": "typeclass",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. These are the coordinate-independent formulation of the paper's finite-dimensional Euclidean setting, “points in $\\mathbb{R}^{d}$” (arxiv.tex:105). No positive-dimension or general-position hypothesis is imposed."
+      },
+      {
+        "assumption": "(ε : ℝ) (hε0 : 0 < ε) (hε1 : ε ≤ 1)",
+        "where": "Model/Theorem.lean:107",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper explicitly specifies “$\\varepsilon\\in(0,1]$” (arxiv.tex:105). Both endpoints are handled as stated."
+      },
+      {
+        "assumption": "(l : List E) (hl : l ≠ [])",
+        "where": "Model/Theorem.lean:108 and Model/Program.lean, Program.run",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "The nonempty domain is implicit in “We treat the first point $p_1\\in S$ specially by always having $p_1\\in Q$” (arxiv.tex:138) and the algorithm caption excluding the first point (arxiv.tex:152). Lean makes that presupposition explicit. An empty-stream extension would require an empty initial cover and a separate base case. Repetitions remain permitted."
+      },
+      {
+        "assumption": "(meb : MEB E), including ball : Finset E → E × ℝ",
+        "where": "Model/Theorem.lean:107 and Model/Prelude.lean, Model.MEB.ball",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None for the selected oracle-relative theorem. The source says “we assume an exact \\MEB algorithm” (arxiv.tex:148). The oracle is supplied rather than constructed. Its arbitrary value on the empty set is immaterial because every query contains the arriving point."
+      },
+      {
+        "assumption": "contains : ∀ (X : Finset E), X.Nonempty → ∀ {x : E}, x ∈ X → dist x (ball X).1 ≤ (ball X).2",
+        "where": "Model/Prelude.lean, Model.MEB.contains",
+        "kind": "structure-field",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. This is the containment clause of the definition “the ball of minimum radius containing all points of $S$” (arxiv.tex:110). Nonemptiness of each actual query is established internally."
+      },
+      {
+        "assumption": "halfspace : ∀ (X : Finset E), X.Nonempty → ∀ {v : E}, v ≠ 0 → ∃ x ∈ X, dist x (ball X).1 = (ball X).2 ∧ inner ℝ v (x - (ball X).1) ≤ 0",
+        "where": "Model/Prelude.lean, Model.MEB.halfspace, used in Analysis/ExponGrowth.lean:43",
+        "kind": "structure-field",
+        "classification": "cited-to-prior-work",
+        "severity": "note",
+        "fix": "None under the paper's cited-result convention. The source explicitly attributes lm:halfspace to “Lemma 2.2 in~\\cite{BadoiuHI02}” (arxiv.tex:174–176) and invokes it in the second case of lm:expon. The Lean field specializes the cited result to half-spaces through the center with nonzero normal. This borrowed geometry is carried by MEB rather than Prior."
+      },
+      {
+        "assumption": "Dispatch.eqE, Dispatch.eqBall, Dispatch.thin and Dispatch.inside, together with the DecidableEq arguments used by finite-set operations",
+        "where": "Model/Program.lean, Program.Dispatch, Program.coresetOf, Program.processOne and Program.run. Interface/Encoding.lean:177–208",
+        "kind": "definition-argument",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No caller obligation remains. Program.run supplies Classical.decEq and Classical.propDecidable by default. The decision types enforce the actual equality, coverage and threshold predicates. Removing the bundle would require using classical decisions directly in a noncomputable mathematical definition. These defaults do not provide executable exact-real comparison code."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "The selected declaration is Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main at lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean:104. No blocking extra mathematical hypothesis was found. Its substantive external dependency is the explicitly cited half-space property of the assumed MEB oracle.",
+      "The paper's th:main (arxiv.tex:253–254) reads “$\\cB$ contains $\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls and $S \\subset (1+\\varepsilon)\\cB$.” Lean concludes “Coverage ε l (Program.run meb ε l hl).cover ∧ CardBound ε (Program.run meb ε l hl).cover”. Both conjuncts concern the same run and the same surviving cover.",
+      "The explicit binders, all supplied variable declarations, mathematical and computational instances, structure fields, definition arguments and elaborated theorem type were checked. No hidden proposition, Fact instance, distinctness requirement, positive-radius input condition or additional ambient-space restriction reaches the headline. The surface disables autoImplicit. Nontrivial E occurs in separate corollary results and does not constrain this theorem.",
+      "The empty Prior alone would give an incomplete account of borrowed results. Model.MEB supplies containment and the cited half-space theorem. It has no minimality field. Analysis.cornew4_meb_radius_min proves minimality from this contract in nontrivial spaces. In the zero space the half-space condition is vacuous and an oracle could assign radius 1 to the singleton. Every stream there consists of identical points, so the initial radius-zero ball covers every arrival and no oracle call occurs. The selected result survives this boundary case.",
+      "None of the paper's own lm:close, lm:expon, lm:small or th:main is assumed. Analysis.sc_spaceInv_step derives deleted-guard closeness, Analysis.meb_radius_growth and Analysis.sc_pair_growth establish growth, and Analysis.expand_subset_of_deleted with Analysis.processOne_invariant transfers coverage at each deletion. The fold proofs establish the needed invariants internally. The separate positive-radius case in Analysis.sc_cardBound leaves singleton and all-duplicate streams covered.",
+      "The paper specifies special treatment of p₁ but does not explicitly print the initial cover. Lean chooses “cover := {⟨p1, 0, p1⟩}”. This is a natural singleton-MEB initialization and is visible in the algorithm. Coverage uses closed, non-strict containment, consistent with the proof at arxiv.tex:258. For a singleton stream the expanded union equals the singleton, so proper inclusion would be false. No approval status is inferred from source comments.",
+      "The retained-ball estimate is the explicit inequality “(cover.card : ℝ) ≤ 1 + Real.log (80 / ε ^ 2) / Real.log (1 + ε ^ 2 / 8)” (Interface/Encoding.lean:150). Its ratio to ε⁻² log(1/ε) tends to 16 as ε approaches zero from above, giving the paper's asymptotic order. A separate Lean asymptotic conversion is not exhibited. At ε = 1 the printed asymptotic expression vanishes, so it cannot serve as a uniform pointwise upper bound across the entire parameter interval. The Lean closed form remains valid there.",
+      "The selected resource is the number of balls currently in the cover, as stated at arxiv.tex:254. Program.processOne implements the closed coverage test, pre-update coreset MEB query, retention threshold ε²r/80 and insertion. Interface/ProgramModel.lean:40–61 proves step, fold and output correspondence. The extra State.ghost, State.lastBall and State.history fields impose no caller hypotheses and do not influence future cover transitions. However, history is an actual growing list in the returned Lean state. For example, in ℝ at ε = 1 the stream 0, 1, 100, 10000, … creates a ball at every arrival while retaining only the newest ball. Thus this theorem establishes the requested cover cardinality, without establishing a bound on the entire instrumented state or an implementation's peak memory.",
+      "The supplied compiler evidence reports a successful Lake build, zero direct sorry warnings across 27 checked files, successful Program.run closure and headline type-closure checks, and the exact current axiom answer above. The supplied source and mechanical markers reveal no custom axiom, sorry, admit, native_decide, implemented_by or unsafe dependency in the selected result. The partial definitions in Meta/CostSeal.lean, Meta/ModelClosure.lean and Tex2Lean/RecoveryRequestsV1.lean, and the recovery extension's opaque declarations, are tooling outside the selected mathematical dependency closure. The audit commands provide supplementary diagnostics and add no proof axiom.",
+      "This was a source review using the supplied compiler observations. I did not rerun Lean. From the lean directory, the axiom check can be reproduced with `lake env lean Formalization60HalldorssonEsa25D/Model/Theorem.lean`. No unresolved source question affects the selected theorem's assumption assessment. Approximate-MEB variants, application corollaries and randomized lower bounds are outside this review."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem (arxiv.tex:253, th:main) claims that “$\\cB$ contains $\\mathcal{O}((1/\\varepsilon^{2})\\log(1/\\varepsilon))$ balls and $S \\subset (1+\\varepsilon)\\cB$.” Its algorithm (arxiv.tex:152–169) uses deterministic membership tests, an exact MEB computation, insertion and deletion. Model/Program.lean implements these in Program.processOne and runs them through `rest.foldl (processOne meb ε disp p1) (initialState p1)`. The oracle has type `Finset E → E × ℝ`, and Dispatch supplies exact decisions without sampling. The selected theorem Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main (Model/Theorem.lean:104) asserts `Coverage ε l (Program.run meb ε l hl).cover ∧ CardBound ε (Program.run meb ε l hl).cover`. Both conclusions hold universally for the same deterministic run. The randomized lower bound at arxiv.tex:407 is a separate, out-of-scope theorem.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "No sampling occurs. Real-valued geometric parameters and classical comparison decisions introduce no probability distribution."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "e6303efdb9ea174e34003e2e11206aa54b4c8311cb5b0b8058b42dc22ee0c51f",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "4c01733fb7715ed6ec0eaf710730fabe48c833062a1c94b64c5c73f300f05a7f",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "d3a065ccdb7a919306125d7602770e78d39ee652c8ede40dc0038cc52a2578f0",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Guarded Ball Cover audit — `th:main`\n\nThe selected Lean theorem gives both guarantees in `arxiv.tex:253–255` for\n**the same surviving cover**. Its closed $(1+\\varepsilon)$-expansion contains\nevery stream point, and its explicit ball count implies the paper’s asymptotic\nbound as $\\varepsilon$ tends to zero. The proof relies on a supplied minimum\nenclosing ball (MEB) oracle. The count covers retained balls only. The Lean\nstate also stores a history that can grow with the stream.\n\n## Kernel proof evidence\n\nThe selected declaration is\n`Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main`\nat `lean/Formalization60HalldorssonEsa25D/Model/Theorem.lean:104`.\n\nThe supplied compiler evidence reports a successful Lake build, successful\nclosure checks for `Program.run` and the selected theorem’s type, and zero\ndirect `sorry` warnings across 27 checked files. The selected declaration\ndepends on exactly `propext`, `Classical.choice` and `Quot.sound`. The\n`partial` and `opaque` markers belong to inspection and recovery tooling\noutside its proof dependencies.\n\nThe readers reviewed the supplied compiler observations without rerunning\nLean. The axiom result applies only to the selected declaration. It gives no\ncorresponding assurance for every declaration in its files or imports.\n\n## How the Lean run corresponds to the paper\n\nThe theorem ranges over finite-dimensional real inner-product spaces,\n$0 < \\varepsilon \\le 1$ and nonempty ordered lists, with repetitions allowed.\nIt requires neither positive dimension nor positive starting radius. Applying\nit to each nonempty prefix gives the streaming interpretation.\n\nThe paper keeps the first point $p_1$ in the coreset but leaves the initial\ncover unspecified. Lean starts with `{⟨p1, 0, p1⟩}`. This covers singleton and\nall-duplicate streams. There is no empty-stream run. `Interface.coverage_iff`\nexpresses ordinary containment in a union of closed expanded balls, consistent\nwith the paper’s proof. On a singleton stream the union equals the singleton,\nso proper inclusion and strict distance inequalities would both fail.\n\n`Interface/ProgramModel.lean:34–61` connects initialization, each update, the\nfold and the output to the pseudocode. `Program.processOne` discards points\nalready covered. Otherwise it queries the MEB oracle on the pre-update coreset\nplus the arriving point, inserts the new guarded ball of radius $r$, and keeps\nexactly the old balls with radius at least $\\varepsilon^2r/80$. The coreset\nalways includes $p_1$. Classical decisions supply exact tests without giving\nexecutable exact-real comparison code. The run is deterministic and involves\nno sampling.\n\n## What the proof assumes and derives\n\n`Prior` is an empty proposition inhabited by `⟨⟩`. The substantive external\ngeometry enters through `Model.MEB`. For nonempty inputs the oracle must\nsupply containment and a boundary witness in each half-space through the\ncenter with nonzero normal. The latter is the paper’s cited `lm:halfspace`,\ncarried as an oracle field. Every actual query contains the arriving point.\n\nThe contract has no minimum-radius field. `Analysis.cornew4_meb_radius_min`\nderives minimality in nontrivial spaces. In dimension zero the half-space\ncondition is vacuous, but every arrival is already covered by the initial\nradius-zero ball, so the run never queries the oracle.\n\nThe proof derives the radius growth factor $1+\\varepsilon^2/8$ at each\ncreation, handling the initial zero radius separately. For `lm:close` it\nestablishes the needed $\\varepsilon^2r/40$ estimate for deleted guards outside\nthe new coreset. The paper states containment for the entire deleted ball.\n`Analysis.expand_subset_of_deleted` handles arbitrary expanded points directly\nat deletion, and the fold propagates coverage. This bypasses the paper’s\nseparate `lm:small` claim about every later creation.\n\n## Reading the size bound\n\n`Model.CardBound` counts distinct retained guarded triples and gives\n\n$$\n|\\mathcal B| \\le 1 +\n\\frac{\\log(80/\\varepsilon^2)}{\\log(1+\\varepsilon^2/8)}.\n$$\n\nFor $0<\\varepsilon\\le 1/80$, put $L=\\log(1/\\varepsilon)$. The numerator is at\nmost $3L$ and the denominator is at least $\\varepsilon^2/9$. Thus the count is\nat most $28L/\\varepsilon^2$, uniformly in dimension, oracle, stream and\nprefix. This conversion is mathematical review evidence. The supplied Lean\ninventory contains no separate Big-O theorem. At $\\varepsilon=1$ the paper’s\ncomparison function vanishes, so no uniform multiple can bound even a\nsingleton across the whole interval. The explicit Lean bound remains valid.\n\n`State.history`, `State.ghost` and `State.lastBall` do not influence future\ncover updates. History can nevertheless grow at every arrival while the cover\nretains just one ball. The selected theorem gives no bound on total state\nstorage or peak memory.\n\n## Separate coreset result\n\nFor `cor:new4`, the downstream coreset declarations use an $\\varepsilon/4$\nrun and require `[Nontrivial E]`. They address $Q\\subseteq S$ and the\n$\\sqrt 2+\\varepsilon$ expansion of $\\mathrm{MEB}(Q)$. Their size bound still\ncounts balls. Converting it to stored guards uses $|Q|\\le 1+|\\mathcal B|$,\nwhich is not separately stated as a Lean point-count theorem. This restriction\nand measurement distinction do not affect `th:main`.\n\n## Reproducing the proof checks\n\nTo reproduce the reported axiom and closure observations, run this command\nfrom the `lean` directory.\n\n```sh\nlake env lean Formalization60HalldorssonEsa25D/Model/Theorem.lean\n```",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:th:main",
+      "paperDigest": "8e21366fa1ed",
+      "declaration": "Formalization60HalldorssonEsa25D.formalization60halldorssonesa25d_main",
+      "sourceFingerprint": "sha256:f2c171434269f6d69880a3efc7ca11a88ffe15e939d74949e8b16a6f52e955e2",
+      "compilerContextFingerprint": "sha256:664f08f8383e2d3c11770f25dda9d4a88871f6f53d755b502992e2c8a5d9660c"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

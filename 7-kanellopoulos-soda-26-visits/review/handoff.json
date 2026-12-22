@@ -1,0 +1,602 @@
+{
+  "generatedAt": "2026-12-17T05:16:08.844Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t30",
+    "kind": "theorem",
+    "environment": "theorem",
+    "titleCitations": [],
+    "label": "thrm:distinct_linear",
+    "body": "\\label{thrm:distinct_linear}\n    A $\\twoV$ instance with distinct deadlines can be solved in $\\bigO(n)$ time. A respective schedule (if it exists) can be constructed in $\\bigO(n)$ time as well.",
+    "start": {
+      "file": "main.tex",
+      "line": 770
+    },
+    "end": {
+      "file": "main.tex",
+      "line": 772
+    },
+    "sectionPath": [
+      "Tractable special cases of \\twoV",
+      "\\twoV\\ with distinct deadlines"
+    ]
+  },
+  "selectedHeadline": "Formalization26KanellopoulosSoda.distinct_linear",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "main.tex:770–772, thrm:distinct_linear\n\\label{thrm:distinct_linear}\n    A $\\twoV$ instance with distinct deadlines can be solved in $\\bigO(n)$ time. A respective schedule (if it exists) can be constructed in $\\bigO(n)$ time as well.",
+      "leanDeclaration": "Formalization26KanellopoulosSoda.distinct_linear",
+      "leanStatement": "lean/Formalization26KanellopoulosSoda/Model/Theorem.lean:91\n\ntheorem distinct_linear (hprior : Prior) :\n    ∃ C : ℕ, ∀ (n : ℕ) (d : Fin n → ℕ), StrictMono d → (∀ i, 0 < d i) →\n      ((Program.distinctTwoVisits d).val.isSome ↔ TwoVisitsFeasible d) ∧\n      (∀ s : Schedule n, (Program.distinctTwoVisits d).val = some s →\n        IsFeasibleSchedule d s) ∧\n      Charged.steps Model.Operations.rate (Program.distinctTwoVisits d) ≤ C * (n + 1) := by\n  exact Analysis.distinct_linear_of_parts\n    (fun _ d hmono hpos => distinct_linear_correct hprior d hmono hpos) (distinct_linear_time hprior)",
+      "verdict": "formalized",
+      "why": "The Lean statement asserts that a single deterministic program, for every strictly increasing positive deadline sequence of every finite length, returns a schedule exactly when one exists, returns only feasible schedules, and uses at most C(n+1) charged operations for one constant C independent of the input. This covers both sentences of the requested theorem.\n\nInput correspondence is exact. Definition def:2V (main.tex:487–489) gives a “non-decreasing sequence of $n$ positive integers (deadlines)”. Together with distinctness this is precisely StrictMono d and ∀ i, 0 < d i. Fin n represents the n nodes with a zero-based indexing convention. No sorting, upper bound on deadlines, positivity of the discretization, or nonempty-input hypothesis is imposed. The extra syntactic binder hprior is a modelling-artifact with no mathematical content. Model/Prior.lean declares `structure Prior : Prop where` with zero fields, so ⟨⟩ supplies it unconditionally. No prior mathematical result is granted.\n\nThe schedule predicate matches def:2V. A list of length 2n without duplicate elements of Fin n × VisitKind contains every primary and secondary visit exactly once, as established by Analysis.correct_mem_of_wellFormed. Schedule.pos adds one to the list index, matching the paper's position-zero starting convention. Both deadline inequalities and the permission for a secondary visit to precede its primary are preserved. The isSome equivalence supplies both decision directions, and the universal condition on a returned payload supplies construction soundness. Together they guarantee a constructed witness whenever feasible.\n\nThe program implements the prose of main.tex:551–560, 634–636, 718–732 and 762–768. It strips large deadlines against the shrinking horizon, scans for gaps, splits maximal consecutive clusters, checks their ordered targets, and emits the schedule. The proved distinctTwoVisits_val_eq_answer bridge connects this execution to the mathematical answer. The proof establishes necessity directly by counting occupied slots and sufficiency by proving the constructed positions form a bijection. This replaces several intermediate paper arguments without changing the requested result.\n\nThe paper claims O(n) time and specifies that “sorting them by induced deadline in this case is unnecessary” (main.tex:768). The formal cost model charges individual reads, comparisons, arithmetic operations and writes at unit rate, including schedule emission. It treats integer operations independently of bit length and uses the paper's sorted-input convention. These are explicit source-level cost conventions. The same Program.distinctTwoVisits d occurs in all three conjuncts. Analysis.distinct_linear_time_proof chooses 100 before n and d. For n ≥ 1, 100(n+1) ≤ 200n, giving a uniform asymptotic bound with cutoff 1. The additive allowance also covers the empty input. Neither bit complexity nor machine-level execution time is claimed.\n\nThe supplied current compiler evidence establishes the selected declaration's axiom profile as [propext, Classical.choice, Quot.sound]. Lake reported a successful build, direct diagnostics across 18 files found zero sorry warnings, and the supplied statement closure, program seal and executability checks succeeded. The surplus warning concerns the separately stated correctness and time theorems, which are actual proof dependencies of the headline. It introduces no additional assumption. The partial declarations identified by the source scan belong to metaprogramming and recovery tooling. The probability review is not applicable because the algorithm is deterministic. I reviewed the supplied sources and compiler observations without rerunning the build. The axiom answer can be reproduced from the Lean project directory with `lake env lean Formalization26KanellopoulosSoda/Model/Theorem.lean`.",
+      "mismatches": []
+    },
+    "statements": [
+      {
+        "paperRef": "main.tex:417 — PWS",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "Infinite pinwheel scheduling is outside the selected finite scheduling result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:421 — Density",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "The distinct-deadline algorithm uses no density assumption.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:428 — N3DM",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "Numerical matching problem used in the hardness results.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:440 — def:kV",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.IsFeasibleSchedule",
+        "verdict": "specialized",
+        "note": "Model/Prelude.lean implements the alternative primary/secondary formulation for k = 2. The general k definition and the paper's stated equivalence at k = 2 are outside the proved claims. The selected theorem uses def:2V directly.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:446 — obs:density",
+        "kind": "claim",
+        "verdict": "superseded",
+        "note": "The paper invokes monotonicity in k to eliminate inputs failing the one-visit prerequisite at main.tex:551. Strictly increasing positive deadlines already satisfy that prerequisite. No cross-k or infinite-schedule result is needed in Lean.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:450 — t6",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "The density threshold of 5/6 is unrelated to this decision algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:455 — t7",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "The density counterexample concerns the relationship with infinite scheduling.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:464 — def:disc",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Pseudocode.discretize",
+        "verdict": "generalized",
+        "note": "Interface/Pseudocode.lean:137 gives the exact right-to-left minimum recurrence on integer lists, also allowing empty and arbitrary integer lists. The algorithm uses seqA directly on distinct inputs. The separately suggested equality theorem for discretizedPrefix is absent, but the selected correctness proof establishes feasibility directly.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:487 — def:2V",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.TwoVisitsFeasible",
+        "verdict": "exact",
+        "note": "Model/Prelude.lean defines Schedule, Schedule.IsWellFormed, Schedule.pos, IsFeasibleSchedule and TwoVisitsFeasible. The headline supplies positivity and ordering. Analysis/TheoremCorrectProof.lean:166 proves that well-formedness ensures every visit occurs. The two permissible secondary-visit cases are preserved.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:508 — lemma:one-visit",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The paper uses the increasing one-visit schedule lemma to justify the general preprocessing criterion. That route is unnecessary for distinct positive deadlines.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:516 — obs:one-visit",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The general positivity criterion motivates main.tex:551. On the selected domain the discretization equals the positive input, and the direct proof requires no one-visit solver.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:522 — t12",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "The standalone linear-time one-visit solver is outside the request.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:532 — def:induced_deadline",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Program.pmDistinct",
+        "verdict": "specialized",
+        "note": "Model/Program.lean computes `induced ← Ops.add dj aj`, with aj read as dj for the identity placement. Model/Prelude.lean also encodes the general upper bound as primary position plus deadline. There is no separate general induced-deadline function.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:540 — example:non-sorted-first",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "The example uses repeated deadlines and illustrates a failure of the general greedy ordering.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:554 — Gap",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Pseudocode.gapSet",
+        "verdict": "specialized",
+        "note": "Interface/Pseudocode.lean:157–162 takes the complement of the distinct prefix deadlines in [1,2m] and enumerates it with Nat.nth. Interface/ProgramModel.lean:825 proves that gapScan returns these gaps under the established prefix bounds.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:567 — lemma:disc_seq",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The general bound on primaries after a discretized position is replaced by direct occupied-slot counting in Analysis.correct_gap_le_of_feasible, Analysis/TheoremCorrectProof.lean:209.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:583 — lemma:auxiliary",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The proof does not need a primary visit suitable for an exchange. It derives the needed gap inequalities directly.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:592 — lemma:gaps",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The counting and explicit construction proofs replace the general exchange argument. They establish the required gap placement for the retained distinct prefix.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:614 — theorem:second_visits",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Analysis.correct_schedule_feasible",
+        "verdict": "specialized",
+        "note": "Analysis/TheoremCorrectProof.lean:209,401,444 establishes necessity of the ordered gap tests and feasibility of the particular schedule defined by Pseudocode.position. The prefix's primaries occur at d_j and its secondaries at increasing gaps, hence in increasing induced-deadline order. There is no general multiset normal-form theorem.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:634 — def:cluster",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Pseudocode.clusters",
+        "verdict": "specialized",
+        "note": "Interface/Pseudocode.lean:170–183 defines maximal consecutive runs in the distinct prefix by start and end indices. Interface/ProgramModel.lean:829 proves the ordered contiguous chain property of the scan output.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:642 — example:clusters",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "The repeated-deadline cluster example is outside the selected domain.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:648 — obs:clusters",
+        "kind": "claim",
+        "verdict": "superseded",
+        "note": "The general statement about discretizing a cluster separately is unnecessary when the program directly uses the deadlines as the primary positions.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:652 — lemma:clusters",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The Lean proof constructs identity placements and obtains completeness by counting. It does not require the general permutation characterization of every normalized schedule.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:683 — def:SM",
+        "kind": "definition",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Pseudocode.PMSolvable",
+        "verdict": "partial",
+        "note": "Interface/Pseudocode.lean:197 encodes the two index permutations and both inequalities exactly for natural-valued arrays. The predicate does not itself impose the paper's instance conditions or identify A with the discretization. The selected theorem uses the specialized identity test directly.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:691 — t25",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "The illustrative Position Matching instance contains repeated deadlines.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:702 — t26",
+        "kind": "other",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.Pseudocode.PMSolvable",
+        "verdict": "partial",
+        "note": "Interface/Pseudocode.lean:197 accepts three separate arrays D, A and T, consistent with the input convention in the remark. The specialized scheduling program derives its own targets and reads A as D.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:708 — lemma:secondary_sorted_by_cluster",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "For the constructed prefix placement the induced deadlines are 2d_j and are already strictly increasing. The direct counting proof avoids the general inter-cluster ordering lemma.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:718 — theorem:reduction",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.checkOf_iff",
+        "verdict": "specialized",
+        "note": "Interface/ProgramModel.lean:841 connects the actual cluster checks to AllClustersPass. Analysis/TheoremCorrectProof.lean:286 reduces that criterion to the pointwise ordered gap tests. The associated cost proof bounds all cluster work linearly. This establishes the needed distinct-input computation, without proving the general multiset reduction or an equivalence to arbitrary PMSolvable instances.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:764 — t29",
+        "kind": "lemma",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.pmDistinct_val",
+        "verdict": "partial",
+        "note": "Interface/ProgramModel.lean:833 proves the exact ordered comparison computed by pmDistinct. Analysis/TheoremTimeProof.lean:223 proves its linear cost. The paper's standalone Position Matching lemma takes a set of targets. No general solver for arbitrary target order or separate equivalence of the identity test to PMSolvable is established. For example, D = A = [1,2] and targets presented as [4,2] admit a matching, but the in-order test fails. The scheduling program generates increasing targets, and its correctness is independently proved.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:770 — thrm:distinct_linear",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.distinct_linear",
+        "verdict": "exact",
+        "note": "Model/Theorem.lean:91 establishes decision, witness construction and a uniform linear bound on one charged execution. The proof uses C = 100. The empty Prior introduces no assumption.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "main.tex:780 — t31",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "FPT parameterization by maximum cluster size is a separate tractability result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:789 — obs:trivial_SM",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "The single-value Position Matching case belongs to the subsequent repeated-deadline algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:795 — lem:SM_small_target",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The small-target exchange lemma is used by a separate special case.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:834 — lem:2distinct_1cluster",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The two-value Position Matching algorithm allows repeated deadlines.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:854 — thrm:two_distinct_deadlines",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "At most two distinct values per cluster is a different input class from pairwise distinct deadlines.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:872 — def:numerical_ineq",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "IN3DM belongs to the hardness reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:878 — t37",
+        "kind": "other",
+        "verdict": "out-of-scope",
+        "note": "The complexity-class membership remark is outside the requested algorithmic theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:890 — def:rn3dm",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "RN3DM is the starting problem for the hardness reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:896 — thrm:num_hardness",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The cited RN3DM hardness theorem is neither needed nor assumed by the headline.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:900 — thrm:reduction_1",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Polynomial reduction from RN3DM to IN3DM.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:917 — lem:range",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Restricted IN3DM hardness result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:943 — lem:INTDM_prop",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Normalization of instances for the hardness reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:978 — thrm:reduction_2",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Polynomial reduction from IN3DM to Position Matching.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1002 — cor:consecutive",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "NP-completeness of restricted Position Matching.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1011 — obs:sum_matching_increment",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "The translation invariance of Position Matching is used in the reverse hardness reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1030 — lem:SM_red",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The target-separation reduction is outside the selected algorithm.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1038 — obs:consecutive",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "Preservation of consecutiveness under the target-separation reduction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1046 — thrm:reduction_3",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The paper's main hardness reduction goes from Position Matching to general 2-Visits. The requested theorem concerns a tractable subclass.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1087 — cor:main",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "Strong NP-completeness for general 2-Visits is outside the request.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1093 — t50",
+        "kind": "other",
+        "leanDeclaration": "Formalization26KanellopoulosSoda.distinct_linear",
+        "verdict": "partial",
+        "note": "Model/Theorem.lean:91 supplies the simple-set linear-time assertion cited in this remark. The multiset hardness comparison is outside the selected result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1108 — def:var_kV",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "Variable deadlines and arbitrary k are outside the selected domain.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1112 — thrm:hardness_generalized",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The variable-deadline hardness theorem is independent of the selected tractability result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1143 — TPWS",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "Threshold Pinwheel Scheduling is an infinite scheduling variant.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1151 — thrm:hardness_TPWS",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Threshold Pinwheel Scheduling hardness is outside the selected result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1181 — t55",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "PSPACE membership for Threshold Pinwheel Scheduling is a separate claim.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1193 — claim:TPWS",
+        "kind": "claim",
+        "verdict": "out-of-scope",
+        "note": "The finite-horizon state-vector claim supports the separate PSPACE result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1210 — MVPWS",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "Maximum-Visit Pinwheel Scheduling is an optimization variant.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "main.tex:1214 — t58",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The optimization variant's strong NP-hardness is outside the selected result.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization26KanellopoulosSoda.distinct_linear_correct",
+        "file": "lean/Formalization26KanellopoulosSoda/Model/Theorem.lean:68",
+        "claims": "For every finite, strictly increasing sequence of positive deadlines, the charged program returns some schedule exactly when a feasible schedule exists, and every schedule returned is feasible. The Prior argument has no fields.",
+        "paperSays": "main.tex:770–772, thrm:distinct_linear: “A $\\twoV$ instance with distinct deadlines can be solved in $\\bigO(n)$ time. A respective schedule (if it exists) can be constructed in $\\bigO(n)$ time as well.” Definition def:2V asks “whether there exists a schedule of length $2n$, containing a \\emph{primary} and a \\emph{secondary} visit for each $i \\in [n]$.”",
+        "verdict": "agrees",
+        "why": "This theorem isolates the correctness content of both sentences. Definition def:2V supplies positivity and input ordering, classified as paper-states-it. The empty Prior is a vacuous modelling-artifact. The finite equality and operation-enumeration instances are computational infrastructure and add no input restriction. The proof uses distinctTwoVisits_val_eq_answer at Interface/ProgramModel.lean:881, then correct_pass_iff, correct_gap_le_of_feasible and correct_schedule_feasible. Completeness counts the forced primary and secondary visits by time 2d_j. Soundness uses the proved bijection between visits and schedule positions. The intermediate bound d_j ≤ 2m is derived internally. The bridge's hypotheses coincide with the requested domain. Its documented limitation on unsorted input therefore has no effect on this theorem. The compiler reports exactly the three ambient axioms.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization26KanellopoulosSoda.distinct_linear_time",
+        "file": "lean/Formalization26KanellopoulosSoda/Model/Theorem.lean:79",
+        "claims": "There exists one natural constant C such that every strictly increasing positive deadline input of length n incurs at most C(n+1) unit charges in Program.distinctTwoVisits, including construction when the program succeeds.",
+        "paperSays": "main.tex:770–772: “A $\\twoV$ instance with distinct deadlines can be solved in $\\bigO(n)$ time. A respective schedule (if it exists) can be constructed in $\\bigO(n)$ time as well.” The setup at main.tex:768 says that “sorting them by induced deadline in this case is unnecessary”.",
+        "verdict": "agrees",
+        "why": "The proof in Analysis/TheoremTimeProof.lean:276 exhibits C = 100. With m the actual retained prefix length, it bounds stripping by 10n, gap scanning by 1+20m, splitting by 10m, cluster checks by 15m, and the optional build by 2+20m+10(n−m). The sum is at most 75n+3 because m ≤ n. The cluster bound uses split_size_sum on the actual split output and check_steps on the actual gap and cluster arrays. Bind and branch costs are derived from the charged program. Arithmetic, comparisons, indexed reads and array appends cost one each, with no dependence on integer bit length. This is a reasonable explicit interpretation of the paper's source-level time claim. Loop enumeration, Boolean control, array-to-list views and final conversion carry no separate charge. Their traversals have linear total size here, including the skipped iterations following a failed check. Consequently this convention preserves the asymptotic claim. The Operations.lean comment that every loop round incurs a charge is inaccurate for the `pure false` and `pure st` branches. The Program.lean prose also understates the maximum cost of a build merge round as five operations, while a pending-deadline round executes six. The actual proved bound allows ten per round, so neither documentation discrepancy weakens the theorem. No bit-time, space or physical implementation claim follows.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization26KanellopoulosSoda.distinct_linear",
+        "file": "lean/Formalization26KanellopoulosSoda/Model/Theorem.lean:91",
+        "claims": "With an unconditionally inhabited Prior, one uniform constant bounds the charged cost of the concrete deterministic algorithm for all input sizes and all strictly increasing positive deadline sequences. On every such input the algorithm decides feasibility correctly and constructs a feasible schedule whenever one exists.",
+        "paperSays": "main.tex:770–772, thrm:distinct_linear: “A $\\twoV$ instance with distinct deadlines can be solved in $\\bigO(n)$ time. A respective schedule (if it exists) can be constructed in $\\bigO(n)$ time as well.”",
+        "verdict": "agrees",
+        "why": "The selected theorem combines its two proved components by Analysis.distinct_linear_of_parts. The same program and input occur in the decision, payload and time claims. The quantified constant precedes both input binders. The schedule predicate preserves one-based positions and both permissible visit orders. Source inspection of the public entry point and output wrappers finds consistent indexing. On n = 0 the loops are empty and the result is some []. With the single deadline 2, the first position is secondary and the final position is primary, as def:2V permits. With deadlines [3,5], both nodes are stripped against successive horizons 4 and 2 and restored at positions 1 through 4. With [1,2], the first gap is 3, exceeding 2d₁, and the program returns none. These are source-derived boundary checks. The general identities stripLarge_val, gapScan_val, clusterSplit_val, checkOf_iff, buildSchedule_val and distinctTwoVisits_val_eq_answer establish the connection on the entire legal domain. The proof-side functions do not substitute a separately costed algorithm. The supplied #modelClosureOfType result reports 47 project constants under Model or admitted modules. The seal and executability diagnostics report seven program definitions. The surplus warning lists distinct_linear_correct and distinct_linear_time because the surplus checker seeds from the theorem's type. Both are explicitly used in its proof and present in its direct compiler dependencies. No missing conjunct, substantive extra hypothesis, or outstanding selected-theorem proof obligation was identified.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass",
+    "assumptions": [
+      {
+        "assumption": "StrictMono d",
+        "where": "Formalization26KanellopoulosSoda.distinct_linear, Model/Theorem.lean:91–96",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. Definition def:2V (main.tex:487–489) requires a non-decreasing sequence, and thrm:distinct_linear (main.tex:770–772) requires distinct deadlines. Together these are precisely strict monotonicity."
+      },
+      {
+        "assumption": "∀ i, 0 < d i",
+        "where": "Formalization26KanellopoulosSoda.distinct_linear, Model/Theorem.lean:91–96",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. Definition def:2V (main.tex:487–489) explicitly specifies positive integers."
+      },
+      {
+        "assumption": "hprior : Prior",
+        "where": "Model/Theorem.lean:91 and Model/Prior.lean, structure Prior : Prop where",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No mathematical repair is required. Prior has zero fields and is inhabited by ⟨⟩. The binder can be eliminated by specializing the theorem to that constructor."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization26KanellopoulosSoda.distinct_linear' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "The selected declaration is Formalization26KanellopoulosSoda.distinct_linear. No additional substantive mathematical assumption was found.",
+      "Paper, main.tex:770–772, thrm:distinct_linear — “A $\\twoV$ instance with distinct deadlines can be solved in $\\bigO(n)$ time. A respective schedule (if it exists) can be constructed in $\\bigO(n)$ time as well.”",
+      "Lean, Model/Theorem.lean:91–96 — “theorem distinct_linear (hprior : Prior) : ∃ C : ℕ, ∀ (n : ℕ) (d : Fin n → ℕ), StrictMono d → (∀ i, 0 < d i) → ((Program.distinctTwoVisits d).val.isSome ↔ TwoVisitsFeasible d) ∧ (∀ s : Schedule n, (Program.distinctTwoVisits d).val = some s → IsFeasibleSchedule d s) ∧ Charged.steps Model.Operations.rate (Program.distinctTwoVisits d) ≤ C * (n + 1)”.",
+      "Explicit binders and scoped variables checked. The six reported variable declarations introduce only {n : ℕ}. The selected theorem quantifies over all n, including zero. The returned-schedule equality is the antecedent of a universally quantified soundness claim and imposes no input restriction. The assembly lemma's hcorrect and htime arguments are supplied by proved theorems.",
+      "Instance binders and auto-bound implicits checked. The operation alphabet has an explicit four-element Fintype instance and derived decidable equality. Visit equality and the proof-side finite and decidability instances are computational infrastructure. No additional mathematical typeclass, auto-bound proposition, or nonemptiness requirement was found.",
+      "Structure fields and definition arguments checked. Prior is empty. Schedule is a list of node and visit-kind pairs. Its well-formedness and deadline conditions are properties proved for the output. Neither the program nor the definition of feasibility requires an externally supplied invariant. No citation, conjecture, or paper-proved intermediate result is granted as a premise.",
+      "Definition def:2V (main.tex:487–489) permits a secondary visit “either before its primary visit or at most $d_i$ positions after its primary visit.” Model/Prelude.lean preserves this disjunction, uses one-based positions, and requires length 2n and no duplicate labelled visits. Analysis.correct_mem_of_wellFormed establishes that every visit occurs. The paper's separate equivalence with def:kV is outside the selected claim.",
+      "The standing reductions at main.tex:551 introduce no extra headline hypotheses. Program.stripLarge tests against the shrinking horizon. Analysis.correct_prefix_le and Analysis.correct_stripped_gt establish the required bounds. For example, deadlines ⟨3,5⟩ strip both nodes and are covered. Positivity of a separate discretized sequence is unnecessary for the direct proof on strictly increasing positive deadlines.",
+      "Interface/ProgramModel.lean:881 proves distinctTwoVisits_val_eq_answer under exactly the headline's input conditions. Analysis.correct_gap_le_of_feasible, correct_pass_iff and correct_schedule_feasible establish necessity, the cluster-check criterion and construction soundness directly. The paper's general swapping and Position Matching arguments are superseded for this target. Their separate generalizations are outside its proof obligations.",
+      "The time model uses Rate.unit Op for reads, comparisons, arithmetic and writes on mathematical naturals. This is a disclosed interpretation of the paper's O(n) time claim and its statement at main.tex:768 that “sorting them by induced deadline in this case is unnecessary.” It introduces no deadline-size premise. The result makes no bit-complexity or machine-runtime claim.",
+      "Analysis.distinct_linear_time_proof explicitly selects C = 100 before the input. Its phase bounds and split_size_sum control the actual charged run, including schedule emission. The additive allowance handles n = 0 and gives O(n) for positive n. Loop traversal, range formation and array-to-list conversion are not separately charged. Their lengths are linearly bounded by the displayed scans, cluster-size sum and output length.",
+      "Two documentation inaccuracies do not affect the theorem. A pending build-scan round can perform six charged operations despite the comment claiming at most five. The proved build_steps bound allows ten. After a failed comparison, pmDistinct and clusterCheck can execute pure skip branches despite the comment that every round is charged. Their total iteration counts remain linearly bounded.",
+      "Custom axioms, sorry, admit and trusted-code-base expanders checked against the supplied sources and compiler observations. All 256 named declarations have current axiom receipts. The compiler reported zero direct sorry warnings across 18 checked files. The historical references to unfinished proofs in comments are superseded by the supplied proof bodies and current receipts.",
+      "The partial definitions in Meta/CostSeal.lean, Meta/ModelClosure.lean and Tex2Lean/RecoveryRequestsV1.lean implement inspection or recovery tooling. They introduce no additional trusted dependency for the selected mathematical theorem. No reachable project-local native_decide, implemented_by, unsafe implementation or opaque mathematical assumption was identified.",
+      "The supplied Lake output reports a successful build of 1122 jobs. The supplied closure diagnostic reports 47 statement-closure constants under Model/ or an admitted module. The program seal and executability checks cover seven definitions. The surplus warning concerns distinct_linear_correct and distinct_linear_time because the surplus checker starts from the headline's type. Both are explicitly used in its proof and appear in its direct compiler dependencies. The warning does not expose a missing assumption.",
+      "The algorithm is deterministic. Probability semantics are inapplicable. No outstanding validity question for the selected result remains on the supplied evidence.",
+      "This was a source review using the supplied compiler observations. I did not independently run a build. To reproduce the axiom and statement-closure checks from the lean directory, run `lake env lean Formalization26KanellopoulosSoda/Model/Theorem.lean`."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "no",
+    "why": "The requested theorem (main.tex:770, thrm:distinct_linear) claims deterministic linear-time decision and schedule construction. In Model/Program.lean, Program.distinctTwoVisits uses deterministic scans, comparisons, cluster checks and schedule writes. It returns `pure (some s.toList)` or `pure none`. Model/Theorem.lean:91 states correctness and a universal bound `Charged.steps Model.Operations.rate (Program.distinctTwoVisits d) ≤ C * (n + 1)` for every admissible input. No sampling, probability, expectation or confidence claim occurs. Analysis/TheoremTimeProof.lean:276 proves the bound with C = 100. The surplus warning concerns two supporting theorems used in the selected proof and has no probability-semantics implications.",
+    "denotation": "none",
+    "verdict": "not-applicable",
+    "findings": [],
+    "continuousException": {
+      "claimed": false,
+      "justification": "The selected algorithm has no random sampling, continuous or discrete."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "50d18e97d824244a4014d60ce7c71dd08f1aea4d71f9bfd2c3a5bc06cf951018",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "22bc833d0aff57696f13750c82017574ca20038ec7048e9874f32ad3bdaa80b5",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "21dbf96289ffd4900e7d255367adbb2e12a990c60b0e679dd6e7190a0fad8b88",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of `thrm:distinct_linear`\n\nThe selected theorem gives both linear-time decision and schedule construction\nfor the paper's distinct-deadline inputs. The same deterministic program\nreturns a schedule exactly when one exists, returns only feasible schedules,\nand incurs at most `100 * (n + 1)` charged operations, including construction.\nThe important qualification is the cost model. It counts source-level\noperations at unit cost, independently of integer bit length.\n\nThe selected declaration is `Formalization26KanellopoulosSoda.distinct_linear`\nat `lean/Formalization26KanellopoulosSoda/Model/Theorem.lean:91`. It corresponds\n to `main.tex:770–772`.\n\n## Kernel proof evidence\n\nThe supplied compiler evidence reports exactly three axioms for the selected\ndeclaration, `[propext, Classical.choice, Quot.sound]`. The `hprior : Prior`\nargument adds no mathematical assumption. `Prior` has no fields, so `⟨⟩`\nsupplies it unconditionally.\n\nLake reported a successful build. Direct diagnostics found no `sorry` warnings\nacross 18 checked files. The supplied statement-closure, program-seal and\nexecutability checks also succeeded. The readers reviewed these compiler\nobservations and the sources without independently rerunning the build.\nThe proof assessment applies to the selected declaration alone.\n\nThe surplus warning lists `distinct_linear_correct` and `distinct_linear_time`\nbecause the checker starts from the selected theorem's type. Its proof uses\nboth directly, and the compiler lists both as dependencies. The `partial`\ndefinitions found elsewhere implement inspection and recovery tooling. They\nadd no trusted dependency to the selected theorem.\n\n## Correspondence with the paper\n\nDefinition `def:2V` at `main.tex:487–489` requires non-decreasing positive\ninteger deadlines. Distinctness makes this precisely `StrictMono d` together\nwith `∀ i, 0 < d i`. The theorem includes empty inputs and imposes no upper\nbound on deadlines. The program derives the bounds it needs by stripping\nlarge deadlines against a shrinking scheduling horizon.\n\nA well-formed schedule contains each primary and secondary visit exactly once.\nPositions are one-based. Both deadline conditions are preserved, including\nthe option for a secondary visit to precede its primary. The equivalence\nbetween `isSome` and `TwoVisitsFeasible d`, together with feasibility of every\nreturned schedule, guarantees a constructed witness whenever one exists.\n\n### Connecting the program to the mathematical answer\n\n`distinctTwoVisits_val_eq_answer` at `Interface/ProgramModel.lean:881` connects\n`Program.distinctTwoVisits` to the mathematical answer under exactly the\nselected theorem's input conditions. The supporting identities cover deadline\nstripping, gap scanning, cluster splitting, ordered checks and schedule\nconstruction. The cost bound applies to that same execution.\n\nThe proof derives the necessary gap inequalities by counting occupied slots\nand establishes feasibility by showing that the constructed positions form a\nbijection. This replaces the paper's general exchange and permutation\narguments for the distinct-deadline case.\n\nThe distinction matters for the standalone Position Matching lemma at\n`main.tex:764`. The scheduling program generates increasing targets, and the\nretained prefix has increasing induced deadlines `2d_j`. The ordered test in\n`pmDistinct` does not establish a solver for arbitrary target order or a\ngeneral equivalence with `Pseudocode.PMSolvable`. For example, with\n`D = A = [1,2]`, targets presented as `[4,2]` admit a matching but fail the\nin-order test. The scheduling proof establishes correctness directly for the\ntargets the program generates.\n\n## What the time bound measures\n\n`Analysis.distinct_linear_time_proof` chooses `C = 100` before either input\nbinder. For `n ≥ 1`, the bound is at most `200n`. The additive allowance covers\n`n = 0`. The bound holds on every admissible input. The algorithm uses no\nrandom sampling, so probability semantics do not apply.\n\nReads, comparisons, arithmetic and writes each cost one unit. Loop traversal,\nBoolean control and conversions between arrays and lists carry no separate\ncharge. Their total traversal lengths remain linear here, including skipped\niterations after a failed check. The result makes no claim about bit\ncomplexity, space usage or machine-level runtime.\n\n## Documentation follow-up\n\nTwo comments overstate or understate the charges. Neither discrepancy changes\nthe proved bound.\n\n- In `Operations.lean`, qualify the claim that every loop round incurs a\n  charge. After a failed check, `pmDistinct` and `clusterCheck` can take\n  uncharged `pure false` or `pure st` branches.\n- In `Program.lean`, correct the stated maximum of five charged operations per\n  build merge round. A round with a pending deadline can use six. The proved\n  `build_steps` bound allows ten.",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:thrm:distinct_linear",
+      "paperDigest": "d507ab085ec6",
+      "declaration": "Formalization26KanellopoulosSoda.distinct_linear",
+      "sourceFingerprint": "sha256:1ae6ca885a6446b9e6f13c03cfbb15a61432836d1421f67038c8bde636325638",
+      "compilerContextFingerprint": "sha256:bd52b349131c2aeb660a5962146d1a25a43dc692bb92dfefdf907ae8426a113a"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}

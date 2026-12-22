@@ -1,0 +1,462 @@
+{
+  "generatedAt": "2026-12-17T05:15:07.790Z",
+  "providerLabel": "ChatGPT subscription · gpt-6.3-astra",
+  "projectPath": "lean",
+  "target": {
+    "id": "t5",
+    "kind": "theorem",
+    "environment": "restatable",
+    "titleCitations": [],
+    "label": "thm:fundamental-properties",
+    "body": "\\label{thm:fundamental-properties}\n\t\tLet $\\mathcal{M}$ be a CTMC and $s, s', s'' \\in \\stateSpace$.\n\t\t\\begin{enumerate}\n\t\t\t\\item ${\\sim_{\\varepsilon, \\delta}}$ is the largest $(\\varepsilon, \\delta)$-bisimulation on $\\mathcal{M}$.\n\t\t\t\\item If $s \\sim_{\\varepsilon_1, \\delta_1} s'$ and $s' \\sim_{\\varepsilon_2, \\delta_2} s''$ then $s \\sim_{\\varepsilon_1 + \\varepsilon_2, \\delta_1 + \\delta_2} s''$. \n\t\t\t\\item $s \\sim s'$ iff $s \\sim_{0,0} s'$.\n\t\t\\end{enumerate}",
+    "start": {
+      "file": "arxiv_approximate_bisimulation_ctmc.tex",
+      "line": 415
+    },
+    "end": {
+      "file": "arxiv_approximate_bisimulation_ctmc.tex",
+      "line": 422
+    },
+    "sectionPath": [
+      "$(\\varepsilon, \\delta)$-Bisimulation on CTMCs",
+      "Fundamental Properties of $\\sim_{\\varepsilon, \\delta}$"
+    ]
+  },
+  "selectedHeadline": "Formalization75SporkCav25Bisim.fundamental_properties",
+  "approvedChanges": [],
+  "correspondence": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "headline": {
+      "requestedStatement": "arxiv_approximate_bisimulation_ctmc.tex:415–422\n\\label{thm:fundamental-properties}\n\t\tLet $\\mathcal{M}$ be a CTMC and $s, s', s'' \\in \\stateSpace$.\n\t\t\\begin{enumerate}\n\t\t\t\\item ${\\sim_{\\varepsilon, \\delta}}$ is the largest $(\\varepsilon, \\delta)$-bisimulation on $\\mathcal{M}$.\n\t\t\t\\item If $s \\sim_{\\varepsilon_1, \\delta_1} s'$ and $s' \\sim_{\\varepsilon_2, \\delta_2} s''$ then $s \\sim_{\\varepsilon_1 + \\varepsilon_2, \\delta_1 + \\delta_2} s''$.\n\t\t\t\\item $s \\sim s'$ iff $s \\sim_{0,0} s'$.\n\t\t\\end{enumerate}",
+      "leanDeclaration": "Formalization75SporkCav25Bisim.fundamental_properties",
+      "leanStatement": "variable {S AP : Type*} [Fintype S]\n\ntheorem fundamental_properties (hprior : Prior) (M : CTMC S AP) :\n    (∀ ε δ : ℝ, 0 ≤ ε → 0 ≤ δ →\n      IsGreatest {R | M.IsEpsDeltaBisim ε δ R} (M.EpsDeltaBisimilar ε δ)) ∧\n    (∀ ε₁ δ₁ ε₂ δ₂ : ℝ, 0 ≤ ε₁ → 0 ≤ δ₁ → 0 ≤ ε₂ → 0 ≤ δ₂ →\n      ∀ s s' s'' : S, M.EpsDeltaBisimilar ε₁ δ₁ s s' →\n        M.EpsDeltaBisimilar ε₂ δ₂ s' s'' →\n        M.EpsDeltaBisimilar (ε₁ + ε₂) (δ₁ + δ₂) s s'') ∧\n    (∀ s s' : S, M.StrongBisimilar s s' ↔ M.EpsDeltaBisimilar 0 0 s s') :=",
+      "verdict": "formalized",
+      "why": "Gate 1 passes. The selected declaration at lean/Formalization75SporkCav25Bisim/Model/Theorem.lean:63 asserts all three properties for every finite CTMC. It establishes greatestness under relation inclusion, additive composition with exactly ε₁ + ε₂ and δ₁ + δ₂, and both directions of equivalence with strong bisimilarity at zero tolerances. All three refer to the same M. Moving the universally quantified states into the conjuncts where they occur preserves the paper's quantification.\n\nThe definitions agree with the paper's preliminaries and def:epsilon-delta-bisimulation. CTMC contains P, P_nonneg, P_sum, E, E_pos, init and L. The finite-state instance and initial state implement finiteness and nonemptiness. Nonnegative rows summing to one imply each entry lies in [0,1]. Self-loops remain possible. The positive exit rates are explicitly required by the paper. The definition probSet sums the indicator-weighted transition row, and relImage has the paper's forward orientation. IsEpsDeltaBisim requires reflexivity, symmetry, equal labels, the absolute logarithmic rate bound and the probability inequality for every subset. EpsDeltaBisimilar is existential membership in a witnessing relation. Strong bisimulation independently requires an equivalence, equal labels and rates, and equal probabilities on every equivalence class, represented by every possible class representative. Neither side of item 3 is defined in terms of the other.\n\nGate 2 passes on the supplied compiler evidence. The paper states at line 308, “If not specified otherwise, we always assume that $\\varepsilon, \\delta \\geq 0$.” These hypotheses are paper-states-it. They are necessary for item 1 on a nonempty state space. Negative ε fails on the empty subset and negative δ fails on a reflexive pair. The four corresponding hypotheses in item 2 also follow from its premises. The only additional explicit proposition, Prior, is a fieldless structure inhabited by ⟨⟩. This modelling-artifact grants no mathematical results. No additional mathematical assumption was found. The supplied build succeeded with 2023 jobs, independent diagnostics report zero direct sorry warnings across 14 checked files, and the exact selected declaration's compiler answer is [propext, Classical.choice, Quot.sound]. The supplied type-closure check reports “OK — the STATEMENT is under Model/ or an admitted module (11)”. The partial and opaque metaprogramming declarations belong to inspection or recovery tooling. They introduce no additional assumption into the selected theorem. The surplus warning lists the three individual item theorems because the checker starts from the headline's type. The compiler's direct dependency list and the assembly proof confirm that all three are actually used in its proof. To reproduce the axiom and closure checks from the project root, run `cd lean && lake env lean Formalization75SporkCav25Bisim/Model/Theorem.lean`.\n\nGate 3 is not applicable to randomized execution. This is a mathematical theorem about relations on CTMCs. The relevant probability semantics are fully exposed by the normalized finite transition rows and subset sums, matching the paper's definition “$\\mu(A) = \\sum_{a \\in A} \\mu(a)$”. There is no sampled algorithm, output distribution, transcript, or resource claim requiring a further bridge. The O(|S|⁷) computation claim is a separate corollary at line 428.\n\nOne substantive proof correction deserves recording. The paper's proof of item 2 says its one-sided composite “is a symmetric and reflexive relation”. Symmetry can fail even for the actual bisimilarity relations. Take three equally labelled states with deterministic self-loops and logarithmic exit rates 0, 1, 3. At ε₁ = ε₂ = 0, δ₁ = 1 and δ₂ = 2, the first state reaches the third in the proposed composite through the second, whereas the reverse composite pair is absent. Analysis/TransAdd.lean:62 instead constructs `∃ y, (R₁ x y ∧ R₂ y z) ∨ (R₂ x y ∧ R₁ y z)` and proves each disjunct satisfies the required bounds. This repairs the paper's argument without changing its theorem. The proof of item 1 also supplies an identity witness for the nonempty union. Item 3 uses finite class decomposition and equivalence closure directly, avoiding the paper's intermediate characterization lemma.\n\nThe selected statement and its proof are supported by the supplied evidence. The result concerns state bisimilarity on finite CTMCs with positive rates. It makes no claim about timed reachability, computation time, or uniqueness of zero tolerances as the only parameters producing coincidence on a particular CTMC. The latter stronger reading of the surrounding prose would fail even on a one-state chain. The requested enumerated theorem makes exactly the zero-tolerance equivalence that Lean establishes.",
+      "mismatches": [
+        {
+          "paperSide": "Preliminaries, Markov chains: “Fix a countable set $AP$ of \\emph{atomic propositions}.”",
+          "leanSide": "`{AP : Type*}` and `L : S → Set AP` impose no countability condition. This is a harmless generalization. The theorem only compares labels for equality and includes every countable AP permitted by the paper.",
+          "severity": "note"
+        },
+        {
+          "paperSide": "The requested theorem has no separate assumption bundle.",
+          "leanSide": "`(hprior : Prior)` is syntactically additional. Model/Prior.lean defines `structure Prior : Prop where` with no fields. Its constructor discharges it unconditionally, so it adds no mathematical premise.",
+          "severity": "note"
+        }
+      ]
+    },
+    "statements": [
+      {
+        "paperRef": "def:epsilon-bisimulation (arxiv_approximate_bisimulation_ctmc.tex:312)",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "The standalone DTMC definition is separate from the requested CTMC theorem. Its subset inequality is incorporated directly into the CTMC definition.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:characterization-weight-functions-concur (arxiv_approximate_bisimulation_ctmc.tex:323)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "The weight-function characterization is used for other constructions. The selected proof requires no coupling or weight function.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:main-result-rbbteapc (arxiv_approximate_bisimulation_ctmc.tex:336)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Separate DTMC step-bounded reachability result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "def:epsilon-delta-bisimulation (arxiv_approximate_bisimulation_ctmc.tex:347)",
+        "kind": "definition",
+        "leanDeclaration": "Formalization75SporkCav25Bisim.CTMC.IsEpsDeltaBisim",
+        "verdict": "partial",
+        "note": "Model/Prelude.lean:90–100 defines the relation and, through Formalization75SporkCav25Bisim.CTMC.EpsDeltaBisimilar, existential state bisimilarity. All clauses needed by the headline agree, with arbitrary AP. The final definition comparing two CTMCs via their disjoint union is outside the selected scope and has no supplied counterpart.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "thm:fundamental-properties (arxiv_approximate_bisimulation_ctmc.tex:415)",
+        "kind": "theorem",
+        "leanDeclaration": "Formalization75SporkCav25Bisim.fundamental_properties",
+        "verdict": "generalized",
+        "note": "Model/Theorem.lean:63–72 contains all three requested conjuncts with unchanged tolerances. AP may be arbitrary. The fieldless Prior is unconditionally inhabited. The proof corrects the asymmetric-composition step in the paper."
+      },
+      {
+        "paperRef": "cor:algorithmic-complexity-sim-epsilon-delta (arxiv_approximate_bisimulation_ctmc.tex:428)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "The O(|S|⁷) computation claim is separate. No algorithm or complexity proof is required for the requested structural theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:approximate-bisimulation-in-uniformization (arxiv_approximate_bisimulation_ctmc.tex:433)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Preservation under uniformization is a subsequent result.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t8 (arxiv_approximate_bisimulation_ctmc.tex:437)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "The quasi-lumpability bound for transitive approximate bisimulations is independent of the requested proof.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:quasi-lumpability-does-not-imply-epsilon-delta (arxiv_approximate_bisimulation_ctmc.tex:442)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Separate counterexample concerning quasi-lumpability.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:same-structure-no-additional-tolerance (arxiv_approximate_bisimulation_ctmc.tex:448)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "The construction comparing different CTMCs is a subsequent theorem.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:transient-prob-bounds-epsilon-delta-greater-0 (arxiv_approximate_bisimulation_ctmc.tex:579)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Timed reachability error bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "cor:transient-prob-bounds-epsilon-or-delta-0 (arxiv_approximate_bisimulation_ctmc.tex:585)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "Timed reachability consequences for zero tolerances. Its third part can use the requested theorem in the downstream direction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "cor:admissible-values-of-varepsilon-and-delta-for-given-theta (arxiv_approximate_bisimulation_ctmc.tex:637)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Admissible parameter ranges for a timed reachability error target.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "def:erlang-ctmc (arxiv_approximate_bisimulation_ctmc.tex:662)",
+        "kind": "definition",
+        "verdict": "out-of-scope",
+        "note": "Special Erlang chain construction.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:error-erlang-ctmc (arxiv_approximate_bisimulation_ctmc.tex:702)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Erlang reachability error formula and maximum.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:exact-computation-error-0-delta (arxiv_approximate_bisimulation_ctmc.tex:719)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Exact timed error decomposition for accelerated uniform CTMCs.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:erlang-bound-0-delta (arxiv_approximate_bisimulation_ctmc.tex:732)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Maximum-Erlang upper bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:exact-computation-pn-diag (arxiv_approximate_bisimulation_ctmc.tex:757)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Spectral formula for first-entry probabilities in the diagonalizable case.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:improved-bounds-0delta-with-ev-diagonalizable (arxiv_approximate_bisimulation_ctmc.tex:762)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Diagonalization-based timed error bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "cor:minimum-of-bounds-diag (arxiv_approximate_bisimulation_ctmc.tex:905)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "Minimum of the Erlang and diagonalization bounds.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "thm:exact-value-pn-non-diagonalizable (arxiv_approximate_bisimulation_ctmc.tex:919)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Jordan-form computation of first-entry probabilities.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:error-bound-jordan (arxiv_approximate_bisimulation_ctmc.tex:939)",
+        "kind": "theorem",
+        "verdict": "out-of-scope",
+        "note": "Jordan-form timed reachability error bound.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t23 (arxiv_approximate_bisimulation_ctmc.tex:953)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "Minimum of the Erlang and Jordan-form bounds.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:reward-bounds-all-positive (arxiv_approximate_bisimulation_ctmc.tex:979)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Reward-bounded reachability for positive rewards.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "prop:remove-reward-0-states (arxiv_approximate_bisimulation_ctmc.tex:991)",
+        "kind": "proposition",
+        "verdict": "out-of-scope",
+        "note": "Elimination of zero-reward states.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "t26 (arxiv_approximate_bisimulation_ctmc.tex:996)",
+        "kind": "corollary",
+        "verdict": "out-of-scope",
+        "note": "Extension of the reward bound to nonnegative rewards.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:characterization-transitive (arxiv_approximate_bisimulation_ctmc.tex:1031)",
+        "kind": "lemma",
+        "verdict": "superseded",
+        "note": "The paper invokes this general ε characterization in item 3. Lean proves the needed zero-tolerance implications directly through Formalization75SporkCav25Bisim.Analysis.probSet_eq_of_closed_strongBisim, .isEpsDeltaBisim_zero_of_isStrongBisim and .isStrongBisim_eqvGen_of_isEpsDeltaBisim_zero at Analysis/StrongBisim.lean:85,94,109. The general characterization has no exact counterpart, and the selected Lean proof does not assume it. The dependency flag records the paper's route.",
+        "headlineDependsOnIt": true
+      },
+      {
+        "paperRef": "lem:binom-coeff (arxiv_approximate_bisimulation_ctmc.tex:1535)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Binomial identity used in the separate Erlang analysis.",
+        "headlineDependsOnIt": false
+      },
+      {
+        "paperRef": "lem:remove-self-loops-reward-bounded-reach (arxiv_approximate_bisimulation_ctmc.tex:1983)",
+        "kind": "lemma",
+        "verdict": "out-of-scope",
+        "note": "Self-loop elimination for zero-reward states.",
+        "headlineDependsOnIt": false
+      }
+    ],
+    "auditSurface": [
+      {
+        "declaration": "Formalization75SporkCav25Bisim.epsDeltaBisimilar_isGreatest",
+        "file": "lean/Formalization75SporkCav25Bisim/Model/Theorem.lean:38",
+        "claims": "For every finite CTMC over any atomic-proposition type and every pair of nonnegative real tolerances, approximate bisimilarity is itself an approximate bisimulation and contains every such bisimulation.",
+        "paperSays": "arxiv_approximate_bisimulation_ctmc.tex:418 — “${\\sim_{\\varepsilon, \\delta}}$ is the largest $(\\varepsilon, \\delta)$-bisimulation on $\\mathcal{M}$.” The standing convention at line 308 assumes nonnegative tolerances.",
+        "verdict": "stronger",
+        "why": "IsGreatest expresses membership and the pointwise inclusion upper bound. Analysis/Greatest.lean:38,52 supplies the identity witness and transfers the probability inequality by monotonicity. The paper's union argument requires a nonempty family, which the identity supplies. The sole generalization is unrestricted AP. Prior has no fields.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization75SporkCav25Bisim.epsDeltaBisimilar_trans_add",
+        "file": "lean/Formalization75SporkCav25Bisim/Model/Theorem.lean:46",
+        "claims": "For any three states of the same finite CTMC, two successive approximate-bisimilarity judgments imply the endpoint judgment with the two probability tolerances added and the two logarithmic rate tolerances added.",
+        "paperSays": "arxiv_approximate_bisimulation_ctmc.tex:419 — “If $s \\sim_{\\varepsilon_1, \\delta_1} s'$ and $s' \\sim_{\\varepsilon_2, \\delta_2} s''$ then $s \\sim_{\\varepsilon_1 + \\varepsilon_2, \\delta_1 + \\delta_2} s''$.”",
+        "verdict": "stronger",
+        "why": "The states, premises and sums match exactly. Nonnegativity follows the paper's standing convention and is already forced by the premises. AP is unrestricted. Analysis/TransAdd.lean:62 proves symmetry using both orders of composition and checks the probability and rate bounds separately for both orders, correcting the paper's invalid symmetry inference without assuming that the two relations commute.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization75SporkCav25Bisim.strongBisimilar_iff_epsDeltaBisimilar_zero",
+        "file": "lean/Formalization75SporkCav25Bisim/Model/Theorem.lean:56",
+        "claims": "For every pair of states in a finite CTMC, existence of a strong bisimulation relating them is equivalent to existence of a (0,0)-bisimulation relating them.",
+        "paperSays": "arxiv_approximate_bisimulation_ctmc.tex:420 — “$s \\sim s'$ iff $s \\sim_{0,0} s'$.” The preliminaries require a strong bisimulation to be an equivalence with equal labels, rates and class probabilities.",
+        "verdict": "stronger",
+        "why": "The independent strong-bisimulation definition uses all equivalence classes. Analysis/StrongBisim.lean:94,109,139 establishes both witness conversions. The reverse conversion uses positivity of the rates for logarithm injectivity and propagates equalities through Relation.EqvGen. AP is unrestricted. There is no claim that coincidence at nonzero tolerances is impossible.",
+        "severity": "note"
+      },
+      {
+        "declaration": "Formalization75SporkCav25Bisim.fundamental_properties",
+        "file": "lean/Formalization75SporkCav25Bisim/Model/Theorem.lean:63",
+        "claims": "For each finite CTMC with arbitrary atomic-proposition type, all three properties hold jointly for all applicable real tolerances and states. The explicit Prior parameter is constructible without assumptions.",
+        "paperSays": "arxiv_approximate_bisimulation_ctmc.tex:415–422 — “Let $\\mathcal{M}$ be a CTMC and $s, s', s'' \\in \\stateSpace$.” The three items assert that approximate bisimilarity “is the largest $(\\varepsilon, \\delta)$-bisimulation”, that successive judgments imply “$s \\sim_{\\varepsilon_1 + \\varepsilon_2, \\delta_1 + \\delta_2} s''$”, and that “$s \\sim s'$ iff $s \\sim_{0,0} s'$.”",
+        "verdict": "stronger",
+        "why": "The conjunction retains every claim, parameter and constant. The arbitrary AP type generalizes the paper's countable set. Analysis/TheoremProof.lean:20 assembles the three proved item theorems, and the supplied compiler dependency list confirms the selected declaration uses them. The surplus warning reflects statement-only reachability and has no adverse mathematical consequence. The exact axiom profile contains only the three ambient defaults.",
+        "severity": "note"
+      }
+    ],
+    "unresolved": []
+  },
+  "assumptions": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "verdict": "pass-with-note",
+    "assumptions": [
+      {
+        "assumption": "The state space S is finite, represented by [Fintype S].",
+        "where": "Model/Theorem.lean:32,63 and Model/Prelude.lean:37–54",
+        "kind": "typeclass",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper's Preliminaries explicitly state “Let $S \\neq \\emptyset$ be finite.” The instance supplies the finite enumeration used in sums."
+      },
+      {
+        "assumption": "The CTMC has an initial state init : S, which entails that S is nonempty.",
+        "where": "Model/Prelude.lean, CTMC.init",
+        "kind": "structure-field",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper's CTMC tuple includes an initial state. The selected theorem does not otherwise depend on its choice."
+      },
+      {
+        "assumption": "P : S → S → ℝ has nonnegative entries and each row sums to one, expressed by P_nonneg and P_sum.",
+        "where": "Model/Prelude.lean, CTMC.P, CTMC.P_nonneg and CTMC.P_sum",
+        "kind": "structure-field",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper defines distributions by values in [0,1] summing to one. Nonnegativity and normalization imply the upper bound on every entry."
+      },
+      {
+        "assumption": "E : S → ℝ satisfies E_pos : ∀ s, 0 < E s.",
+        "where": "Model/Prelude.lean, CTMC.E and CTMC.E_pos",
+        "kind": "structure-field",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The paper explicitly requires “$\\rate\\colon \\stateSpace \\to \\mathbb{R}_{> 0}$”. This justifies logarithm injectivity in item 3."
+      },
+      {
+        "assumption": "The labeling function has type L : S → Set AP.",
+        "where": "Model/Prelude.lean, CTMC.L",
+        "kind": "structure-field",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. This represents the paper's labeling function into the power set of AP. Lean permits arbitrary AP, which generalizes the paper's countable AP."
+      },
+      {
+        "assumption": "All tolerance parameters in items 1 and 2 are nonnegative real numbers.",
+        "where": "Model/Theorem.lean:64–69, fundamental_properties",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. The standing convention at arxiv_approximate_bisimulation_ctmc.tex:308 says “If not specified otherwise, we always assume that $\\varepsilon, \\delta \\geq 0$.” Item 1 needs this convention. Item 2's premises already imply it."
+      },
+      {
+        "assumption": "The two approximate-bisimilarity premises of item 2 relate s to s' and s' to s'' at their respective tolerances.",
+        "where": "Model/Theorem.lean:67–69, fundamental_properties",
+        "kind": "binder",
+        "classification": "paper-states-it",
+        "severity": "note",
+        "fix": "None. Both premises occur explicitly in the requested theorem at arxiv_approximate_bisimulation_ctmc.tex:419."
+      },
+      {
+        "assumption": "The explicit binder (hprior : Prior) requires an inhabitant of a proposition with zero fields.",
+        "where": "Model/Theorem.lean:63 and Model/Prior.lean:22",
+        "kind": "binder",
+        "classification": "modelling-artifact",
+        "severity": "note",
+        "fix": "No mathematical repair is required. The constructor ⟨⟩ discharges this binder unconditionally. It could be removed from the theorem and its forwarding lemmas for readability."
+      }
+    ],
+    "axiomProfile": {
+      "verified": true,
+      "reported": "'Formalization75SporkCav25Bisim.fundamental_properties' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    },
+    "trustedCodeBase": [],
+    "notes": [
+      "Formalization75SporkCav25Bisim.fundamental_properties",
+      "The selected theorem follows under the original paper assumptions. All three conclusions are present, with one harmless generalization of the labeling universe and an empty Prior binder. No substantive additional hypothesis or unresolved mathematical obligation was found.",
+      "Item 1, arxiv_approximate_bisimulation_ctmc.tex:418, “${\\sim_{\\varepsilon, \\delta}}$ is the largest $(\\varepsilon, \\delta)$-bisimulation on $\\mathcal{M}$.” Lean, Model/Theorem.lean:64–65, “∀ ε δ : ℝ, 0 ≤ ε → 0 ≤ δ → IsGreatest {R | M.IsEpsDeltaBisim ε δ R} (M.EpsDeltaBisimilar ε δ)”. IsGreatest establishes membership and inclusion of every competing relation.",
+      "Item 2, arxiv_approximate_bisimulation_ctmc.tex:419, “If $s \\sim_{\\varepsilon_1, \\delta_1} s'$ and $s' \\sim_{\\varepsilon_2, \\delta_2} s''$ then $s \\sim_{\\varepsilon_1 + \\varepsilon_2, \\delta_1 + \\delta_2} s''$.” Lean, Model/Theorem.lean:66–69, “∀ ε₁ δ₁ ε₂ δ₂ : ℝ, 0 ≤ ε₁ → 0 ≤ δ₁ → 0 ≤ ε₂ → 0 ≤ δ₂ → ∀ s s' s'' : S, M.EpsDeltaBisimilar ε₁ δ₁ s s' → M.EpsDeltaBisimilar ε₂ δ₂ s' s'' → M.EpsDeltaBisimilar (ε₁ + ε₂) (δ₁ + δ₂) s s''”. The quantifiers and both additive constants agree.",
+      "Item 3, arxiv_approximate_bisimulation_ctmc.tex:420, “$s \\sim s'$ iff $s \\sim_{0,0} s'$.” Lean, Model/Theorem.lean:70, “∀ s s' : S, M.StrongBisimilar s s' ↔ M.EpsDeltaBisimilar 0 0 s s'”. Strong bisimilarity independently requires an equivalence with equal labels, exit rates and class probabilities, preserving the original definition in the paper's Preliminaries.",
+      "Checked the explicit headline binders, all four supplied variable declarations, enclosing namespaces, instance arguments, structure fields, definition arguments and implicit parameters. The compiler's #check confirms only the implicit types S and AP and the [Fintype S] instance. There is no hidden proposition, Fact instance, decidability requirement, measurability assumption or additional nonemptiness requirement.",
+      "The paper says “Fix a countable set $AP$ of \\emph{atomic propositions}.” Lean quantifies over arbitrary AP : Type*. Since only equality of labels is used, this strengthens the result and covers every original instance. No approval provenance is inferred.",
+      "The definitions match def:epsilon-delta-bisimulation at lines 347–355. CTMC.IsEpsDeltaBisim requires reflexivity, symmetry, label equality, the absolute logarithmic rate bound and the probability inequality for every subset. relImage uses the forward relational image. Both bisimilarity predicates existentially quantify over witnessing relations. None of these definitions introduces an additional proof argument.",
+      "Probability semantics are faithful at the requested abstraction level. The paper defines “$\\mu(A) = \\sum_{a \\in A} \\mu(a)$”. CTMC.probSet implements “∑ t, A.indicator (M.P s) t” on normalized finite rows. The theorem concerns relations on a CTMC and contains no randomized algorithm, sampling procedure or execution-law claim. No PMF conversion, continuous-time path construction or resource accounting is required. The complexity corollary at line 428 is separate and outside scope.",
+      "The nonnegativity convention is essential for item 1. On a one-state CTMC with unit exit rate and a certain self-loop, negative ε violates the probability inequality at A = ∅, while negative δ violates the logarithmic bound on the diagonal. In either case no reflexive bisimulation exists. The paper already excludes both cases.",
+      "The paper's item 2 proof at lines 1062–1064 incorrectly claims that its one-sided composite is symmetric. Take three identically labeled states x,y,z with certain self-loops and rates 1,e,e³. With ε₁ = ε₂ = 0, δ₁ = 1 and δ₂ = 2, the composite contains (x,z) through y. It excludes (z,x), since z can initially relate only to itself at tolerance 1 and its logarithmic distance from x is 3. Analysis/TransAdd.lean repairs the proof using “∃ y, (R₁ x y ∧ R₂ y z) ∨ (R₂ x y ∧ R₁ y z)” and proves both cases. The requested conclusion survives unchanged.",
+      "Analysis/Greatest.lean explicitly supplies the identity relation to establish the nonempty union needed for reflexivity. Analysis/StrongBisim.lean proves both zero-tolerance directions using finite class decomposition and Relation.EqvGen. The general characterization lemma at line 1031 is superseded for this proof. Neither that lemma nor the headline itself is granted as a hypothesis. The three premises of Analysis.fundamental_properties_of_items are discharged by the three proved item theorems.",
+      "Prior is genuinely empty. No cited prior result, conjecture or paper-proved result is assumed through it. The current named compiler receipts and exact #print axioms answer contain only the ambient foundational axioms. The supplied complete compiler diagnostics report zero direct sorry warnings across 14 checked files, and the supplied Lake check reports a successful build. No custom axiom, sorry, admit, native_decide, implemented_by or unsafe dependency was identified in the selected proof.",
+      "The flagged partial and opaque declarations belong to Meta/CostSeal, Meta/ModelClosure and Tex2Lean/RecoveryRequestsV1 tooling. They introduce no additional trusted dependency for the selected mathematical theorem. CTMC.probSet being noncomputable is appropriate for a mathematical finite sum over arbitrary subsets.",
+      "The supplied closure diagnostic reports “OK — the STATEMENT is under Model/ or an admitted module (11)”. The surplus warning at Model/Theorem.lean:79 lists the three item theorems because the surplus checker seeds from the headline's type. The compiler dependency list independently confirms that all three are used in its proof. This warning has no effect on the mathematical claim.",
+      "The review used the supplied source and current compiler observations. No independent build was executed. The axiom profile can be reproduced from the lean directory with `lake env lean Formalization75SporkCav25Bisim/Model/Theorem.lean`. No outstanding evidence request affects the selected result."
+    ]
+  },
+  "probability": {
+    "evidenceRequests": [],
+    "evidenceResolutions": [],
+    "randomized": "yes",
+    "why": "The probability clause triggers this gate. The selected theorem concerns relations defined by inequalities between transition probabilities, although it specifies no randomized algorithm. The paper defines distributions by “\\sum_{s \\in S} \\mu(s) = 1” and events by “\\mu(A) = \\sum_{a \\in A} \\mu(a)” (arxiv_approximate_bisimulation_ctmc.tex:259). Model/Prelude.lean represents exactly these finite probability laws through CTMC.P, P_nonneg and P_sum. No additional sampling or output-law bridge is required.",
+    "denotation": "pmf",
+    "verdict": "pass",
+    "findings": [
+      {
+        "issue": "The finite transition law and its normalization are explicit and faithful to the paper. Although Lean uses real-valued mass functions directly, nonnegativity and unit total mass imply that every entry lies in [0,1].",
+        "where": "lean/Formalization75SporkCav25Bisim/Model/Prelude.lean, CTMC.P, CTMC.P_nonneg, CTMC.P_sum and CTMC.probSet. The event probability is defined as “∑ t, A.indicator (M.P s) t”.",
+        "fix": "No change required. These fields express the paper's definition of a distribution without restricting probabilities to a rational grid."
+      },
+      {
+        "issue": "The probability observations match the requested relations. The paper requires “\\prob(s, A) \\leq \\prob(s', R(A)) + \\varepsilon” for every subset (def:epsilon-delta-bisimulation, line 347). Lean uses “∀ A : Set S, M.probSet s A ≤ M.probSet s' (relImage R A) + ε”. Strong bisimulation likewise compares probabilities of every equivalence class.",
+        "where": "Model/Prelude.lean, relImage, CTMC.IsEpsDeltaBisim and CTMC.IsStrongBisim. Model/Theorem.lean:63, Formalization75SporkCav25Bisim.fundamental_properties.",
+        "fix": "No change required. These are direct observations of the specified transition law. There is no separate reference distribution or assumed coupling."
+      },
+      {
+        "issue": "The paper's additivity proof incorrectly asserts that its one-sided relational composite is symmetric. For three equally labelled self-loop states with log rates 0, 1 and 3, zero probability tolerances and rate tolerances 1 then 2, the composite relates the first state to the third but fails in reverse. Lean repairs the proof while preserving the claimed probability tolerance ε₁ + ε₂.",
+        "where": "arxiv_approximate_bisimulation_ctmc.tex:1062-1079 and Analysis/TransAdd.lean:44-62, eps_chain_transAdd and epsDeltaBisimilar_trans_add_proof. Lean uses “∃ y, (R₁ x y ∧ R₂ y z) ∨ (R₂ x y ∧ R₁ y z)” and proves the probability inequality for both orders.",
+        "fix": "No Lean change required. The paper's proof can use the symmetric composite already established in Lean. The theorem survives unchanged."
+      }
+    ],
+    "continuousException": {
+      "claimed": false,
+      "justification": "The selected theorem uses finite embedded transition distributions and positive exit rates. It neither samples exponential residence times nor asserts a timed-path probability. Continuous sampling semantics, execution costs and the separate complexity corollary are outside its scope."
+    }
+  },
+  "readings": [
+    {
+      "gate": "correspondence",
+      "round": 1,
+      "inputFingerprint": "9aae2c0bd970e7660225e873ed014865305e42e717ecea793e256353739b0df3",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "assumption_audit",
+      "round": 1,
+      "inputFingerprint": "2b59198d0f11aa56b842c9f37845c293f0e22370ee74b1cf88cbeb5858c22b39",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    },
+    {
+      "gate": "probability_audit",
+      "round": 1,
+      "inputFingerprint": "9386ee2656683308bc0b446539f9ce0cd68ab17a2fda2d25bb153759ac884e66",
+      "paperSource": "included",
+      "added": [],
+      "questions": [],
+      "resolutions": []
+    }
+  ],
+  "unknowns": [],
+  "narrative": "# Audit of `thm:fundamental-properties`\n\nThe selected Lean theorem preserves all three claims and both additive\nbounds in the paper. The main finding concerns the paper’s proof of item 2.\nIts proposed composite need not be symmetric. Lean repairs that argument\nwithout changing the conclusion or introducing a mathematical assumption.\n\n## Kernel proof evidence\n\nThe supplied compiler evidence supports the proof of\n`Formalization75SporkCav25Bisim.fundamental_properties` at\n`lean/Formalization75SporkCav25Bisim/Model/Theorem.lean:63`.\nFor this exact declaration, `#print axioms` reports only `propext`,\n`Classical.choice` and `Quot.sound`. No custom axiom, `sorry` or unsafe\nproof dependency was identified.\n\nThe supplied Lake build succeeded, and diagnostics reported zero direct\n`sorry` warnings across 14 checked files. The readers did not independently\nrerun the build. The axiom result applies only to the selected theorem and\ndoes not certify every declaration in those files or their imports.\n\nA surplus warning lists the three individual item theorems because the\nchecker starts from the selected theorem’s type. The assembly proof and the\ncompiler’s dependency list confirm that its proof uses all three.\n\n## Correspondence with the paper\n\nThe three conjuncts match `arxiv_approximate_bisimulation_ctmc.tex:415–422`\nfor states of the same finite CTMC.\n\n1. Approximate bisimilarity is itself an `(ε, δ)`-bisimulation and contains\n   every such relation. Lean supplies the identity relation to show that\n   the family used in the paper’s union argument is nonempty.\n2. Two successive judgments imply the endpoint judgment with probability\n   tolerance `ε₁ + ε₂` and logarithmic rate tolerance `δ₁ + δ₂`.\n3. Strong bisimilarity is equivalent in both directions to `(0, 0)`-bisimi­larity.\n   This makes no claim that zero is the only tolerance pair at which the\n   relations can coincide on a particular CTMC.\n\nLean retains the paper’s finite, nonempty state space, positive exit rates\nand standing convention of nonnegative tolerances. It allows an arbitrary\natomic-proposition type `AP`, generalizing the paper’s countable set. Only\nlabel equality is used. The extra binder `(hprior : Prior)` adds no premise\nof mathematical substance. `Prior` has no fields and is inhabited by `⟨⟩`.\n\nStrong bisimulation is defined independently through an equivalence relation\nwith equal labels, exit rates and probabilities on every equivalence class.\nFor item 3, `Analysis/StrongBisim.lean` uses finite class decomposition and\nequivalence closure directly. It does not assume the paper’s more general\ncharacterization lemma at line 1031.\n\n## Probability semantics and scope\n\n`Model/Prelude.lean` represents each transition row by nonnegative real\nmasses summing to one. `CTMC.probSet` sums those masses over a subset.\n`CTMC.IsEpsDeltaBisim` requires reflexivity, symmetry, equal labels, the\nabsolute logarithmic rate bound and the probability inequality for every\nsubset, using the forward relational image. State bisimilarity means that\nsome such relation contains the pair.\n\nThese finite transition laws supply the probability semantics the theorem\nuses. There is no sampled algorithm or output distribution requiring a\nfurther semantic bridge. Timed reachability and the `O(|S|⁷)` computation\nclaim at line 428 are separate results. The paper’s definition comparing two\nCTMCs by disjoint union also lies outside this single-chain theorem and has\nno supplied Lean counterpart.\n\n## Follow-up for the paper’s proof of item 2\n\nAt `arxiv_approximate_bisimulation_ctmc.tex:1062–1079`, the proof assumes\nthat composing the two relations in one order gives a symmetric relation.\nConsider three equally labelled states `x, y, z` with certain self-loops and\nlogarithmic exit rates `0, 1, 3`. Set both probability tolerances to zero\nand the successive rate tolerances to `1` and `2`. The composite relates\n`x` to `z` through `y`. In reverse, `z` can reach only itself at tolerance\n`1`, and its logarithmic distance from `x` is `3`, exceeding `2`.\n\nRevise the paper’s proof to take the union of both orders of composition,\nas in `Analysis/TransAdd.lean:44–62`. Lean checks the probability and rate\nbounds for each order, retaining the stated sums. No change to the Lean\nproof or theorem statement is needed.",
+  "paperCoverage": {
+    "schema": "tex2lean.paper-coverage/1",
+    "status": "reviewed-no-known-gap",
+    "identity": {
+      "targetKey": "label:thm:fundamental-properties",
+      "paperDigest": "ab030f696742",
+      "declaration": "Formalization75SporkCav25Bisim.fundamental_properties",
+      "sourceFingerprint": "sha256:b6c9cbe7e359b76fe75c9b36f19b9d60e44534da1e4f958e9977a79170bd6f41",
+      "compilerContextFingerprint": "sha256:a842d0ceed0d868adf8364c436dcd7c510c43e3fa05ef570b23f0108da717739"
+    },
+    "reasons": [],
+    "basis": "Model-assisted correspondence review; this is not a proof or semantic certificate."
+  }
+}
