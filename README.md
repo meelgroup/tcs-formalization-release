@@ -1,21 +1,22 @@
-## Preliminary Evaluation of Tex2Lean
+# Test Documentation
+
+## Evaluation Dataset
+
+We randomly select 23 theoretical computer science papers from top-tier conferences held in 2025 and 2026, such as CAV, SODA, ESA, NeurIPS, and SAT. Each paper presents an explicit algorithm and a theoretical analysis.
+
 
 ## Evaluation Setup
 
-We used DeepSeek V4.1 Flash through OpenCode Go, Claude Opus 5.5 through Claude Code and GPT-6.3 Astra through Codex. For each paper, we randomly select a model for formalization.  We set `high` reasoning effort with 2 parallel agents per paper and kept the default context and output limits. 
+We used DeepSeek V4.1 Flash through OpenCode Go, Claude Opus 5.5 through Claude Code and GPT-6.3 Astra through Codex. For each paper, it randomly selects a model for formalization.  We requested `high` reasoning effort with 2 parallel agents per paper and kept the default context and output limits. 
 
 ## Evaluation Metrics
 
-We count a paper as successfully formalized (Success ✅) if these hold: (i) a reviewer confirms that the Lean statement matches the selected result, (ii) Lean checks the proof without placeholders such as `sorry` or `admit` and (iii) the proof relies only on Lean’s standard axioms (`propext`, `Classical.choice`, and `Quot.sound`). 
+We count a paper as successfully formalized (Success ✅) if (i) a reviewer confirms that the Lean statement matches the selected result, (ii) Lean checks the proof without placeholders such as `sorry` or `admit` and (iii) the proof relies only on Lean’s standard axioms (`propext`, `Classical.choice`, and `Quot.sound`). 
+We say that a paper is Qualified ⚠️ if (ii) (iii) hold, but the reviewer judges the formalization to be weaker than the paper, and Refuted 🔍 if it disproved the formalization statement. We record the formalization status, elapsed time, tokens (in million), cost.
 
-We say that a paper is Qualified ⚠️ if (ii) (iii) hold, but the reviewer judges the formalization to be weaker than the paper, 
+The tables below preserve the original experiment’s classifications, timings and costs. They exclude follow-up repairs and reviews.
 
-We say that a paper is Refuted 🔍 if it disproved the formalization statement. 
-
-We record the formalization status, elapsed time, tokens (in million), cost (in USD).
-
-
-## Formalization results
+## Original formalization results
 
 
 | Paper | Venue | Formalized result | Status | Model | Active time (hh:mm:ss) | Tokens (M) | Cost (USD) | Proof rounds |
@@ -46,9 +47,9 @@ We record the formalization status, elapsed time, tokens (in million), cost (in 
 
 
 
-## Overall results
+## Original aggregate results
 
-| Model | Papers | Success ✅ / Qualified ⚠️ / Refuted 🔍 | Average active time (hh:mm:ss) | Average total tokens (M) | Average cost (USD) |
+| Model | Papers | Success ✅ / Qualified ⚠️ / Refuted 🔍 | Mean active time (hh:mm:ss) | Mean total tokens (M) | Mean cost (USD) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
 | DeepSeek | 10 | 8 / 1 / 1 | 04:42:32 | 38.37 | 0.92 |
 | Opus | 7 | 7 / 0 / 0 | 03:01:49 | 22.93 | 28.56 |
