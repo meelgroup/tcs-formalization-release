@@ -1,0 +1,14 @@
+Thu Dec 17 03:53:40 UTC 2026
+3a5e35e48609055cc1d226ede730a2d09476f7b0
+'Formalization8DalirrooyfardSosa2.main_edge_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization8DalirrooyfardSosa2.main_edge_query.{u_1} (hprior : Formalization8DalirrooyfardSosa2.Prior) {V : Type u_1}
+  [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (a b : V) (hab : G.Adj a b) :
+  (↑(Fintype.card (Formalization8DalirrooyfardSosa2.Ranking V)))⁻¹ *
+      ∑ π, ↑(Formalization8DalirrooyfardSosa2.totalDirectCalls G π b a) ≤
+    1 / 2
+structure Formalization8DalirrooyfardSosa2.Prior : Prop
+number of parameters: 0
+fields: (none)
+constructor:
+  Formalization8DalirrooyfardSosa2.Prior.mk : Formalization8DalirrooyfardSosa2.Prior
+Thu Dec 17 03:53:46 UTC 2026

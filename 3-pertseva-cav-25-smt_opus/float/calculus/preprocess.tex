@@ -1,0 +1,82 @@
+\begin{figure}[ht]
+% \begin{center}
+%     \AxiomC{$s \SMTdiv c = t$}
+% \LeftLabel{DivEq}
+% \UnaryInfC{X:= R, Q \quad L := $R \geq 0 , R \leq c, (s-R) \bmod c = 0, s-R =c*q$ }
+%   \DisplayProof
+% \end{center}
+% \begin{center}
+% \def\defaultHypSeparation{\hskip .0001in}
+%     \AxiomC{$ s \geq t$ }
+%     \LeftLabel{ExpGEQ}
+%     \UnaryInfC{X:=$X_j$ \quad L:= ($s-t = X_j$) \quad B[$X_j$][0]:= 0 }
+%     \DisplayProof
+% \end{center}
+% \begin{center}
+% \def\defaultHypSeparation{\hskip .0001in}
+%     \AxiomC{$ s \leq t$ }
+%     \LeftLabel{ExpLEQ}
+%     \UnaryInfC{X:=$X_j$ \quad L:= ($s-t = X_j$) \quad B[$X_j$][1]:= 0 }
+%     \DisplayProof
+  % \end{center}
+
+ \begin{center}
+\AxiomC{ $\bowtie \ \in \{ \approx, \not \approx \}$}
+  \AxiomC{$(s \bmod n \bowtie 0) \in L$}
+\LeftLabel{\ModExp}
+\BinaryInfC{$L:= L \setminus \{ s \bmod n \bowtie 0\} \quad \RMod^{\bowtie} := \RMod^{\bowtie}, \dbk{\toPoly(s)}_n$}
+  \DisplayProof
+\end{center}
+% \begin{center}
+%  \AxiomC{$s \bmod c \neq 0$}
+% \LeftLabel{ModDiseq}
+% \UnaryInfC{\RNEqs := \RNEqs, $\dbk{\toPoly(s)}_c$}
+%   \DisplayProof
+% \end{center}
+\begin{center}
+\AxiomC{ $\bowtie \ \in \{ \approx, \not \approx \}$}
+ \AxiomC{$ (s \bowtie  0) \in L$}
+\LeftLabel{\IntExp}
+\BinaryInfC{ $L:= L\setminus \{s \bowtie 0\} \quad R_{\Int}^{\bowtie} := R_{\Int}^{\bowtie} , \toPoly(s)$}
+  \DisplayProof
+\end{center}
+% \begin{center}
+% \AxiomC{$s \neq t$}
+% \LeftLabel{IntDiseq}
+% \UnaryInfC{\IntNEqs := \IntNEqs, $\toPoly(s-t)$}
+%   \DisplayProof
+% \end{center}
+\begin{center}
+\AxiomC{$(x\geq n) \in L$}
+\LeftLabel{\GEQ}
+\UnaryInfC{$L:= L\setminus \{x \geq n\} \quad B(x)_1$ := $\max(B(x)_1, n)$}
+  \DisplayProof
+\end{center}
+
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+\AxiomC{$(x \leq n) \in L$ }
+\LeftLabel{\LEQ}
+\UnaryInfC{$L:= L\setminus \{x \leq c\} \quad B(x)_2$ := $\min(B(x)_2, n) $}
+  \DisplayProof
+\end{center}
+
+\begin{center}
+\AxiomC{$\neg(x\geq n) \in L$}
+\LeftLabel{\nGEQ}
+\UnaryInfC{$L:= L\setminus \{\neg(x \geq n)\} \quad B(x)_2 := \min(B(x)_2, n+1)$}
+  \DisplayProof
+\end{center}
+
+\begin{center}
+\AxiomC{$\neg(x\leq n) \in L$}
+\LeftLabel{\nLEQ}
+\UnaryInfC{$L:= L\setminus \{\neg(x \leq n)\ \quad B(x)_1:= \max(B(x)_1, n-1)$}
+  \DisplayProof
+\end{center}
+
+
+
+\caption{Algebraic encoding rules}
+\label{fig:preprocess_rules}
+\end{figure}

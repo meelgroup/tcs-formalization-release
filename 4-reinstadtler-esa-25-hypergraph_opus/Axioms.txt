@@ -1,0 +1,22 @@
+Thu Dec 17 03:53:40 UTC 2026
+aad1f0f298a58ff3fbd4500dfa6a0b4944ca4c47
+'Formalization13ReinstadtlerEsa25.experiment_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization13ReinstadtlerEsa25.experiment_swap.{u_1} (hprior : Formalization13ReinstadtlerEsa25.Prior) {V : Type u_1}
+  [Fintype V] [DecidableEq V] (E : Finset (Finset V)) (w : Finset V → ℝ) (hw : ∀ e ∈ E, 0 < w e)
+  (hne : ∀ e ∈ E, e.Nonempty) (α : ℝ) (hα : 0 < α) (σ : List (Finset V))
+  (hσ : σ.Nodup ∧ ∀ (e : Finset V), e ∈ σ ↔ e ∈ E) :
+  Formalization13ReinstadtlerEsa25.IsMatching E
+      (Formalization13ReinstadtlerEsa25.Program.swapSet (fun s => s.toList) α w σ) ∧
+    ∀ (M' : Finset (Finset V)),
+      Formalization13ReinstadtlerEsa25.IsMatching E M' →
+        Formalization13ReinstadtlerEsa25.setWeight w M' ≤
+          (1 + α) *
+              ((↑(Formalization13ReinstadtlerEsa25.rank E) - 1) / α + ↑(Formalization13ReinstadtlerEsa25.rank E)) *
+            Formalization13ReinstadtlerEsa25.setWeight w
+              (Formalization13ReinstadtlerEsa25.Program.swapSet (fun s => s.toList) α w σ)
+structure Formalization13ReinstadtlerEsa25.Prior : Prop
+number of parameters: 0
+fields: (none)
+constructor:
+  Formalization13ReinstadtlerEsa25.Prior.mk : Formalization13ReinstadtlerEsa25.Prior
+Thu Dec 17 03:53:46 UTC 2026

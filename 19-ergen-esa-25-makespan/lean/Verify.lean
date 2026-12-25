@@ -1,3 +1,0 @@
-import Formalization44ErgenEsa25Makespa.Model.Theorem
-#check (Formalization44ErgenEsa25Makespa.formalization44ergenesa25makespa_upper ⟨⟩)
-#print axioms Formalization44ErgenEsa25Makespa.formalization44ergenesa25makespa_upper

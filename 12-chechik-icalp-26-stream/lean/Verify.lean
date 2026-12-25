@@ -1,5 +1,0 @@
-import Formalization8ChechikIcalp26Stre
-
-#print axioms audited_negation_of_vertex_coloring
-#print axioms audited_no_all_degree_algorithm
-#print axioms audited_one_edge

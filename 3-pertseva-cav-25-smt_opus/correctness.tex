@@ -1,0 +1,92 @@
+%\paragraph{Correctness}
+\label{subsec:correctness}
+We state \emph{soundness} and \emph{termination} theorems for our  calculus and include the proofs in Appendix~\ref{ap:sound_term}.
+%\footnote{Proofs are in Appendix~\ref{ap:sound_term}} 
+However, the calculus is \emph{not} complete---a saturated leaf in a derivation tree
+does not necessarily mean that the constraints at the root of the tree are satisfiable.
+%
+% 
+%
+%
+%Let $T$ be a derivation tree obtained by applying rules from the Figures~\ref{fig:calculus} and  \ref{fig:opt_rules} to the encoding of constraint set $C$ defined in Section~\ref{subsec:overview}.   
+%
+\begin{theorem} Soundness: If $T$ is a closed derivation tree with root node $C$, then $C$ is unsatisfiable in \INT.
+%If all conclusions of T are \texttt{unsat}  then initial set of constraints $C$, is unsatisfiable.
+\label{thm:soundness}
+\end{theorem}
+% \begin{proof}
+% The proof reduces to a local soundness argument for each of the calculus rules and the algorithms for finding lowerable polynomials. 
+%  \OneGB and \UnsatDiseq are sound by properties of ideals \cite{david1991ideals}.
+
+%  (Recall $1\in I(f_1\hdots f_n)$ means $f_1\hdots f_n$ has no common zeros.) 
+%  % 
+%  %
+%  Soundness of \InconBds, \ConstrBds, and \InfEq comes from interval arithmetic \cite{intervalarithmetic}. 
+%  %
+%  As mentioned earlier \LiftEq, \LiftDiseq, \LowerEq, and \LowerDiseq are sound due to Lemmas~\ref{lem:eq_lift}-\ref{lem:diseq_lower}.
+
+% \RngLift is sound as if $e =0 \mod n$ then for some new variable $x_j$, $e = nx_j$ if $\CalcBds(p) \subseteq (2-2n, 2n-2)$ then the possible values of $X_j$ must be within the interval $[-1,1]$ and we do a case split on the values.
+% %
+% \PrimeSqr is sound as if n is prime then we are in a field and there are no zero divisors (no nonzero terms that when multiplied by each other equal zero) and $ s(s-1) \bmod n $ implies $(s=0)\bmod n$ or $(s-1 =0) \bmod n$. Since all rules are sound it follows the procedure is sound.
+% %
+% Finding liftable polynomials using a weighted \gb is sound due to properties of a \gb: it does not change the underlying ideal.
+% %
+% Finding liftable polynomials using integer linear constraints is sound due to Theorem~\ref{thm:lift:ilp:partial_complete}.
+% \end{proof}
+%
+\begin{theorem} 
+\label{thm:termination}
+ Termination: Every derivation starting from a finite configuration $C$ where every variable is bounded is finite.
+\end{theorem}
+%
+% \begin{proof}
+
+% We will prove termination by showing that every possible branch of $T$ (or $T$ itself, if it is a sequence) can be mapped to a strictly descending sequence in a well founded ordering, with no infinite descending sequences. 
+% %
+% To construct the ordering, we rely on the natural number ordering and Noetherian ring ascending condition: if a ring is Noetherian every increasing sequence of ideals in the ring has a largest element.(Both $\ZZ[\Vars]$ and $\ZZ/n\ZZ[\Vars]$ are Noetherian.) 
+% % 
+% Before proving termination we give some auxiliary definitions.
+% %
+% We first overload the definition of $\bmod$ $n$ to apply to sets of terms. For some set of terms $G$, $G\mod n = \{e \bmod n : e \in G\}$. Since regular $\bmod$ $n$ commutes, it follows that so does the overloaded version. 
+
+% We define a function $\mathcal{F}(C,S)$ where $C = \{c_1\hdots c_j\} \subset \ZZ^{+}$ and $S \subset 2^{2^{\ZZ[\Vars]}}$.  $\mathcal{F}$ applies every possible combination of $\bmod$ element of $C$ to every term in each set of sets of S. 
+
+% \[
+%   \mathcal{F}(C, S) = ( \cup_{G\in S}\cup_{i=0}^j (G \bmod c_{1} \hdots \bmod c_j ) 
+% \]
+
+% We now prove termination. Let $C \subset Z^{+}$ be the set of all $n$  for \REqsN with $n \neq \infty$ in the initial configuration.
+
+% For each not \unsat configuration let \Bd be the total spread of bounds: $\Bd = \sum_{i=0}^K |B(x_i)_1 - B(x_1)_0 | $.  For each $\REqsN$, let $\ND_n$ denote the number possible disequalities in the system not in \RNEqsN: $ \ND_n = \lvert \mathcal{F}(C, \IntNEqs \cup \bigcup_{i \in C} R_{i}^{\neq} ) \setminus \RNEqs \rvert $ and for each \REqsN let $I_n = I_n(\dbk{\REqs})$.
+% Now for each non \unsat configuration, we define a tuple capturing the state as: $(\Bd, \ND_{\infty} \hdots \ND_{n}, I_{\infty} \hdots, I_{n})$.
+
+% We then define the following well-founded orderings: 
+% \begin{itemize}[label=\textbullet]
+%     \item  \OrderBd follows the standard natural number ordering on $Bd \in \NN$
+%     \item  \OrderND follows the standard natural number ordering on $\ND_n \in \NN$
+%     \item  \OrderI follows reverse inclusion on ideals. $I_{a} <_{I_n} I_{b}$ iff $I_{a} \supseteq I_{b}$. The order is well founded as for all $n \in \ZZ_{\infty}^{+}$, $I_n$ is computed in a Noetherian ring ($\ZZ[X]$ or $\ZZ/n\ZZ[\Vars]$). By the ascending chain condition in Noetherian rings, every increasing sequence of ideals must stabilize. Therefore \OrderI has a minimum element. 
+% \end{itemize}
+% The order on the sequences of tuples becomes $<_{t}$,  induced by \OrderBd, \OrderND,  and \OrderI
+% %
+% Termination is equivalent to showing that every rule application either decreases $<_{t}$
+% or results in \unsat.
+% %
+% \UnsatOne, \UnsatDiseq, \InconBds all return \unsat.
+% %
+% \ConstrBds decreases \OrderBd by tightening the spread of bounds. 
+% %
+% \InfEq and \LiftEq decreases \OrderI by expanding $I_{\Int}(\dbk{\IntEqs})$. 
+% %
+% \LiftDiseq decreases $<_{\mathit{ND}_{n}}$ by expanding the subtrahend $\RNEqs$.
+% %
+% \LowerEq decreases $<_{I_{n}}$ by expanding $I_{n}(\dbk{\REqsN})$.
+% %
+% \LowerDiseq decreases $<_{\mathit{ND}_{\Int}}$ by expanding the subtrahend $\IntNEqs$.
+% %
+% Every branch created by \RngLift decreases \OrderI by expanding $I_{\Int}(\dbk{\IntEqs})$. 
+% %
+% Every branch created by \PrimeSqr decreases $<_{I_{n}}$ by expanding $I_{n}(\dbk{\REqsN})$.
+% %
+
+% %
+% \end{proof}

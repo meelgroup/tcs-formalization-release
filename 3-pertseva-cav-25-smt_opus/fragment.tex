@@ -1,0 +1,178 @@
+\section{A Multimodular Logic}% 
+\label{sec:fragment}
+\input{float/fig/fragment}
+%Our refutation procedure reasons about systems of integer constraints involving polynomial equalities and disequalities modulo constants and inequalities.
+%
+%\LP{I am not sure about this definition}
+%
+%We call these systems \emph{multimodular}.
+%
+Previous work on verifying arithmetic modulo large primes
+\cite{CAV:OKTB23, CAV:OPBFBD24}
+encodes constraints using \FFT.
+%
+However, the signature of \FFT does not support non-prime moduli or constraints
+that share variables and use different moduli, limiting the range of
+problems that can be encoded.
+Instead, we encode multimodular constraints directly in \INT. 
+%\
+%
+%All variables of \NIA must have the sort \Int, and any interpretation
+%$\mathcal{M}$ of \NIA must interpret \Int as the set of integers.
+%
+%If a variable only exists modulo a constant, we restrict its range with
+%inequalities.
+%The input to our procedure is  fragment of \texttt{QF_NIA} 
+However, we restrict the syntax of \INT by defining a logic called \OurLogic (multimodular integer arithmetic), which is
+a fragment of \qfnia. % Isil: this was defined earlier in BG, no need to repeat.
+%the standard \SMTLib quantifier-free nonlinear integer arithmetic logic~\cite{BarFT-SMTLIB}. 
+%
+Importantly, \OurLogic is not \textit{semantically} weaker than \qfnia;
+%
+it includes integer polynomials and predicates,
+so all of \qfnia can be encoded in \OurLogic via standard rewrites.
+%
+Rather,
+\OurLogic is a syntactic restriction of \NIA
+that is designed to make the multimodular structure of queries
+clearer
+so that our procedure can leverage that structure.
+
+
+The subset of the signature of \INT used by \OurLogic is shown in Figure~\ref{fig:signature}.  From now on, we use $\Sigma$ to denote this signature.  A grammar for the syntactic fragment of \qfmia is shown in Figure~\ref{fig:fragment}. We assume a set $\LVars = \{\LVar_1,\dots,\LVar_k\}$ of logical variables of sort \Int and define corresponding categories of $\Sigma$-terms as follows.
+%
+A \OurLogic \emph{expression} (produced by \texttt{Exp}) is either an integer constant, a variable (in $\LVars$), or an application of one of the operators $-$, $+$, or $\times$ to two expressions.  For simplicity, we often represent multiplication with juxtaposition (e.g., $ab$ instead of $a\times b$) and leave out parentheses when clear from context (i.e., when they can be inferred from standard operator precedence rules).
+%
+A \OurLogic \emph{atom} (produced by \texttt{Atom}) is an inequality (between a variable and a constant), an equality between an expression and 0, or an equality between an expression modulo some integer constant and zero.
+%\CB{An atom is an equality, not a disequality.  A literal can be a disequality.  This is consistent with standard logical notation and with the grammar in Fig. 2b.}
+%\LP{that makes a lot of sense, thank you!}
+A \OurLogic \emph{literal} (produced by \texttt{Literal}) is either an atom or the negation of an atom.  From now on, unless otherwise noted, expressions, atoms, and literals are \OurLogic expressions, atoms, and literals.  We also assume  that interpretations are \INT-interpretations and all notions of satisfiability are modulo \INT. 
+%whenever we talk about satisfiability, unsatisfiability, or equisatisfiability, it is modulo \INT.
+%
+Since we need to work in both the algebraic and the logical domains, we assume a bijection from logical variables in $\LVars$ to algebraic variables in $\Vars$ and define an operator \dbk{\cdot} that takes a logical $\Sigma$-term and returns the corresponding polynomial in $\ZZ[\Vars]$ (distributing multiplication and combining like terms as necessary to obtain a sum of terms, each with a unique monomial).
+
+
+%
+% . All constraints of \NIA can be written as polynomials, sinc
+
+
+
+% %
+% Instead, we encode multimodular constraints using a new fragment of
+% \NIA, the theory of non linear integer arithmetic.
+% \AO{Changed ``subset'' to ``fragment.''}
+% %
+% In this section we explain our fragment,
+% called \OurFrag,
+% and give an example SMT query in \OurFrag that is
+% inspired by zero-knowledge proof verification.
+
+% \subsection{\OurFrag Encoding}
+% \SigNIA, the signature of \NIA includes
+% sorts \Int and \Bool.
+% %
+% All variables have the sort \Int and any interpretation
+% $\mathcal{M}$ of \NIA must interpret \Int as the
+% set of integers.
+% %
+% \AO{What is the point of the rest of this paragraph?}
+% To account for variables defined within one modulus, we rely on the function
+% symbols $\geq$ and $\leq$.
+% %
+% Reasoning about some variable $X_i$ that exists modulo $2^{16}$ can be done by
+% defining $X_i$ as an \texttt{Int} and adding constraints $X_i \geq 0 \land X_i
+% \leq 2^{16}-1$.
+% %
+% Any interpretation $M$ satisfying the constraints is restricted to interpreting
+% $X_i$ within the valid range for modulo $2^{16}$.
+
+% Further, \NIA consists of a broad set of symbols, many of which are either
+% inapplicable or difficult to reason about within our definition of multimodular
+% arithmetic.
+% %
+% For example modulo constant.
+% %
+% To address this, we define the fragment \OurFrag $\subset$ \NIA, which includes
+% only the supported operators.
+% %
+% To facilitate a comparison between the two theories, we introduce three new
+% sorts: \Exp, \Const and \Mod.
+% %
+% The sorts are $\subset$ of \Int and any $\mathcal{M}$ of \OurFrag must interpret
+% them as the set of integers.
+% %
+% A comparison between symbols included \SigFrag and their interpretation in
+% \SigNIA  is shown in Table  \ref{tab:signature}.
+% %
+
+% \subsection{Example: Bit-Vector Arithmetic Modulo A Prime}
+% One application of \OurLogic is verifying a ZKP encoding of bit-vector.
+% %
+% Such encodings are important because of
+% bit-vector-based cryptographic primitives like AES~\cite{rijmen2001advanced}.
+% %
+% We would like to verify that the encoding preserves the semantics of the bit-vector operations.
+
+% \input{float/fig/example}
+
+% In Figure~\ref{fig:frag_example},
+% we show an example 4-bit bit-vector addition encoded as a series of literals in a finite field of order 1307. \SKP{Liza can you add a citation and reference to the code we adapted it from?}  Constraints \texttt{C1} through \texttt{C5} represent the encoding using predicates supported by ZKP. Constraint \texttt{C6} is the (negation of) the property to check.
+% %
+% Constraint \texttt{C1} bounds the inputs \texttt{x} and \texttt{y} and the
+% output \texttt{c0} to be in the range of a 4-bit (unsigned) bit-vector.
+% Constraints \texttt{C2} and \texttt{C3} provide the integer bounds on
+% \texttt{z} and \text{c1} based on their types.  \texttt{C4} is the encoding of
+% the addition itself using the ZKP primitives, and \texttt{C5} constrains
+% \texttt{z} to be the same as \text{c1} in the field.
+% Note that in
+% this encoding, an aribtrary integer variable \texttt{z} is used to represent
+% the high bits of the output, and a separate single-bit variable \texttt{c1} is
+% required to be equal to \texttt{z}.  While this use of two variables instead of one
+% is unnecessary, it will be useful for illustrating our procedure, and automated encodings of large problems do frequently produce suboptimal sets of constraints similar to these.
+% The \OurLogic formula in Figure~\ref{fig:frag_example:formula}
+% is unsatisfiable iff the implementation is correct.
+% %The implementation (illustrated in Fig.~\ref{fig:frag_example:picture})
+% %simulates the addition of $\ZZ_{2^4}$ variables \texttt{x} and \texttt{y}, using $\FF_{1307}$
+% %arithmetic.
+% %
+% %It assumes that the inputs fit in 4 bits (i.e., that they are between 0 and 15).
+% %
+% %It splits their sum into \texttt{c0} and \texttt{z}.
+% %
+% %It constrains the output \texttt{c0} to fit in 4 bits,
+% %and it equates the unconstrained overflow \texttt{z} with \texttt{c1},
+% %which must be 0 or 1.
+% %
+% %The goal is to ensure that $\texttt{x} + \texttt{y} \equiv \texttt{c0} \mod 16$.
+% %
+
+% %
+% %It is a conjunction of:
+% %the assumed range constraints on \texttt{x} and \texttt{y},
+% %the asserted range constraints on \texttt{c0} and \texttt{c1},
+% %the asserted $\FF_{1307}$ equations,
+% %and a negation of the goal.
+
+% This example cannot be directly encoded in \FFT as
+% \texttt{C1}, \texttt{C2}, \texttt{C3}, and \texttt{C6}
+% are not field equations.
+% %
+% It can be encoded in \TheoryBV,
+% the theory of bit vectors,
+% using the \texttt{bvurem} operator, 
+% %
+% but this is very inefficient for real-world problems,
+% which involve 64-bit bit-vectors and 255-bit primes. \SKP{It would be nice to write a sentence like "both cvc5 and z3 time out when encoding the problem in \TheoryBV}
+% %
+% Existing \NIA solvers also perform poorly on problems like this. \SKP{Add a forward reference to the relevant evaluation section?}
+% %
+% In the next section, we introduce a specialized refutation procedure for
+% \OurLogic.
+% Another possible encoding is  using theory combination of $\mathcal{T}_{\texttt{BV}}$,
+% $\mathcal{T}_{\texttt{FF}}$, and $\mathcal{T}_{\texttt{NIA}}$, but since neither
+% $\mathcal{T}_{\texttt{BV}}$, or $\mathcal{T}_{\texttt{FF}}$ are stably infinite the usual theory combination approaches are inapplicable. \LP{we could use polite theory combination but this is inefficient, self TODO: understand if polite theory applies and why it is inefficient on this example.}
+% \AO{I cut the theory combination for now. Maybe we'll add it back.}
+
+
+
+

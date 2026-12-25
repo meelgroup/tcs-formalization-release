@@ -1,0 +1,335 @@
+We consider the problem of determining whether state transition systems with countable (possibly infinite) state space satisfy 
+linear-time and branching-time temporal logic specifications. More precisely, we consider the model checking problem of non-deterministic transition systems with bounded branching with respect to linear-time and branching-time specifications expressed in $\ctls$ without the next-time operator.
+This encompasses a broad variety of formal verification questions for software systems
+with concurrency, reactive systems including synchronisation and communication protocols, 
+as well as cyber-physical systems over finite or infinite discrete grid worlds. 
+ 
+
+\begin{definition}[Transition Systems]
+    A transition system ${\cal M}$ consists of
+    \begin{itemize}
+	   \item a state space $\stsp$,
+ 	 \item an initial region $\init \subseteq \stsp$, and
+	   \item a transition relation $\trans \subseteq \stsp \times \stsp$.
+\end{itemize}
+We consider transition systems that are non-blocking and have bounded branching. 
+In other words, every state $s \in S$ has at least one and at most $k \in \bbbn$ successors, i.e., 
+$0 < |\{ t \in S \colon s \trans t \}| \leq k$, where we say that $\cal M$ has $k$-bounded branching. 
+We say that $\cal M$ is labelled when it additionally comprises
+\begin{itemize}
+    \item a set of atomic propositions $\Pi$ (the observables), and
+    \item a labelling (or observation) function $\llangle \cdot \rrangle \colon S \to {\cal P}(\Pi)$.
+\end{itemize}
+A path $\pi = s_0s_1\dots$ of $\cal M$ is a sequence of states such that $s_i \trans s_{i+1}$, for all $i \geq 0$. 
+Since transition systems are non-blocking, every path extends to infinite length. We denote the set of all infinite paths starting in state $s$ as $\text{Paths}(s)$.
+    \label{def:ts}
+\end{definition}
+
+\begin{remark}[Bounded vs. Finite Branching] Bounded branching requires a constant $k$ that bounds the number of successors across the entire state space, whereas \emph{finite branching} is weaker, requiring every state to have finitely many successors, not imposing a constant upper bound. We note that bounded branching is a mild modelling restriction, which encompasses concurrency with finitely many processes, 
+non-deterministic guarded commands and conditional choices, and non-deterministic variables or inputs with finite static domain. 
+It excludes non-deterministic variables with infinite or state-dependent domain size.
+\qed 
+\end{remark}
+
+We consider the branching-time temporal logic $\text{CTL}^*$ without the next-time operator ($\ctln$) 
+as our formal specification language for the temporal behaviour of systems~\cite{DBLP:books/daglib/baierkatoen,DBLP:conf/popl/EmersonH83}. 
+This subsumes and generalises 
+Linear Temporal Logic (LTL)~\cite{DBLP:conf/focs/Pnueli77} and Computation Tree Logic~(CTL)~\cite{DBLP:conf/lop/ClarkeE81} (excluding the next-time operator), expressing both linear-time and branching-time properties. The $\ctln$ formulae are 
+constructed according to the following grammar:
+\begin{gather*}
+    \phi ::= \text{true} \mid p \in \Pi \mid \phi \wedge \phi \mid \neg \phi \mid \exists \psi\\
+    \psi ::= \phi \mid \psi \wedge \psi \mid \neg \psi \mid \psi \until \psi.
+\end{gather*}
+The model checking problem for $\ctln$ is to decide whether transition system $\cal M$ satisfies a given $\ctln$ formula $\phi$. The satisfaction relation $\models$ for state formulae $\phi$ is defined over states $s\in S$ by: 
+\begin{alignat*}{4}
+	s & \models \text{true}\\
+	s &\models p &&\text{iff }&& p \in \obs{s} \\
+	s &\models \phi_1 \wedge \phi_2 \quad &&\text{iff } &&s \models \phi_1 \text{ and } s \models \phi_2\\
+	s &\models \neg \phi \quad &&\text{iff } &&s \not\models \phi\\
+    s &\models \exists \psi \quad &&\text{iff } && \exists \pi \in \paths{s} \colon \pi \models \psi.
+\end{alignat*}
+For a path $\pi$, the satisfaction relation $\models$ for path formulae $\psi$ is given by:
+\begin{alignat*}{4}
+	  \pi &\models \phi &&\text{iff }&& s_0 \models \phi \\
+	\pi &\models \psi_1 \wedge \psi_2 \quad &&\text{iff } &&\pi \models \psi_1 \text{ and } \pi \models \psi_2\\
+	\pi &\models \neg \psi \quad &&\text{iff } &&\pi \not\models \psi\\
+    \pi &\models \psi_1 \until \psi_2 &&\text{iff } &&
+    \exists k \in \mathbb{N} \colon \pi[k..] \models \psi_2 \text{ and}  \\
+    &&&&&\forall 0 \leq l < k \colon \pi[l..] \models \psi_1,
+\end{alignat*}
+where for path $\pi = s_0s_1\dots$ and $i \in \mathbb{N}$, $\pi[i..] = s_is_{i+1}\dots$ denotes the suffix starting from index $i$. The satisfaction relation of a state formula $\phi$ is lifted to the entire transition system by requiring that every initial state must satisfy $\phi$:
+$$ \mathcal{M} \models \phi \text{ iff } \forall s \in I \colon s \models \phi.$$
+We also introduce the derived path operators \textit{"eventually"} $\lozenge$ and \textit{"globally"} $\square$. The formula $\lozenge \psi := \text{true} \until \psi$ states that $\psi$ must be true in some state on the path. The formula $\square \psi := \neg(\lozenge \neg \psi)$ requires that $\psi$ holds true in all states of the path. The universal quantification over paths $\forall \psi$ can be expressed as $\neg \exists \neg \psi$.
+We do not include the \textit{"next-time"} operator $\nxt$ from full CTL\textsuperscript{*}, since we are interested in stutter-insensitive bisimulations, which do not preserve a system's stepwise behaviour, as expressed by $\nxt$.
+
+\section{Stutter-Insensitive Bisimulations}
+
+This section introduces the concept of abstraction, specifically that of stutter-insensitive bisimulation, which preserves all linear- and branching-time behaviour up to externally unobservable stutter steps, as captured by $\ctln$. 
+
+\begin{definition}[Partitions]
+     A partition on $\cal M$ is an equivalence relation $\simeq \subseteq S \times S$ on $S$,
+     which defines the quotient space $S/_{\simeq}$ of pairwise-disjoint regions of $S$ whose union is $S$, i.e., 
+     $\qstsp$ is the set of equivalence classes of $\simeq$. 
+     A partition is called label-preserving (or observation-preserving) iff $s \simeq t \implies \obs{s} = \obs{t}$.
+\end{definition}
+A partition induces an abstract transition system -- the \emph{quotient}, which aggregates equivalent states and their behaviours into representative states.
+
+\begin{definition}[Quotient]
+     The quotient of $\cal M$ under the partition $\simeq$ is the transition system ${\cal M}/_\simeq$ with
+\begin{itemize}  
+    \item state space $\qstsp$,
+    \item initial region $\qinit$ where $R \in \qinit$ iff $R \cap I \neq \emptyset$, and
+\item transition relation $\qtrans$, with $R \qtrans Q$ iff either: 
+\begin{enumerate}
+    \item $R\neq Q$ and $\exists s \in R, t \in Q \colon s \rightarrow t$,
+    \item $R = Q$ and $\forall s \in R \, \exists t \in R \colon s \rightarrow t$.
+\end{enumerate}
+\end{itemize}
+If the partition $\simeq$ is label-preserving, the quotient further comprises a well-defined labelling function given by $\qobs{R} = \obs{s}$, for any $s\in R$.
+\label{def:quotient}
+\end{definition}
+
+An \emph{abstract} state in the quotient represents an equivalence class of the underlying partition, inheriting the behaviours of included states. Depending on the partition, the quotient preserves temporal properties of the concrete system, such that model checking results carry over from the  quotient~\cite{DBLP:journals/siamcomp/PaigeT87}.
+
+A prominent notion of equivalence on states is \emph{strong bisimilarity}~\cite{DBLP:journals/tcs/BrowneCG88,DBLP:journals/jacm/HennessyM85}. Strong bisimilarity demands that related states can replicate each other's transitions, with transitions leading to states that are themselves related. This ensures temporal equivalence in both linear- and branching-time, making it a suitable abstract semantics for full $\ctls$, including the \emph{next}-operator~\cite{DBLP:books/sp/Milner80}. However, preserving exact stepwise behavior limits the potential for state-space reduction when constructing the corresponding quotient. Alternatively, we consider the weaker notion of \emph{stutter-insensitivity}, which abstracts from exact steps in the concrete system that are externally unobservable. This results in potentially smaller quotients while preserving specifications expressible in $\ctln$.
+
+
+\begin{definition}[Stutter-insensitive Bisimulation]
+A label-preserving partition $\simeq$ is a stutter-insensitive bisimulation if, for all states $s, s' \in S$ with $s \simeq s'$ and paths $\pi\in \paths{s}$, there exists a path $\pi' \in \paths{s'}$, such that $\pi$ and $\pi'$ can be split into an equal number of non-empty finite subsequences $\pi = B_1B_2\dots$ and $\pi' = B_1'B_2'\dots$, for which it holds that $\forall i \geq 0 \, \forall t \in B_i, t' \in B_i' \colon t \simeq t'$.
+\label{def:stuttBisim}
+\end{definition}
+
+Stutter-insensitive bisimulation requires that related states have outgoing paths composed of identical subsequences of equivalence classes, regardless of the lengths of these subsequences. This guarantees that related states are roots to computation trees that are externally indistinguishable up to exact step counts. Figure~\ref{fig:stuttbisim} illustrates this condition.
+
+
+\begin{figure}[t]
+    \centering
+\begin{tikzpicture}[>=stealth, auto, on grid, node distance=1.8cm]
+
+%-------------------------
+%  ORIGINAL FIGURE
+%-------------------------
+\node[state, initial, initial text=, fill = lightred, fill opacity = 0.8, text opacity = 1] (A) at (0,0) {$s_0'$};
+\node[state] (B) [right=of A, yshift=0.6cm, fill = lightred, fill opacity = 0.8, text opacity = 1] {$s_1'$};
+\node[state, draw=none] (C) [right=of A, yshift=-0.6cm] {};
+
+\draw[->, thick] (A) -- (B);
+\draw[-, thick, path fading=south, draw=black] 
+      (A) -- (C);
+
+\coordinate (RectStart) at ($(B) + (1.5,0)$);
+\coordinate (RectEnd)   at ($(RectStart) + (6.5,0)$);
+
+\shade[shading=linefade, draw=none]
+  (RectStart) + (0.1,  0.23) rectangle ++(8,  0.2);
+\shade[shading=linefade, draw=none]
+  (RectStart) + (0.1, -0.23) rectangle ++(8, -0.2);
+
+   \fill[fill = lightred, fill opacity = 0.8]
+    ($(RectStart) + (0.1,  -0.2)$)
+    rectangle
+    ($(RectStart) + (3,  0.2)$);
+   \fill[BrickRed, opacity=0.21]
+    ($(RectStart) + (3.01,  -0.2)$)
+    rectangle
+    ($(RectStart) + (4,  0.2)$);    
+   \fill[Apricot, opacity=0.4]
+    ($(RectStart) + (4.01,  -0.2)$)
+    rectangle
+    ($(RectStart) + (6,  0.2)$);    
+\fill[Plum!20, opacity=0.5]
+    ($(RectStart) + (6.01, -0.2)$)
+    rectangle
+    ($(RectStart) + (7.55, 0.2)$);
+
+  \draw[thick, Sepia!80]
+    ($(RectStart) + (3,  -0.2)$) -- ($(RectStart) + (3,  0.2)$);
+  \draw[thick, Maroon]
+    ($(RectStart) + (4.0,  -0.2)$) -- ($(RectStart) + (4.0,  0.2)$);  
+  \draw[thick, RawSienna]
+    ($(RectStart) + (6,  -0.2)$) -- ($(RectStart) + (6,  0.2)$);
+
+    \coordinate (Purple1) at  ($(RectStart) + (3,  0.21)$);
+    \coordinate (Blue1) at  ($(RectStart) + (4,  0.21)$);
+    \coordinate (Plum1) at  ($(RectStart) + (6,  0.21)$);
+
+\draw[-stealth, thick,
+      decorate,
+      decoration={snake, amplitude=0.8mm, segment length=6mm}]
+      (B) -- ($(RectStart) + (0.1,0)$);
+
+
+      \node[] (pi1) at ($(RectStart) + (4.0,-0.6)$) {\large$\pi'$};
+
+      \node[] (block1) at ($(RectStart) + (1.4,0.42)$) {\scriptsize$B_1'$};
+    \node[] (block2) at ($(RectStart) + (3.5,0.42)$) {\scriptsize$B_2'$};
+    \node[] (block3) at ($(RectStart) + (5,0.42)$) {\scriptsize$B_3'$};
+    \node[] (block4) at ($(RectStart) + (6.8,0.42)$) {\scriptsize$B_4'$};
+
+%--------------------------------
+%  VERTICALLY "FLIPPED" COPY ABOVE
+%--------------------------------
+\begin{scope}[yshift=2.5cm]
+  \node[state, initial, initial text=,fill = lightred, fill opacity = 0.8, text opacity = 1] (A2) at (0,0) {$s_0$};
+  \node[state, fill = lightred, fill opacity = 0.8, text opacity = 1] (B2) [right=of A2, yshift=-0.6cm] {$s_1$};
+  \node[state, draw=none] (C2) [right=of A2, yshift=0.6cm] {};
+
+  \draw[->, thick] (A2) -- (B2);
+  \draw[-, thick, path fading=north, draw=black] 
+        (A2) -- (C2);
+
+  \coordinate (RectStart2) at ($(B2) + (1.5,0)$);
+  \coordinate (RectEnd2)   at ($(RectStart2) + (6.5,0)$);
+
+  \shade[shading=linefade, draw=none]
+    (RectStart2) + (0.1,  0.23) rectangle ++(8,  0.2);
+  \shade[shading=linefade, draw=none]
+    (RectStart2) + (0.1, -0.23) rectangle ++(8, -0.2);
+
+  % --- Vertical partitions & color fill in the TOP rectangle (upper figure) ---
+
+   \fill[fill = lightred, fill opacity = 0.8]
+    ($(RectStart2) + (0.1,  -0.2)$)
+    rectangle
+    ($(RectStart2) + (2.2,  0.2)$);
+   \fill[BrickRed, opacity=0.21]
+    ($(RectStart2) + (2.21,  -0.2)$)
+    rectangle
+    ($(RectStart2) + (4.5,  0.2)$);    
+   \fill[Apricot, opacity=0.4]
+    ($(RectStart2) + (4.51,  -0.21)$)
+    rectangle
+    ($(RectStart2) + (5.5,  0.21)$);    
+\fill[Plum!20, opacity=0.5]
+    ($(RectStart2) + (5.5, -0.21)$)
+    rectangle
+    ($(RectStart2) + (7.55, 0.21)$);
+
+    %\fill[Plum!20, opacity=0.7]
+    %\fill[teal!20, opacity=0.5]
+
+  \draw[thick, Maroon]
+    ($(RectStart2) + (4.5,  -0.2)$) -- ($(RectStart2) + (4.5,  0.2)$);  
+  \draw[thick, Sepia!80]
+    ($(RectStart2) + (2.2,  -0.2)$) -- ($(RectStart2) + (2.2,  0.2)$);
+  \draw[thick, RawSienna]
+    ($(RectStart2) + (5.5,  -0.2)$) -- ($(RectStart2) + (5.5,  0.2)$);
+    \coordinate (Purple2) at ($(RectStart2) + (2.2,  -0.21)$);
+    \coordinate (Blue2) at  ($(RectStart2) + (4.5,  -0.21)$);
+    \coordinate (Plum2) at  ($(RectStart2) + (5.5,  -0.21)$);
+  % --- Vertical partitions & color fill in the BOTTOM rectangle (upper figure) ---
+
+\draw[-stealth, thick,
+      decorate,
+      decoration={snake, amplitude=0.8mm, segment length=6mm}]
+      (B2) -- ($(RectStart2) + (0.1,0)$);
+
+      \node[] (pi2) at ($(RectStart2) + (4.0,0.6)$) {\large$\pi$};
+
+      
+      \node[] (block1) at ($(RectStart2) + (1.4,-0.42)$) {\scriptsize$B_1$};
+    \node[] (block2) at ($(RectStart2) + (3.5,-0.42)$) {\scriptsize$B_2$};
+    \node[] (block3) at ($(RectStart2) + (5,-0.42)$) {\scriptsize$B_3$};
+    \node[] (block4) at ($(RectStart2) + (6.8,-0.42)$) {\scriptsize$B_4$};
+\end{scope}
+
+\draw[dashed, thick] (Purple1) -- (Purple2);
+\draw[dashed, thick] (Blue1) -- (Blue2);
+\draw[dashed, thick] (Plum1) -- (Plum2);
+
+\node[] (states1) at ($(RectStart) + (1.1,0)$) {\scriptsize$s_2' \rightarrow s_3'\rightarrow \cdots$};
+\node[] (states2) at ($(RectStart2) + (1.1,0)$) {\scriptsize$s_2 \rightarrow s_3\rightarrow \cdots$};
+
+\node[] (sim1) at ($(A2) + (0,-1.25)$) {\rotatebox{90}{$\simeq$}};
+\node[] (sim2) at ($(B2) + (0,-0.65)$) {\rotatebox{90}{$\simeq$}};
+
+
+
+\end{tikzpicture}
+
+    \caption{States related under stutter-insensitive bisimulation, with examples of matching paths, consisting of identical subsequences of equivalence classes.}
+
+    \label{fig:stuttbisim}
+\end{figure}
+
+
+
+
+
+
+\begin{remark}
+The case distinction for the quotient transition relation in Definition~\ref{def:quotient} is needed to prevent spurious self-loops in the quotient system, which may arise from unobservable stuttering steps in the original system~\cite{DBLP:conf/fsttcs/Namjoshi97}. We have to exclude unobservable intra-class transitions from the quotient, except when they reflect diverging behaviour, i.e., when all states within a class can remain in the class indefinitely (Case 2). Figure~\ref{fig:bisimquotientex} shows an example system and its stutter-insensitive bisimulation quotient. \qed 
+\end{remark}
+\tikzset{every loop/.style={-stealth, thick}}
+\tikzset{
+  every initial by arrow/.style={-stealth, thick}
+}
+\begin{figure}[ht]
+
+
+\centering
+\hspace*{4em}
+\scalebox{0.99}{
+\begin{tikzpicture} [node distance = 1.8cm, on grid, auto]
+\begin{scope}[name prefix =G1, xshift= 0cm]
+    \node (q0) [state, initial,initial text = {},initial above, fill = lightred, fill opacity = 0.8, text opacity = 1] {$s_0$};
+    \node (q1) [state,,initial text = {},below left = of q0, fill = lightred, fill opacity = 0.8, text opacity = 1] {$s_1$};
+    \node (q2) [state, below right = of q0, fill = BrickRed, fill opacity=0.35,, text opacity = 1] {$s_2$};
+    \node (q3) [state, below right = of q1,fill = BrickRed, fill opacity=0.35,, text opacity = 1] {$s_3$};
+    \node (q4) [state, below = of q3,fill = Apricot, fill opacity = 0.5, text opacity = 1, yshift = 0.2cm] {$s_4$};
+       
+    % Adding labels
+    \node [left of=q0, xshift=1cm] {$\{a\}$};
+    \node [left of=q1, xshift=1cm] {$\{a\}$};
+    \node [right of=q2, xshift=-1cm] {$\{b\}$};
+    \node [left of=q3, xshift=1cm] {$\{b\}$};
+    \node [left of=q4, xshift=1cm] {$\{c\}$};
+       
+    \node [below of=q4, yshift = 1cm, xshift = 1.55cm] {\parbox{0.3\linewidth}{{\large{$\cal M$}}\label{subfig:a}}};
+       
+    \path [-stealth, thick]
+        (q0) edge[]  (q1)
+        (q1) edge [] (q3)
+        (q3) edge [bend left, shorten >= 4mm, out =40] (q2)
+        (q2) edge [bend left, shorten >= 4mm, out = 40] (q3)
+        (q2) edge [] (q0)
+        (q3) edge [] (q4)
+        (q4) edge [loop right, -stealth, thick]  node {$ $}();
+\end{scope}
+
+\begin{scope}[xshift = 5cm, name prefix =G2, yshift = -0.4cm]
+    \node (q0) [state, initial,initial text = {},initial above, fill = lightred, fill opacity = 0.8, text opacity = 1] {$R$};
+    \node (q2) [state, below = of q0, fill = BrickRed, fill opacity=0.35,, text opacity = 1] {$Q$};
+    \node (q4) [state, below = of q2,fill = Apricot, fill opacity = 0.5, text opacity = 1, yshift = 0cm] {$P$};
+       
+    % Adding labels
+    \node [left of=q0, xshift=1cm] {$\{a\}$};
+    \node [left of=q2, xshift=1cm] {$\{b\}$};
+    \node [left of=q4, xshift=1cm] {$\{c\}$};
+       
+    \node [below of=q4, yshift = 0.8cm, xshift = 1.55cm] {\parbox{0.3\linewidth}{{\large{${\cal M}/_\simeq $}}\label{subfig:a2}}};
+       
+    \path [-stealth, thick]
+        (q0) edge [bend left, shorten >= 4mm, out = 40] (q2)
+        (q2) edge [bend left, shorten >= 4mm, out = 40] (q0)
+        (q2) edge [] (q4)
+        (q4) edge [loop right, -stealth, thick]  node {$ $}()
+        (q2) edge [loop right, -stealth, thick]  node {$ $}();
+\end{scope}
+\end{tikzpicture}
+}
+
+\caption{A system $\cal M$ and a possible stutter-insensitive bisimulation quotient ${\cal M}/_\simeq $. The abstract state $R$ lacks a self-loop despite an intra-class transition, as all represented concrete states eventually transition to $Q$. Conversely, $Q$ has a self-loop since its concrete states can remain within the class indefinitely.}
+\label{fig:bisimquotientex}
+
+\end{figure}
+
+
+
+Since states related by a stutter-insensitive bisimulation are indistinguishable in linear- and branching-time up to exact stepwise behaviour, the model checking question for $\ctln$, as introduced in Section~\ref{sec:modelchecking}, yields the same result for a system and its potentially much smaller stutter-insensitive bisimulation quotient. 
+
+\begin{theorem}[\hspace{-0.1pt}\protect{\cite[Theorem 4.2]{DBLP:journals/tcs/BrowneCG88}}]
+    \label{thm:divsens}
+    Let ${\cal M}$ be a labelled transition system and let $\simeq$ be a label-preserving stutter-insensitive bisimulation on ${\cal M}$. For every $\ctln$ formula $\phi$, it holds that ${\cal M} \models \phi$ if and only if ${\cal M}/_\simeq \models \phi$. \qed 
+\end{theorem}
+

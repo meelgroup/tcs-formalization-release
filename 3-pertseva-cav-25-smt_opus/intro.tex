@@ -1,0 +1,201 @@
+\section{Introduction}%
+\label{sec:intro}
+
+Throughout history,
+cryptosystems have been defined using modular arithmetic.
+%
+The first symmetric cipher---%
+the Caesar cipher---%
+used arithmetic modulo the alphabet size.
+%
+The first public key exchange
+(Diffie-Hellman~\cite{diffie1976new})
+used arithmetic modulo a large prime.
+%
+The first digital signature
+(RSA~\cite{rivest1978method})
+used arithmetic modulo a large biprime.
+%
+More recently,
+cryptosystems that \textit{compute}
+on secret data, such as 
+homomorphic encryption~\cite{gentry2009fully},
+multiparty computation~\cite{yao1982protocols},
+and zero-knowledge proofs (ZKPs)~\cite{goldwasser1989knowledge}, 
+often perform computation modulo a prime.
+
+The relationship between integer arithmetic systems
+with \textit{different} moduli plays
+a central role in \textit{implementing} cryptography.
+%
+Generally, this is because the cryptosystem is defined using
+a modulus that is different from the one natively supported by the computational model.
+%
+For example, microprocessors efficiently
+perform arithmetic modulo powers of two
+(e.g., $2^{16}, 2^{32}, 2^{64}, \dots$),
+but elliptic-curve cryptosystems require arithmetic modulo
+$\approx$256-bit primes.
+%
+To bridge the gap,
+implementations use
+techniques such as
+Montgomery and Barrett reduction~\cite{montgomery1985modular,barrett1986implementing}.
+%
+Similar problems
+(and solutions) arise in other contexts,
+such as when using ZKPs.
+ZKPs often only support arithmetic
+modulo a large prime~\cite{walfish15cacm} and must then find ways to express and prove any properties
+that are not natively defined modulo that prime.
+
+%For this reason, verifying a cryptosystem
+%often reduces to refuting a \textit{multimodular}
+%system: a set of (non-linear) equations
+% AO: The construction ``word -- word'' is European. Let's use ``word---word''
+%in which different equations hold modulo different constants.
+%
+% are at least two distinct moduli in the system.
+%
+Thus, when the correctness of a cryptosystem is expressed as a logical formula, such
+as a Satisfiability Modulo Theories (SMT)
+formula,  it often contains equations with different moduli.
+%
+% For instance, some equations might hold modulo
+% $2^{64}$,
+% while others might hold modulo the prime $2^{255}-19$.
+%
+Some
+of the equations
+express the cryptographic
+\textit{specification}
+(e.g., modulo the prime $2^{255}-19$),
+and others
+express the \textit{operations} performed
+by the implementation
+(e.g., modulo $2^{64}$).  We call such sets of constraints \emph{multimodular systems}.
+%
+%As a result, verifying the cryptosystem reduces to proving the validity of such a formula,
+%which in turn requires refuting (i.e., proving the unsatisfiability of) a multimodular system.
+
+
+
+Unfortunately, such
+multimodular systems are hard for existing SMT solvers.
+%
+One approach is to use a theory that explicitly supports the modulus operator,
+such as integers or bit-vectors.
+%
+In practice, this leads to poor performance because the solvers
+for these theories are designed for \textit{general} modular reduction (i.e., where the modulus could be a variable)
+%(i.e., variable moduli)
+and are not optimized
+for the special case of many constraints with constant moduli.
+%
+Another approach is to combine theories
+optimized for different constant moduli,
+such as bit-vectors (modulo a power of two)
+and finite fields (modulo a prime).
+%
+This also performs poorly because existing combination mechanisms
+cannot exchange sufficiently powerful lemmas between the theories.
+
+
+\input{float/fig/architecture.tex}
+
+
+The primary contribution of this paper is a novel refutation procedure for multimodular systems.
+%
+The procedure, illustrated in Figure~\ref{fig:architecture}, partitions
+constraints into \emph{subsystems} based on their moduli and then does local reasoning within each subsystem to detect conflicts.
+%
+\emph{Global reasoning} is done by exchanging lemmas across subsystems.  This is facilitated by two key
+techniques: \emph{lifting}, which promotes modular constraints to the integer
+domain, and \emph{lowering}, which projects integer constraints into specific
+moduli.
+%
+%Lemma exchange ensures that useful information derived in one subsystem can
+%inform reasoning in others, allowing the procedure to detect inconsistencies
+%that might only emerge when constraints are considered collectively.
+%
+The derivation and exchange of lemmas is further supported by two complementary strategies.
+%
+First, range analysis is used to verify whether a literal can be soundly lifted
+or lowered without altering the satisfiability of the overall system.
+%
+Second, the procedure identifies additional literals \emph{implied} by a given
+subsystem using algebraic techniques, such as weighted Gröbner bases and integer
+linear programming, to uncover constraints that enhance cross-subsystem
+reasoning.
+%
+%Together, these methods enable the procedure to propagate critical information
+%and effectively detect inconsistencies.
+
+
+
+
+% The primary contribution of this paper is a novel refutation procedure tailored for
+% multimodular systems.
+% %
+% Figure~\ref{fig:architecture} presents the procedure's architecture, which
+% consists of separate modules for each constant modulus and another module for
+% integer reasoning.
+
+% Each module employs algebraic techniques (\gbs) to identify conflicts or derive
+% lemmas within its domain and uses range analysis to determine when a lemma can
+% be soundly shared with another module.
+% %
+% This approach performs well because of separation of concerns:
+% range constraints are handled by the range analysis,
+% while algebraic operations are handled within modules.
+% \SKP{Can we provide a sentence or two for why it is better to reason over
+% several different algebraic structures? For example, "by breaking the
+% constraints into distinct modules, we simplify the work required by the solver
+% to ..."}
+% \AO{
+%   What do you think of the new sentence?
+%   For background, we don't really have experiments that convincingly show
+%   \textit{why} this approach works well.
+%   All we have in intuition.
+% }
+% \LP{Could we say that algebraic techniques tend to struggle with the increase of equation caused by the inequalities to equalities conversion?}
+% Additionally, our method employs heuristics, based on integer linear
+% \AO{removed ``effective.'' Would we use them if they were ineffective?}
+% programming and \gb computation using \textit{weighted} monomial orders, to
+% identify lemmas that are likely to be shareable.
+
+We apply our procedure
+to unsatisfiable benchmarks based on three kinds of cryptographic implementations.
+%
+The implementations include
+Montgomery arithmetic~\cite{montgomery1985modular},
+non-native field arithmetic for a
+ZKP~\cite{succinct2024goldilocks,o1labs2023nonnative}, 
+and
+multi-precision bit-vector arithmetic for a ZKP~\cite{kosba2018xjsnark}.
+%
+We implement our procedure in cvc5~\cite{cvc5},
+and show that it significantly outperforms prior solvers
+on these benchmarks.
+%
+%\noindent
+To summarize, our contributions are:
+\begin{enumerate}[nosep]
+  \item a refutation procedure for multimodular systems;
+  \item two algorithms for finding shareable lemmas, one
+    using
+    a weighted monomial order
+    and the other using
+    integer linear constraints; and
+  \item multimodular benchmarks
+    from cryptographic verification applications.
+\end{enumerate}
+
+The rest of the paper is organized as follows. We
+give a motivating example in Section~\ref{sec:motivating_example},
+provide background in Section~\ref{sec:bg}, introduce a logic for multimodular systems in Section~\ref{sec:fragment},
+explain our refutation procedure in Section~\ref{sec:dp} and its
+implementation in Section~\ref{sec:implementation},
+present benchmarks and experiments in Section~\ref{sec:experiments},
+discuss related work in Section~\ref{sec:relwork},
+and conclude in Section~\ref{sec:discuss}.

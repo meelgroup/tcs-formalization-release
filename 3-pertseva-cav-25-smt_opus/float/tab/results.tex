@@ -1,0 +1,34 @@
+\begin{table}[t]
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lccccccccccc}
+  \toprule
+  \multicolumn{1}{c}{} & \multicolumn{6}{c}{Family} &  \multicolumn{1}{c}{} \\
+  \cmidrule(rl){2-7} 
+  \multicolumn{1}{c}{}  & \benchFfBvSp & \benchFfBvMp & \multicolumn{2}{c}{\benchFfFfSp} & \benchFfFfMp & \multicolumn{2}{c}{\benchBvFfMp} & \multicolumn{1}{c}{}\\
+  \cmidrule(rl){2-2} \cmidrule(rl){3-3} \cmidrule(rl){4-5} \cmidrule(rl){6-6} \cmidrule(rl){7-8}
+  Solver/Logic  &  cor & cor & cor & det & cor & cor & det  & Total  \\
+  \cmidrule(r){1-1} \cmidrule(rl){2-8} \cmidrule(l){9-9} 
+  \textbf{ours {\tiny QF\_MIA }} & \textbf{53} &  14 & \textbf{10} & \textbf{84} & \textbf{50} & \textbf{24} & 20 & \textbf{255} \\
+  z3 {\tiny QF\_NIA }        & 49  & 21      & 3          & 34 & 40    &      22 & 21     & 190          \\ 
+  cvc5  {\tiny QF\_NIA }   &  40  & 35 & 0        & 19      & \textbf{50}        & 14 & 8    &   166       \\ 
+  yices  {\tiny QF\_NIA }   &  32  & 24 & 0         & 2     & 10 & 13    &     8      &   89       \\ 
+    bitwuzla{\footnotesize (abst.)} {\tiny QF\_BV } & 49 &    \textbf{49}         & 0           & 2 & 25    &     9 & 8      & 142          \\
+      bitwuzla {\tiny QF\_BV }   & 49   &    \textbf{49}     & 0          & 0 & 0    &     9 & 8      & 115          \\
+       cvc5 {\tiny QF\_BV }       & 43   &  48    & 0          & 0 & 0    &     9 & 7      & 107           \\
+  z3 {\tiny QF\_BV }          & 48   &  37  & 0          & 0 & 0    &     9 & 8     & 102           \\
+
+  cvc5 {\tiny QF\_FF }   & -- & --  & -- & 1                      & -- & --          &  \textbf{23}   &   24           \\
+     yices {\tiny QF\_FF }   & -- & --  & -- & 0                      & -- & --          &  20   &   20          \\
+  cvc5   {\footnotesize(split GB) }{\tiny QF\_FF }   & --  & -- & -- & 2                   & --        &  --  &  9   &    11        \\
+
+
+  \cmidrule(r){1-1} \cmidrule(rl){2-9}
+  \# Benchmarks   & 72 &58 & 10 & 98 & 50 & 24 & 24 &         336            \\
+  \bottomrule
+  \end{tabular}
+  \tabCaptionSpace
+  \caption{Solved benchmarks. Here, cor stands for correctness and det for determinism. -- indicates the benchmark family cannot be encoded into the logic.}
+  \label{tab:results}
+  \vspace{-0.2in}
+\end{table}

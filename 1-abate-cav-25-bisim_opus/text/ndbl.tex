@@ -1,0 +1,567 @@
+
+We revisit \emph{well-founded} bisimulation~\cite{DBLP:conf/fsttcs/Namjoshi97, DBLP:conf/cav/ManoliosNS99} as an alternative formulation of stutter-insensitive bisimulation. This notion builds on entirely local conditions for states and their transitions that ensure the existence of matching infinite paths. We show how this definition generalises the deterministic version used in bisimulation learning \cite{DBLP:conf/cav/AbateGS24} and characterises stutter-insensitive bisimulations for non-deterministic systems. By specialising this notion to systems with bounded branching, we are able to effectively encode the local conditions into quantifier-free first order logic formulas over states and their successors, which we leverage in the design of a counterexample-guided bisimulation learning approach. To the best of our knowledge, this is the first approach for the fully automatic computation of well-founded bisimulations on potentially infinite-state non-deterministic systems, which was originally designed as a proof rule for theorem proving and relied on manually crafted relations. If terminated successfully, the novel bisimulation learning procedure generates a finite quotient system, enabling state-of-the-art finite-state model checkers to verify $\ctln$ properties whose results directly carry over to the original, possibly infinite system. 
+
+
+The proof rule for well-founded bisimulations uses \emph{ranking functions} over a well-founded set, which decrease along stuttering steps and eventually lead to a matching transition. Since well-founded sets preclude infinite descending sequences, this guarantees the finiteness of stuttering and ensures the existence of matching infinite paths between related states based solely on local conditions.
+
+\begin{theorem}[\!\!\protect{\cite[Theorem 1]{DBLP:conf/fsttcs/Namjoshi97}}]
+\label{thm:namjoshi}
+    Let ${\cal M}$ be a transition system and let $\simeq$ be a label-preserving partition on $\cal M$. Suppose there exists a function $r \colon S \times S \to \mathbb{N}$ such that, for every $s,s',t \in S$ with $s \simeq t$ and $s \trans s'$, the following holds:
+    \begin{align}
+        &\exists t' \in S \colon t \trans t' \land s' \simeq t' \; \lor \label{eq:first}\\
+        &s \simeq s' \land r(s',s' )< r(s,s) \; \lor \label{eq:sec}\\
+        &\exists t' \in S \colon t \trans t' \land t \simeq t' \land r(s',t') < r(s',t). \label{eq:third}
+    \end{align}
+    Then $\simeq$ is a stutter-insensitive bisimulation on $\mathcal{M}$. \qed
+\end{theorem}
+
+In this work, we focus on ranking functions $r \colon S \times S \to \mathbb{N}$ mapping to the natural numbers, though all results extend to arbitrary well-founded sets. 
+
+The intuition behind Theorem~\ref{thm:namjoshi} is as follows: For any states $s \simeq t$ with $s \rightarrow s'$, there are three possibilities. First, there may be an immediate matching transition for $t$ (Case~\eqref{eq:first}). If the first case does not apply, and $s \simeq s'$, the rank decreases (Case~\eqref{eq:sec}). Since $r$ is defined over a well-founded set bounded from below, this can happen only finitely many times. In the remaining case, where $s \not\simeq s'$, there must exist a transition $t \rightarrow t'$ such that $t \simeq t'$ and the rank decreases (Case~\eqref{eq:third}). Again, by the well-foundedness of $(\mathbb{N}, <)$, this can also happen only finitely many times. 
+Thus, a state related to $s'$ is eventually reached from $t$ after at most finite stuttering in the same equivalence class~\cite{DBLP:conf/fsttcs/Namjoshi97}. This ensures the existence of matching infinite paths, as per Definition~\ref{def:stuttBisim}, based solely on local reasoning over states and their immediate transitions.
+
+
+The notion of well-founded bisimulations in Theorem~\ref{thm:namjoshi} generalises the proof rule used in deterministic bisimulation learning~\cite{DBLP:conf/cav/AbateGS24}, which essentially consists of restricted sub-conditions of Cases~\eqref{eq:first} and~\eqref{eq:sec} and is thus limited to deterministic systems~\cite[Theorem 2]{DBLP:conf/cav/AbateGS24}. Notice that, since states in non-deterministic systems can have multiple outgoing transitions, the proof rule in Theorem~\ref{thm:namjoshi} incorporates quantification over successors. For the design of an effective and efficient counterexample-guided bisimulation learning approach to the synthesis of well-founded bisimulations and their quotients, it is crucial to express these conditions in a quantifier-free fragment of a decidable first-order theory~\cite{DBLP:conf/cav/AbateDKKP18}. In the deterministic case addressed in previous work~\cite{DBLP:conf/cav/AbateGS24}, this is straightforward, since each state has a single outgoing transition, so the conditions do not involve quantification. To address this in the non-deterministic case, instead, we leverage the assumption of bounded branching, which allows the quantification over successors to be reformulated as a finite disjunction.
+
+For a transition system $\cal M$ that has $k$-bounded branching, the transition relation $\rightarrow$ can be expressed as the union of $k$ deterministic transition functions $\sigma_i \colon S \to S$, for $1 \leq i \leq k$:
+\begin{equation}
+    \rightarrow ~=~ \bigcup_{i=1}^k \sigma_i.
+\end{equation}
+We assume that every state has exactly $k$ successors. This assumption is without loss of generality, as states with fewer than $k$ successors can have their successors duplicated. With that, we can state a version of Theorem~\ref{thm:namjoshi} for transition systems with bounded branching that eliminates quantification over successors. 
+
+
+\begin{theorem}
+    \label{thm:boundednamjoshi}
+    Let ${\cal M}$ be a transition system that has $k$-bounded branching and let $\simeq$ be a label-preserving partition on $\cal M$. Suppose there exists a function $r \colon S \times S \to \mathbb{N}$ such that, for every $s,t \in S$ with $s \simeq t$, the following holds:
+    \begin{align}
+        \bigwedge_{i = 1}^k \Big( &\bigvee_{j = 1}^k \sigma_i(s) \simeq \sigma_j(t) \; \lor \label{eq:qffirst}\\
+        &s \simeq \sigma_i(s) \land r\left(\sigma_i(s),\sigma_i(s)\right)< r(s,s) \; \lor \label{eq:qfsec}\\
+        &\bigvee_{j = 1}^k t \simeq \sigma_j(t)  \land r(\sigma_i(s),\sigma_j(t)) < r(\sigma_i(s),t)\Big). \label{eq:qfthird}
+    \end{align}
+    Then $\simeq$ is a stutter-insensitive bisimulation on $\mathcal{M}$. 
+\end{theorem}
+\begin{proof}
+We show that Equation~\eqref{eq:qffirst} implies Equation~\eqref{eq:first} of Theorem~\ref{thm:namjoshi}. The remaining disjuncts can be treated analogously. Let \(s, t \in S\) such that $s \simeq t$ and
+\begin{equation*}
+    \bigwedge_{i = 1}^k \Big(\bigvee_{j = 1}^k \sigma_i(s) \simeq \sigma_j(t) \Big).
+\end{equation*}
+Since \(\mathcal{M}\) has \(k\)-bounded branching, both \(s\) and \(t\) have exactly \(k\) successors, represented by the \(k\) deterministic transition functions \(\sigma_i, 1 \leq i \leq k\). A conjunction over all \(k\) successors corresponds to a universal quantification over the successors, while a disjunction corresponds to an existential quantification. Consequently, the above expression can be rewritten as:
+\begin{align*}
+    &\forall s' \in S \colon \Big(s \to s' \implies \bigvee_{j = 1}^k s' \simeq \sigma_j(t)\Big)\\
+    \Leftrightarrow \; & \forall s' \in S \colon \Big(s \to s' \implies \exists t' \in S \colon (t \to t' \land s' \simeq t')\Big),
+\end{align*}
+which is precisely Equation~\eqref{eq:first} of Theorem~\ref{thm:namjoshi}.
+\end{proof}
+
+\section{Bisimulation Learning for Non-Deterministic Systems}
+
+We can now leverage the quantifier-free formulation of well-founded bisimulations from Theorem~\ref{thm:boundednamjoshi} to design a counterexample-guided bisimulation learning procedure for synthesising stutter-insensitive bisimulation quotients. The problem of identifying a suitable partition and ranking function that satisfy the conditions of a well-founded bisimulation is framed as a learning problem. To this end, we introduce the concept of \emph{state classifiers}.
+
+\begin{definition}[State Classifier]
+    A state classifier on a labelled transition system with state space $S$ is any function $f \colon S \to C$ that maps states to a finite set of classes $C$. It is label-preserving if $f(s) = f(t)$ implies 
+    $\llangle s \rrangle = \llangle t \rrangle$. A classifier induces the partition $\simeq_f$ defined as $\simeq_f = \{(s,t) \mid f(s) = f(t)\}$, which is label-preserving iff $f$ is label-preserving. 
+\end{definition}
+
+We reduce the problem of identifying a suitable state classifier and ranking function to finding appropriate parameters for parametric function templates $f \colon \Theta \times S \to C$ and $r \colon H \times S \times S \to \mathbb{N}$. These templates define mappings that are fully determined by the parameters $\theta \in \Theta$ and $\eta \in H$, where $\Theta$ and $H$ are arbitrary parameter spaces. A state classifier template is label-preserving if the induced classifier is label-preserving for any parameterisation $\theta \in \Theta$. The specific parametric function templates used in our procedure are discussed in Section~\ref{sec:templates}. We write $f_\theta(s)$ for $f(\theta, s)$ and $r_\eta(s, s')$ for $r(\eta, s, s')$.
+
+Since state classifiers over a finite set of classes correspond to finite partitions, Theorem~\ref{thm:boundednamjoshi} extends directly to this setting. Additionally, parametric function templates enable us to express the problem in first-order logic by shifting the focus from reasoning about the existence of suitable functions to reasoning about the existence of suitable parameters. We formalise this in the following corollary.
+
+\begin{corollary}
+    \label{col:boundednamjoshi}
+    Let ${\cal M}$ be a labelled transition system with $k$-bounded branching, 
+    $f \colon \Theta \times S \to C$ be a label-preserving state classifier template and $r \colon H \times S \times S \to \mathbb{N}$ be a ranking function template. 
+    Let 
+    \begin{align}
+        \Psi(\theta,\eta, s,t) = \bigwedge_{i = 1}^k \Big( &\bigvee_{j = 1}^k f_\theta(\sigma_i(s)) = f_\theta(\sigma_j(t)) \; \lor \label{eq:cfirst}\\
+        &f_\theta(s) =  f_\theta(\sigma_i(s))  \land r_\eta\left(\sigma_i(s) ,\sigma_i(s) \right)< r_\eta(s,s) \; \lor \label{eq:csec}\\
+        &\bigvee_{j = 1}^k f_\theta(t) = f_\theta(\sigma_j(t)) \land r_\eta\left(\sigma_i(s) ,\sigma_j(t)\right) < r_\eta(\sigma_i(s) ,t)\Big). \label{eq:cthird}
+    \end{align}
+    Suppose that 
+    \begin{equation}
+        \exists \theta \in \Theta,\eta \in H \; \forall s,t \in S \colon f_\theta(s) = f_\theta(t) \implies \Psi(\theta,\eta, s,t).
+    \end{equation}
+    Then, $\simeq_f$ is a stutter-insensitive bisimulation on $\cal M$. \qed
+\end{corollary}
+
+Corollary~\ref{col:boundednamjoshi} reformulates the conditions of Theorem~\ref{thm:boundednamjoshi} in terms of parametric function templates. Branching bisimulation learning seeks to identify suitable parameters $\theta$ and $\eta$ that induce a valid well-founded bisimulation.
+
+\subsection{Procedure}
+\label{sec:procedure}
+
+Our procedure involves two interacting components, the \emph{learner} and the \emph{verifier} that implement a CEGIS loop~\cite{DBLP:conf/cav/AbateDKKP18, DBLP:conf/fmcad/AlurBJMRSSSTU13}. The learner proposes candidate parameters that define a classifier and a ranking function, satisfying the conditions of Corollary~\ref{col:boundednamjoshi} over a finite set of sample states. The verifier then checks whether these induced mappings satisfy the conditions across the entire state space. 
+If the verifier confirms that the conditions hold globally, the procedure has successfully synthesised a valid stutter-insensitive bisimulation, as induced by the classifier. From this, the corresponding finite quotient system is extracted, which can be verified  using off-the-shelf finite-state model checkers, with results directly applicable to the original, potentially infinite system. 
+If the induced mappings fail to generalise to the entire state space, the verifier generates a counterexample pair of states that violates the conditions. This counterexample is returned to the learner, which refines the parameters to eliminate the violation. An overview of the procedure is depicted in Figure~\ref{fig:cegis}, and we elaborate on its individual components in the following sections.
+
+\begin{figure}[t]
+
+\centering
+\resizebox{1\textwidth}{!}{%
+\begin{tikzpicture}
+
+\begin{scope}[on background layer]
+
+\end{scope}
+
+% Main learner-verifier framework
+\draw [ fill=lightred, line width=0.2pt , fill opacity = 0.5, text opacity = 1, rounded corners] 
+    (8.35,11.03) rectangle  node (quotientsynth) {} (13.65,8.2);
+
+\draw [ fill=BrickRed, line width=0.2pt , fill opacity = 0.2, text opacity = 1, rounded corners] 
+    (8.5,10.25) rectangle  node (learner) {\scriptsize \textbf{Learner}} (10.5,9);
+
+\draw [ fill=BrickRed, line width=0.2pt , fill opacity = 0.2, text opacity = 1, rounded corners] 
+    (11.5,10.25) rectangle  node (certifier) {\scriptsize \textbf{Verifier}} (13.5,9);
+
+\node[] at (8,10.8) {\scriptsize$f$};
+\node[] at (7.8,8.4) {\scriptsize UNSAT};
+
+% Partition Template
+\draw [ fill=lightred, line width=0.2pt , fill opacity = 0.8, text opacity = 1, rounded corners, align = center] 
+    (5.5,10.25) rectangle  node (subquo) {\scriptsize \textbf{Classifier}\\[-3pt]\scriptsize \textbf{Template}} (7.5,9);
+
+% Arrows for Partition Template
+\draw[-stealth] ([yshift=3.7em, xshift=0em]subquo.north) to[bend left = 0] ([yshift=.9em, xshift = 0em]subquo.north);
+\node[] at (6.5,11.4) {\scriptsize$\llangle \cdot \rrangle$};
+
+% Arrows for Learner
+\draw[-stealth] ([yshift=4.2em, xshift=0em]learner.north) to[bend left = 0] ([yshift=1.35em, xshift = 0em]learner.north);
+\node[] at (9.5,11.4) {\scriptsize$D, \mathcal{M}, r$};
+
+% Arrows for Certifier
+\node[] at (12.5,11.4) {\scriptsize$\mathcal{M}, r$};
+\draw[-stealth] ([yshift=4.2em, xshift=0em]certifier.north) to[bend left = 0] ([yshift=1.35em, xshift = 0em]certifier.north);
+
+% Interaction between Partition Template and Learner
+\draw[-stealth] ([yshift=.85em, xshift=1em]subquo.north) to[bend left = 27] ([yshift=1.4em, xshift = -1em]learner.north);
+\draw[-stealth] ([yshift=-1.3em, xshift=-1em]learner.south) to[bend left = 27] ([yshift=-0.9em, xshift = 1em]subquo.south);
+
+% Interaction between Learner and Certifier
+\draw[-stealth] ([yshift=1.3em, xshift=1em]learner.north) to[bend left = 27] ([yshift=1.4em, xshift = -1em]certifier.north);
+\draw[-stealth] ([yshift=-1.3em, xshift=-1em]certifier.south) to[bend left = 27] ([yshift=-1.4em, xshift = 1em]learner.south);
+
+\node[] at (11,10.8) {\scriptsize$\hat{\theta}, \hat{\eta}, f$};
+\node[] at (11,8.45) {\scriptsize$(\hat{s}_{cex},\hat{t}_{cex})$};
+\node[] at (11.1,7.8) {\footnotesize Branching Bisimulation Learning};
+
+% Quotient Extraction Rectangle
+\draw [ fill=lightred, line width=0.2pt , fill opacity = 0.8, text opacity = 1, rounded corners, align = center] 
+    (14.75,10.25) rectangle node (quotient) {\scriptsize \textbf{Quotient}\\[-3pt]\scriptsize \textbf{Extraction}} (16.75,9);
+
+% Model Checking Rectangle
+\draw [ fill=Apricot, line width=0.2pt , fill opacity = 0.4, text opacity = 1, rounded corners, align = center] 
+    (17.75,10.25) rectangle  node (modelchecking) {\scriptsize \textbf{Model}\\[-3pt] \scriptsize \textbf{Checking}} (19.75,9);
+
+% Arrows for Quotient Extraction
+\draw[-stealth] ([yshift=0em, xshift=1.15em]certifier.east) to[bend left = 0] ([yshift=0em, xshift = -0.5em]quotient.west);
+\draw[-stealth] ([yshift=0em, xshift=0.48em]quotient.east) to[bend left = 0] ([yshift=0em, xshift = -0.75em]modelchecking.west);
+
+% Arrows for Model Checking
+\draw[-stealth] ([yshift=3.6em, xshift=0em]modelchecking.north) to[bend left = 0] ([yshift=.9em, xshift = 0em]modelchecking.north);
+
+\node[align = center] at (18.75,11.4) {\footnotesize $\phi$};
+\node[align = center] at (14.2,9.9) {\scriptsize $f(\hat{\theta}; \cdot)$};
+\node[align = center] at (17.25,9.85) {\scriptsize $\quot$};
+
+\draw[-stealth] ([yshift=-.8em, xshift=-.85em]modelchecking.south) to[bend left = 0] ([yshift=-2.4em, xshift = -1.6em]modelchecking.south);
+\draw[-stealth] ([yshift=-.8em, xshift=.85em]modelchecking.south) to[bend left = 0] ([yshift=-2.4em, xshift = 1.6em]modelchecking.south);
+
+\node[align = center] at (17.95,8.1) {\footnotesize \cmark \\[-4pt] \scriptsize Property\\[-3pt] \scriptsize Satisfied};
+\node[align = center] at (19.5,8.08) {\footnotesize \xmark \\[-4pt] \scriptsize Counter-\\[-3.5pt] \scriptsize example};
+
+\end{tikzpicture}
+}
+
+\caption{Architecture of branching bisimulation learning.}
+\label{fig:cegis}
+\end{figure}
+
+\subsubsection{Learner} The learner aims to find suitable parameters for a label-preserving state classifier template $f \colon \Theta \times S \to C$ and a ranking function template $r \colon H \times S \times S \to \mathbb{N}$ that satisfy the conditions of Corollary~\ref{col:boundednamjoshi} over a finite set of state pairs $D \subseteq S \times S$. Specifically, it attempts to solve: 
+
+\begin{equation}
+    \exists \theta \in \Theta,\eta \in H \colon \bigwedge_{(\hat{s}, \hat{t}) \in D} f_{{\theta}}(\hat{s}) = f_{{\theta}}(\hat{t}) \implies \Psi(\theta, \eta, \hat{s}, \hat{t}).  \label{eqn:learner}
+\end{equation}
+
+
+In our instantiation of the procedure, the learner is an SMT solver that seeks a satisfying assignment for the parameters $\theta$ and $\eta$ within the quantifier-free inner formula of~\eqref{eqn:learner}.
+If the learner successfully identifies parameters that satisfy the conditions over the sample states, the resulting classifier and ranking function are passed to the verifier. However, if the learner fails to find suitable parameters, this indicates that the current function templates cannot be instantiated to comply with Corollary~\ref{col:boundednamjoshi} for the finite set of state pairs $D$.
+This failure may arise for two reasons: First, since the model checking problem for infinite state systems is generally undecidable, the concrete system might not admit a finite stutter-insensitive bisimulation quotient, meaning no classifier or ranking function can satisfy the conditions of Corollary~\ref{col:boundednamjoshi}. Second, if a finite quotient does exist, the employed templates lack the expressiveness required to represent it. In this case, we must choose more expressive templates and continue the synthesis loop. In Section~\ref{sec:templates}, we detail how our instantiation of the procedure automatically increases the expressiveness of the templates as needed.
+
+Equation~\eqref{eqn:learner} employs a single ranking function parameter $\eta \in H$ for the entire state space. To enhance flexibility, the ranking function can instead be defined piecewise with multiple parameters $\boldsymbol{\eta} = (\eta_c)_{c \in C}$, effectively assigning a separate ranking function to each class $c \in C$. While logically equivalent, this approach may enable the use of simpler templates by exploiting similarities in the temporal behavior of equivalent states. The learner then seeks to solve:
+\begin{equation}
+    \exists \theta \in \Theta,\boldsymbol{\eta} \in H^{|C|} \colon \bigwedge_{c \in C} \bigwedge_{(\hat{s}, \hat{t}) \in D} f_{{\theta}}(\hat{s}) = f_{{\theta}}(\hat{t}) = c \implies \Psi(\theta, \eta_c, \hat{s}, \hat{t}). \label{eqn:learner2}
+\end{equation}
+\subsubsection{Verifier}
+The verifier checks whether the functions induced by the candidate parameters $\hat{\theta}$ and $\hat{\eta}$, proposed by the learner, generalise to the entire state space. For this, it attempts to solve the negation of the learner formula~\eqref{eqn:learner} for a counterexample pair of states:
+\begin{equation}
+    \exists s,t \in S \colon f_{\hat{\theta}}(s) = f_{\hat{\theta}}(t) \land \neg \Psi(\hat{\theta}, \hat{\eta}, {s}, {t}). 
+    \label{eqn:cert}
+\end{equation}
+Similar to the learner, the verifier utilises an SMT solver, to which we provide the quantifier-free inner formula of~\eqref{eqn:cert}. If a satisfying assignment for a counterexample pair $(\hat{s}, \hat{t})$ is found, it is added to $D$ and returned to the learner, which refines the induced mappings to eliminate the counterexample. If the formula is unsatisfiable, this proves that Corollary~\ref{col:boundednamjoshi} holds for the entire state space, and the synthesis loop terminates with a valid stutter-insensitive bisimulation $\simeq_f$. 
+
+If the learner employs a piecewise-defined ranking function as per Equation~\eqref{eqn:learner2}, the verifier instead checks the satisfiability of:
+\begin{equation}
+    \exists s, t \in S \colon \bigvee_{c \in C} f_{\hat{\theta}}(s) = f_{\hat{\theta}}(t) = c \land \neg \Psi(\hat{\theta}, \hat{\eta}_c, s, t),
+    \label{eqn:cert2}
+\end{equation}
+for the candidate parameters $\hat{\theta}$ and $\boldsymbol{\hat{\eta}} = (\hat{\eta}_c)_{c \in C}$. The disjunction over the finite set of classes $C$ can be treated as independent and parallelisable SMT queries. 
+
+
+\subsubsection{Quotient Extraction} The learner-verifier framework yields a state classifier $f_{\hat{\theta}}(\cdot)$ that induces a valid stutter-insensitive bisimulation $\simeq_f$, provided it terminates successfully. From this, the corresponding finite quotient $\quot$ is derived by constructing the abstract transition relation $\qtrans$ and the initial states $\qinit$. The abstract state space $\qstsp$ corresponds to the finite set of classes $C$. 
+
+To construct the abstract transition relation, we express the conditions from Definition~\ref{def:quotient} as quantifier-free first-order logic formulas, enabling efficient evaluation by an SMT solver. We then perform a series of independent, parallelisable queries for each pair of abstract states $c, d \in C$. 
+
+\begin{itemize}
+    \item An abstract transition \(c \qtrans d\) where \(c \neq d\) is established if:
+    \begin{align}
+        \exists s \in S \colon f_{\hat{\theta}}(s) = c \land \bigvee_{i = 1}^k f_{\hat{\theta}}( \sigma_i(s)) = d. \label{eq:transition}
+    \end{align}
+    \item An abstract transition \(c \qtrans c\) is established if:
+    \begin{align}
+        \nexists s \in S \colon f_{\hat{\theta}}( s) = c \land \bigwedge_{i = 1}^k f_{\hat{\theta}}(\sigma_i(s)) \neq c. \label{eq:selfloop}
+    \end{align}
+\end{itemize}
+Both types of queries in Equations~\eqref{eq:transition} and~\eqref{eq:selfloop} are evaluated by passing the quantifier-free inner formula with the free variable \(s \in S\) to an SMT solver. Note that a self-loop \(c \qtrans c\) is established if the solver \emph{cannot} find a state \(s\) classified to \(c\) where all successors leave the class. This implies that every state in \(c\) has at least one successor within the same class.
+
+To extract the abstract initial region $\qinit$, a single SMT query is sufficient for each abstract state. An abstract state is initial $c \in \qinit$ if and only if:
+\begin{equation}
+    \exists s \in S \colon f_{\hat{\theta}}(s) = c \wedge s \in I.
+\end{equation}
+Note that the synthesised ranking functions are not required for extracting the quotient. They are auxiliary in the synthesis of a valid stutter-insensitive bisimulation, while the resulting quotient depends solely on the final partition.
+
+\section{Bisimulation Learning with Binary Decision Trees}
+\label{sec:templates}
+In this section, we detail our instantiation of the bisimulation learning procedure for non-deterministic systems.
+We define parametric function templates for state classifiers and ranking functions employed in branching bisimulation learning, focusing on systems with discrete integer state spaces \(S \subseteq \mathbb{Z}^n\). 
+
+For state classifiers, we use binary decision tree templates with parametric decision nodes and leaves corresponding to a finite set of classes~\cite{DBLP:conf/cav/AbateGS24}.
+
+\begin{definition}[Binary Decision Tree Templates]
+The set of binary decision tree (BDT) templates $\mathbb{T}$ over a finite set of classes $C$ and parameters $\Theta$ consists of trees $T$, which are defined as either:
+\begin{itemize}
+    \item a leaf node $\textsc{leaf}(c)$, where $c \in C$, or
+    \item a decision node $\textsc{node}(\mu, T_l, T_r)$, where $T_l, T_r \in \mathbb{T}$ are the left and right subtrees, and $\mu \colon \Theta \times S \to \mathbb{B}$ is a parameterised predicate on the states.
+\end{itemize}
+A parametric tree template $T \in \mathbb{T}$ over classes $C$ and parameters $\Theta$ defines the state classifier template $f^T \colon \Theta \times S \to C$ as:
+\begin{align*}
+    f^T_{\theta}(s) = \begin{cases}
+        c & \text{if } T = \textsc{leaf}(c), \\
+        f^{T_l}_{\theta}(s) & \text{if } T = \textsc{node}(\mu, T_l, T_r) \text{ and } \mu_{\theta}(s), \\
+        f^{T_r}_{\theta}(s) & \text{if } T = \textsc{node}(\mu, T_l, T_r) \text{ and } \neg \mu_{\theta}(s).
+    \end{cases}
+\end{align*}
+\end{definition}
+Binary decision trees are well-suited as state classifier templates due to their expressivity, interpretability, and straightforward translation into quantifier-free expressions over states and parameters.
+
+To ensure that BDT templates are label-preserving, i.e., the induced classifiers respect the labelling of the original system for any parameterisation $\theta \in \Theta$, we associate atomic propositions $p \in \Pi$ with predicates $\mu_p \colon S \to \mathbb{B}$, such that:
+\begin{equation}
+    \obs{s} = \{p \in \Pi \mid \mu_p(s)\}.
+\end{equation}
+Label preservation is enforced by fixing parameter-free predicates for observations at the top nodes of the tree, with parametric decision nodes placed below them to refine the observation partition. This follows a similar principle as partition refinement~\cite{DBLP:journals/siamcomp/PaigeT87}, which starts from the observation partition and iteratively refines it.
+In our instantiation, we use BDTs with affine predicates of the form \(\mu_{\theta}(s) := \theta_1 \cdot s + \theta_2 \leq 0\) at each parametric decision node, where \(\theta\) is drawn from the reals with appropriate dimension.  
+
+BDTs facilitate an automatic increase of expressivity when the learner cannot find parameters that satisfy the well-founded bisimulation conditions over the finite set of sample states (cf. Section~\ref{sec:procedure}). The initial BDT templates are built automatically from the provided observation partition and include parameter-free top nodes that fix the labelling and a single layer of parametric decision nodes below. If suitable parameters cannot be found, we add another layer of parametric decision nodes, allowing further refinement of each class.
+
+For parametric ranking function templates, we use affine functions of the form \(r_{\eta}(s, t) = \eta_1 \cdot s + \eta_2 \cdot t + \eta_3\), where \(\eta\) is an integer vector of appropriate dimension. These parameters must define a function that is bounded from below on its domain. For this, some systems may require a piecewise-defined ranking function.
+Using affine predicates ensures that all conditions remain within a decidable fragment of first-order logic with linear arithmetic and efficient solution methods. While more expressive templates, such as non-linear ones, can be used, they require solving more complex SMT problems involving non-linear arithmetic, which are computationally expensive and, in some cases, undecidable~\cite{DBLP:series/txtcs/KroeningS16}.
+
+\subsection{An Illustrative Example}
+We illustrate our instantiation of branching bisimulation learning for the non-deterministic example program in Figure~\ref{fig:illustrative example}a.
+\begin{figure}[t]
+    \centering  
+    \begin{tabular}{ccc}
+        \begin{minipage}[b]{0.47\columnwidth}
+        \centering
+        \begin{minted}[mathescape]{java}
+          int x = *, y = *;
+          while (x > 0) {
+            if (2x <= y) 
+                if (*)
+                    x = x - y;
+                else 
+                    y = y - x;
+            else 
+                y = y - x;
+          }
+        \end{minted}
+
+        \vfill
+        \end{minipage}
+        &
+        \hspace{-100pt}
+        &
+        \begin{minipage}[b]{0.47\columnwidth}
+        \centering
+        \raisebox{12pt}{
+        \scalebox{0.93}{
+ \hspace{8pt}\begin{tikzpicture}[>=stealth]
+
+%===============================================================================
+% 1) Decision Tree
+%===============================================================================
+\begin{scope}[scale=1.0, yshift=1cm]
+%\begin{tikzpicture}[>=stealth, node distance=1cm and 1.5cm]
+
+%===============================================================================
+% Nodes
+%===============================================================================
+% State b (top)
+\node[circle, draw, fill=BrickRed!35, align=center, 
+      minimum size=8mm, inner sep=0pt] 
+      (b) at (0,1.5) {$b$};
+
+% State a (bottom left)
+\node[circle, draw, fill=Apricot!50, align=center, 
+      minimum size=8mm, inner sep=0pt] 
+      (a) at (-1,0) {$a$};
+
+% State c (bottom right)
+\node[circle, draw, fill=lightred!80, align=center, 
+      minimum size=8mm, inner sep=0pt] 
+      (c) at (1,0) {$c$};
+
+%===============================================================================
+% Labels
+%===============================================================================
+% Label for a above left
+\node[align=center, above left=0.2cm and -0.2cm of a] 
+      (label-a) {$\{x \leq 0\}$};
+
+% Label for b with larger curly brackets
+\node[align=center, above=0.2cm of b, font=\small] 
+      (label-b) {$\left\{ \begin{array}{c} x > 0 \\ \textcolor{gray}{2x \leq y} \end{array} \right\}$};
+
+% Label for c above right
+\node[align=center, above right=0.05cm and -0.25cm of c, font=\small] 
+      (label-c) {$\left\{ \begin{array}{c} x > 0 \\ \textcolor{gray}{2x > y} \end{array} \right\}$};
+
+%===============================================================================
+% Edges
+%===============================================================================
+% Edge from b to a
+\draw[->, very thick] (b) -- (a);
+
+% Edge from b to c
+\draw[->, very thick] (b) -- (c);
+
+% Smaller self-loop on a
+\draw[->, very thick] (a) edge[out=160, in=200, loop, min distance=8mm] node[midway, left] {} (a);
+
+% Smaller self-loop on c
+\draw[->, very thick] (c) edge[out=20, in=-20, loop, min distance=8mm] node[midway, right] {} (c);
+
+\end{scope}
+\end{tikzpicture}
+}}
+    \end{minipage}\\
+    (a) Concrete Program && 
+    (b) Abstract Quotient
+    \end{tabular}
+    \caption{A non-deterministic program and the corresponding stutter-insensitive bisimulation quotient synthesised with branching bisimulation learning.}
+    \label{fig:illustrative example}
+\end{figure}
+The program takes two arbitrary integers \(x\) and \(y\) as inputs and iterates while \(x > 0\). Based on variable values and a non-deterministic choice, it subtracts either \(x\) from \(y\) or vice versa, inducing an infinite non-deterministic transition system over \(S = \mathbb{Z}^2\). States are labelled by \(x \leq 0\) and \(x > 0\), indicating whether computation has terminated or is still running. Despite having infinitely many states, the program has bounded branching, as the single non-deterministic choice yields at most two successors.
+
+Determining which states have terminating or diverging branches is non-trivial. We use branching bisimulation learning to identify conditions under which states share identical computation trees up to exact step counts and extract the stutter-insensitive bisimulation quotient. Our initial BDT template fixes the labelling at a single non-parametric top node with predicate \(x \leq 0\) and includes a parametric decision node to refine the partition labelled \(x > 0\).
+
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=stealth]
+
+%===============================================================================
+% 1) Coordinate System 1 (Left-most, no BrickRed partition), sub-label (a)
+%===============================================================================
+\begin{scope}[xshift=0cm, scale=0.55]
+
+    %--- (1) Region x <= 0 (Apricot, opacity=0.5) ---
+    \fill[Apricot, fill opacity=0.5]
+        (-2,-2) -- (0,-2) -- (0,4) -- (-2,4) -- cycle;
+
+    %--- (2) Region x > 0 (lightred, opacity=0.8) ---
+    \fill[lightred, fill opacity=0.8]
+        (0,-2) -- (4,-2) -- (4,4) -- (0,4) -- cycle;
+
+    % Node labels
+    \node at (-1.1, 1.5) {$a$}; % Orange region x <= 0
+    \node at (2.5, 1.5) {$c$}; % Light-red region x > 0
+
+    %--- Grid dots ---
+    \foreach \x in {-1.97,-1,0,1,2,3,3.97} {
+        \foreach \y in {-1.97,-1,0,1,2,3,3.97} {
+            \fill[lightgray] (\x,\y) circle (1.2pt);
+        }
+    }
+
+    %--- (4) Gray bounding box around [-2,-2] to [4,4] ---
+    \draw[gray, very thick] (-2,-2) rectangle (4,4);
+
+    %--- (5) Axes ---
+    \draw[very thick,-stealth] (-2,0) -- (4,0);
+    \draw[very thick,-stealth] (0,-2) -- (0,4);
+
+    % Label the axes
+    \node at (3.5, -0.25) {$x$};
+    \node at (-0.25, 3.5) {$y$};
+
+    %--- Integer ticks ---
+    \foreach \x in {-1,1,2,3} {
+        \draw[very thick] (\x, 0.1) -- (\x, -0.1);
+        \node[font=\small] at (\x, -0.4) {\x};
+    }
+    \foreach \y in {-1,1,2,3} {
+        \draw[very thick] (0.1,\y) -- (-0.1,\y);
+        \node[font=\small] at (-0.4,\y) {\y};
+    }
+
+    % Sub-label
+    \node at (1, -3) {(a) Initial Partition};
+\end{scope}
+
+%===============================================================================
+% 2) Coordinate System 2 (Middle, adjusted slope with positive offset), sub-label (b)
+%===============================================================================
+\begin{scope}[xshift=4cm, scale=0.55]
+
+    %--- (1) Region x <= 0 (Apricot, opacity=0.5) ---
+    \fill[Apricot, fill opacity=0.5]
+        (-2,-2) -- (0,-2) -- (0,4) -- (-2,4) -- cycle;
+
+    %--- (2) Region x > 0, below y = 1/2x + 1 (lightred, opacity=0.8) ---
+    \fill[lightred, fill opacity=0.8]
+        (0,-2) -- (4,-2) -- (4,2.5) -- (0,1) -- cycle;
+
+    %--- (3) Region x > 0, above y = 1/2x + 1 (BrickRed, opacity=0.4) ---
+    \fill[BrickRed, fill opacity=0.4]
+        (0,1) -- (4,2.5) -- (4,4) -- (0,4) -- cycle;
+
+    % Node labels
+    \node at (-1.1, 1.5) {$a$}; % Orange region x <= 0
+   \node at (2.3, 3) {$b$}; % Brick-red region y >= 2x
+ \node at (2.5, 1.5) {$c$}; % Light-red region x > 0
+
+    %--- Grid dots ---
+    \foreach \x in {-1.97,-1,0,1,2,3,3.97} {
+        \foreach \y in {-1.97,-1,0,1,2,3,3.97} {
+            \fill[lightgray] (\x,\y) circle (1.2pt);
+        }
+    }
+
+    %--- (4) Gray bounding box ---
+    \draw[gray, very thick] (-2,-2) rectangle (4,4);
+
+    %--- (5) Axes ---
+    \draw[very thick,-stealth] (-2,0) -- (4,0);
+    \draw[very thick,-stealth] (0,-2) -- (0,4);
+
+    % Label the axes
+    \node at (3.5, -0.25) {$x$};
+    \node at (-0.25, 3.5) {$y$};
+
+    %--- Integer ticks ---
+    \foreach \x in {-1,1,2,3} {
+        \draw[very thick] (\x, 0.1) -- (\x, -0.1);
+        \node[font=\small] at (\x, -0.4) {\x};
+    }
+    \foreach \y in {-1,1,2,3} {
+        \draw[very thick] (0.1,\y) -- (-0.1,\y);
+        \node[font=\small] at (-0.4,\y) {\y};
+    }
+
+
+        % Plum-colored points
+    \fill[Plum, opacity=0.7] (2,1) circle (2.5pt);
+    \fill[Plum, opacity=0.7] (3,2) circle (2.5pt);
+    \fill[Plum, opacity=0.7] (1,2) circle (2.5pt);
+
+
+    %--- (8) Dashed line ---
+    \draw[very thick, dashed] (0,1) -- (4,2.5);
+
+    % Sub-label
+    \node at (1, -3) {(b) Intermediate Partition};
+\end{scope}
+
+%===============================================================================
+% 3) Coordinate System 3 (Right-most, unchanged), sub-label (c)
+%===============================================================================
+\begin{scope}[xshift=8cm, scale=0.55]
+
+    %--- (1) Region x <= 0 (Apricot, opacity=0.5) ---
+    \fill[Apricot, fill opacity=0.5]
+        (-2,-2) -- (0,-2) -- (0,4) -- (-2,4) -- cycle;
+
+    %--- (2) Region x > 0 (lightred, opacity=0.8) ---
+    \fill[lightred, fill opacity=0.8]
+        (0,-2) -- (4,-2) -- (4,4) -- (0,4) -- cycle;
+
+    %--- (3) Subregion y >= 2x, 0 <= x <= 2 (BrickRed, opacity=0.35) ---
+    \fill[BrickRed, fill opacity=0.35]
+        (0,0) -- (2,4) -- (0,4) -- cycle;
+
+    % Node labels
+    \node at (-1.1, 1.5) {$a$}; % Orange region x <= 0
+    \node at (0.6, 2.5) {$b$}; % Brick-red region y >= 2x
+ \node at (2.5, 1.5) {$c$}; % Light-red region x > 0
+
+
+    %--- (4) Gray bounding box ---
+    \draw[gray, very thick] (-2,-2) rectangle (4,4);
+
+    %--- (5) Axes ---
+    \draw[very thick,-stealth] (-2,0) -- (4,0);
+    \draw[very thick,-stealth] (0,-2) -- (0,4);
+
+    % Label the axes
+    \node at (3.5, -0.25) {$x$};
+    \node at (-0.25, 3.5) {$y$};
+
+    %--- Grid dots ---
+    \foreach \x in {-1.97,-1,0,1,2,3,3.97} {
+        \foreach \y in {-1.97,-1,0,1,2,3,3.97} {
+            \fill[lightgray] (\x,\y) circle (1.2pt);
+        }
+    }
+    
+    %--- Integer ticks ---
+    \foreach \x in {-1,1,2,3} {
+        \draw[very thick] (\x, 0.1) -- (\x, -0.1);
+        \node[font=\small] at (\x, -0.4) {\x};
+    }
+    \foreach \y in {-1,1,2,3} {
+        \draw[very thick] (0.1,\y) -- (-0.1,\y);
+        \node[font=\small] at (-0.4,\y) {\y};
+    }
+
+    
+
+
+        % Plum-colored points
+    \fill[Plum, opacity=0.7] (2,1) circle (2.5pt);
+    \fill[Plum, opacity=0.6] (3,2) circle (2.5pt);
+    \fill[Plum, opacity=0.6] (1,2) circle (2.5pt);
+    \fill[Plum, opacity=0.6] (2,0) circle (2.5pt);
+    \fill[Plum, opacity=0.6] (1,1) circle (2.5pt);
+    \fill[Plum, opacity=0.6] (2,3) circle (2.5pt);
+    \fill[Plum, opacity=0.6] (1,3) circle (2.5pt);
+    %\fill[Plum, opacity=0.6] (0,1) circle (2.5pt);
+
+
+    %--- (8) Dashed line ---
+    \draw[very thick, dashed] (0,0) -- (2,4);
+
+    % Sub-label
+    \node at (1, -3) {(c) Final Partition};
+\end{scope}
+
+\end{tikzpicture}
+}
+\caption{Iterative process of branching bisimulation learning, illustrating three stages with generated counterexample states (purple dots).}
+\label{fig:blprocess}
+\end{figure}
+
+The process of branching bisimulation learning is illustrated in Figure~\ref{fig:blprocess}. Starting from an arbitrary initial partition (Fig.~\ref{fig:blprocess}a), the procedure iteratively generates counterexample states and refines the partition to meet the conditions of a well-founded bisimulation over the finite sample set (Fig.~\ref{fig:blprocess}b). The process terminates when no counterexample states remain (Fig.~\ref{fig:blprocess}c). 
+
+The resulting partition certifies that refining the non-terminated class labeled \(x > 0\) along the predicate \(2x - y \leq 0\) induces a valid stutter-insensitive bisimulation. From this partition, we extract the stutter-insensitive bisimulation quotient, shown in Figure~\ref{fig:illustrative example}b. Initial states are omitted, as branching bisimulation learning is independent of initial states. It is stronger in that it determines the conditions defining a state's characteristics, as reflected by its outgoing computation tree, for all states simultaneously. In the quotient, the class \(b\) precisely represents states with both terminating and diverging outgoing paths, as expressed by the \(\ctln\) formula \(\phi = \exists \lozenge \square (x \leq 0) \land \exists \square (x > 0)\).
+
+In this example, the initial BDT template was sufficiently expressive to capture a valid stutter-insensitive bisimulation on the state space. If the learner fails to find a partition that satisfies the conditions in Section~\ref{sec:procedure} over the finite set of sample states, BDTs enable an automatic increase in expressivity by adding an extra layer of decision nodes which further refine the partition.

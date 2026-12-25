@@ -1,0 +1,108 @@
+\section{Related work}%
+\label{sec:relwork}
+
+There are many SMT theory solvers for different kinds of modular integer
+arithmetic.
+%
+Some solvers target theories of %(sometimes bounded)
+non-linear integer
+arithmetic with an explicit modulus operator,
+such as the theory of integers
+\unskip~\cite{abraham2021deciding,caviness2012quantifier,cimatti2018incremental,marechal2016polyhedral,franzle2006efficient,tung2016rasat,weispfenning1997quantifier,jovanovic2013solving,moura2013model,jovanovic2011cutting,jovanovic2017solving,corzilius2015smt,bjorner2024arithmetic},
+and the theory of bit-vectors
+\unskip~\cite{%
+  niemetz2024scalable,
+  niemetz2020ternary,
+  graham2020solving,
+  brummayer2009boolector,
+  niemetz2019towards}.
+%
+These solvers can be used to solve multimodular systems,
+but generally perform poorly because they are designed to support
+\textit{general} modular reduction
+(i.e., reduction modulo a variable)
+rather than reduction by constants.
+%
+There are solvers that efficiently support reduction by a single
+constant or \textit{class} of constants.
+%
+For example,
+finite field solvers
+\unskip~\cite{%
+LPAR:HKK23,
+hadermsthesis,
+hadersmt22,
+CAV:OKTB23,
+CAV:OPBFBD24}
+support reduction modulo primes,
+while bit-vector solvers support reduction modulo powers of two.
+%
+But, none of these can reason simultaneously about equations modulo a large
+prime and powers of two.
+%
+The Omega test reasons about equations
+modulo arbitrary constants---but the equations must be linear~\cite{pugh1991omega}.
+%
+Our procedure supports non-linear equations modulo arbitrary constants.
+
+Some of the above solvers use \gbs: an algebraic tool
+for understanding polynomial systems~\cite{buchberger1965algorithmus}.
+%
+For example, most similar to our refutation procedure, cvc5's finite field solver~\cite{CAV:OKTB23,CAV:OPBFBD24} also relies on a \gb to detect unsatisfiability of constraint subsystems. However, unlike our approach, it does not separate bounds or apply lifting, lowering, or weighted ordering techniques to share expressions across subsystems. 
+
+
+Many computer algebra systems (CASs)
+implement algorithms for computing different kinds of \gbs
+\unskip~\cite{bosma1997magma,
+cocoalib,
+zimmermann2018computational,
+meurer2017sympy,
+gap,
+heck1993introduction,
+DGPS,
+eisenbud2001computations,
+eder2021efficient,
+davenport1992axiom,
+wolfram1991mathematica}.
+%
+Following in this vein, our procedure uses
+strong \gbs ~\cite{norton2001strong},
+and our implementation uses the Singular CAS
+\unskip~\cite{DGPS}.
+
+Formal methods for modular arithmetic
+have a long history of applications to cryptography.
+%
+Interactive theorem provers (ITPs) have been used to verify many cryptographic
+implementations
+\unskip~\cite{%
+schwabe2021coq,
+philipoom2018correct,
+erbsen2020simple},
+including the Fiat cryptography library,
+which is used in all major web-browsers
+\unskip~\cite{erbsen2018systematic}.
+%
+ITPs have also been used to verify zero-knowledge proofs (ZKPs)
+\unskip~\cite{leo,leover,coda,fournet2016certified}.
+%
+But ITP-based verification requires significant manual effort and expertise.
+%
+SMT solvers for finite fields
+\unskip~\cite{%
+PLDI:PCWRVMCGFD23,
+CAV:OWBB23}
+and static analyses
+\unskip~\cite{%
+circomspect,
+ecne,
+zkap}
+have been used to verify ZKPs
+automatically, but these tools are limited by challenging
+tradeoffs between
+scalability and generality.
+%
+% By building a procedure for equations modulo arbitrary constants,
+% we generalize finite-field solving procedures---%
+% without giving up much scalability.\ID{What does this last remark mean?}
+

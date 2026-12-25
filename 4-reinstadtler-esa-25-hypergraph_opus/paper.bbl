@@ -1,0 +1,352 @@
+\begin{thebibliography}{10}
+
+\bibitem{bazaraa2011linear}
+Mokhtar~S Bazaraa, John~J Jarvis, and Hanif~D Sherali.
+\newblock {\em {Linear} {Programming} and {Network} {Flows}}.
+\newblock John Wiley \& Sons, 2011.
+
+\bibitem{satbenchmark}
+Anton Belov, Daniel Diepold, Marijn Heule, and Matti J\"arvisalo.
+\newblock The {SAT} competition 2014.
+\newblock \url{http://www.satcompetition.org/2014/index.shtml}, 2014.
+
+\bibitem{Benson-2018-simplicial}
+Austin~R. Benson, Rediet Abebe, Michael~T. Schaub, Ali Jadbabaie, and Jon~M.
+  Kleinberg.
+\newblock Simplicial closure and higher-order link prediction.
+\newblock {\em Proc. Natl. Acad. Sci. {USA}}, 115(48):E11221--E11230, 2018.
+\newblock \href {https://doi.org/10.1073/pnas.1800683115}
+  {\path{doi:10.1073/pnas.1800683115}}.
+
+\bibitem{10.1007/3-540-44985-X_19}
+Piotr Berman.
+\newblock A \emph{d}/2 approximation for maximum weight independent set in
+  \emph{d}-claw free graphs.
+\newblock In Magn{\'{u}}s~M. Halld{\'{o}}rsson, editor, {\em Algorithm Theory -
+  {SWAT} 2000, 7th Scandinavian Workshop on Algorithm Theory, Bergen, Norway,
+  July 5-7, 2000, Proceedings}, volume 1851 of {\em Lecture Notes in Computer
+  Science}, pages 214--219, Berlin, Heidelberg, 2000. Springer.
+\newblock \href {https://doi.org/10.1007/3-540-44985-X\_19}
+  {\path{doi:10.1007/3-540-44985-X\_19}}.
+
+\bibitem{Besser+:Greedy}
+B.~Besser and M.~Poloczek.
+\newblock Greedy matching: {Guarantees} and limitations.
+\newblock {\em Algorithmica}, 77:201--234, 2017.
+
+\bibitem{birn2013efficient}
+Marcel Birn, Vitaly Osipov, Peter Sanders, Christian Schulz, and Nodari
+  Sitchinava.
+\newblock Efficient parallel and external matching.
+\newblock In Felix Wolf, Bernd Mohr, and Dieter an~Mey, editors, {\em Euro-Par
+  2013 Parallel Processing - 19th International Conference, Aachen, Germany,
+  August 26-30, 2013. Proceedings}, volume 8097 of {\em Lecture Notes in
+  Computer Science}, pages 659--670. Springer, Springer, 2013.
+\newblock \href {https://doi.org/10.1007/978-3-642-40047-6\_66}
+  {\path{doi:10.1007/978-3-642-40047-6\_66}}.
+
+\bibitem{cygan2013improved}
+Marek Cygan.
+\newblock Improved approximation for 3-dimensional matching via bounded
+  pathwidth local search.
+\newblock In {\em 54th Annual {IEEE} Symposium on Foundations of Computer
+  Science, {FOCS} 2013, 26-29 October, 2013, Berkeley, CA, {USA}}, pages
+  509--518. IEEE, {IEEE} Computer Society, 2013.
+\newblock \href {https://doi.org/10.1109/FOCS.2013.61}
+  {\path{doi:10.1109/FOCS.2013.61}}.
+
+\bibitem{sparsecollection}
+Timothy~A. Davis and Yifan Hu.
+\newblock The university of florida sparse matrix collection.
+\newblock {\em {ACM} Trans. Math. Softw.}, 38(1):1:1--1:25, Dec. 2011.
+\newblock \href {https://doi.org/10.1145/2049662.2049663}
+  {\path{doi:10.1145/2049662.2049663}}.
+
+\bibitem{DBLP:journals/mp/DolanM02}
+Elizabeth~D. Dolan and Jorge~J. Mor{\'{e}}.
+\newblock Benchmarking optimization software with performance profiles.
+\newblock {\em Math. Program.}, 91(2):201--213, 2002.
+\newblock \href {https://doi.org/10.1007/s101070100263}
+  {\path{doi:10.1007/s101070100263}}.
+
+\bibitem{drake2003simple}
+Doratha~E. Drake and Stefan Hougardy.
+\newblock A simple approximation algorithm for the weighted matching problem.
+\newblock {\em Inf. Process. Lett.}, 85(4):211--213, 2003.
+\newblock \href {https://doi.org/10.1016/S0020-0190(02)00393-9}
+  {\path{doi:10.1016/S0020-0190(02)00393-9}}.
+
+\bibitem{dufosse2019effective}
+Fanny Dufoss{\'{e}}, Kamer Kaya, Ioannis Panagiotas, and Bora U{\c{c}}ar.
+\newblock Effective heuristics for matchings in hypergraphs.
+\newblock In Ilias~S. Kotsireas, Panos~M. Pardalos, Konstantinos~E.
+  Parsopoulos, Dimitris Souravlias, and Arsenis Tsokas, editors, {\em Analysis
+  of Experimental Algorithms - Special Event, SEA{\({^2}\)} 2019, Kalamata,
+  Greece, June 24-29, 2019, Revised Selected Papers}, volume 11544 of {\em
+  Lecture Notes in Computer Science}, pages 248--264. Springer, Springer, 2019.
+\newblock \href {https://doi.org/10.1007/978-3-030-34029-2\_17}
+  {\path{doi:10.1007/978-3-030-34029-2\_17}}.
+
+\bibitem{edmonds_1965}
+Jack Edmonds.
+\newblock Paths, trees, and flowers.
+\newblock {\em Canadian Journal of Mathematics}, 17:449--467, 1965.
+\newblock \href {https://doi.org/10.4153/CJM-1965-045-4}
+  {\path{doi:10.4153/CJM-1965-045-4}}.
+
+\bibitem{jemalloc}
+Jason Evans.
+\newblock jemalloc.
+\newblock \url{http://jemalloc.net/}, 2006--.
+\newblock Accessed: 2025-04-15.
+
+\bibitem{feigenbaum2005graph}
+Joan Feigenbaum, Sampath Kannan, Andrew McGregor, Siddharth Suri, and Jian
+  Zhang.
+\newblock On graph problems in a semi-streaming model.
+\newblock {\em Departmental Papers (CIS)}, page 236, 2005.
+\newblock \href {https://doi.org/10.1016/j.tcs.2005.09.013}
+  {\path{doi:10.1016/j.tcs.2005.09.013}}.
+
+\bibitem{ferdous_et_al:LIPIcs.SEA.2024.12}
+S.~M. Ferdous, Alex Pothen, and Mahantesh Halappanavar.
+\newblock Streaming matching and edge cover in practice.
+\newblock In Leo Liberti, editor, {\em 22nd International Symposium on
+  Experimental Algorithms, {SEA} 2024, July 23-26, 2024, Vienna, Austria},
+  volume 301 of {\em LIPIcs}, pages 12:1--12:22, Dagstuhl, Germany, 2024.
+  Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik.
+\newblock \href {https://doi.org/10.4230/LIPIcs.SEA.2024.12}
+  {\path{doi:10.4230/LIPIcs.SEA.2024.12}}.
+
+\bibitem{ferdous2023streaming}
+S.~M. Ferdous, Bhargav Samineni, Alex Pothen, Mahantesh Halappanavar, and Bala
+  Krishnamoorthy.
+\newblock Semi-streaming algorithms for weighted k-disjoint matchings.
+\newblock In Timothy~M. Chan, Johannes Fischer, John Iacono, and Grzegorz
+  Herman, editors, {\em 32nd Annual European Symposium on Algorithms, {ESA}
+  2024, September 2-4, 2024, Royal Holloway, London, United Kingdom}, volume
+  308 of {\em LIPIcs}, pages 53:1--53:19, Dagstuhl, Germany, 2024. Schloss
+  Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik.
+\newblock \href {https://doi.org/10.4230/LIPIcs.ESA.2024.53}
+  {\path{doi:10.4230/LIPIcs.ESA.2024.53}}.
+
+\bibitem{froger2015set}
+Aur{\'e}lien Froger, Olivier Guyon, and Eric Pinson.
+\newblock A set packing approach for scheduling passenger train drivers: the
+  {French} experience.
+\newblock In {\em RailTokyo2015}, 2015.
+
+\bibitem{ghaffari2017simplified}
+Mohsen Ghaffari and David Wajc.
+\newblock Simplified and space-optimal semi-streaming (2+epsilon)-approximate
+  matching.
+\newblock In Jeremy~T. Fineman and Michael Mitzenmacher, editors, {\em 2nd
+  Symposium on Simplicity in Algorithms, {SOSA} 2019, January 8-9, 2019, San
+  Diego, CA, {USA}}, volume~69 of {\em OASIcs}, pages 13:1--13:8, Dagstuhl,
+  Germany, 2019. Schloss Dagstuhl - Leibniz-Zentrum f{\"{u}}r Informatik.
+\newblock \href {https://doi.org/10.4230/OASIcs.SOSA.2019.13}
+  {\path{doi:10.4230/OASIcs.SOSA.2019.13}}.
+
+\bibitem{googlebigquerypublicdata}
+{Google Cloud Platform}.
+\newblock Bigquery public datasets.
+\newblock \url{https://cloud.google.com/bigquery/public-data}.
+\newblock Accessed: 2025-04-19.
+
+\bibitem{DBLP:journals/corr/abs-2303-17679}
+Lars Gottesb{\"{u}}ren, Tobias Heuer, Nikolai Maas, Peter Sanders, and
+  Sebastian Schlag.
+\newblock Scalable high-quality hypergraph partitioning.
+\newblock {\em CoRR}, abs/2303.17679, 2023.
+\newblock \href {http://arxiv.org/abs/2303.17679} {\path{arXiv:2303.17679}},
+  \href {https://doi.org/10.48550/arXiv.2303.17679}
+  {\path{doi:10.48550/arXiv.2303.17679}}.
+
+\bibitem{gottlob2013decomposing}
+Georg Gottlob and Gianluigi Greco.
+\newblock Decomposing combinatorial auctions and set packing problems.
+\newblock {\em J. {ACM}}, 60(4):24:1--24:39, 2013.
+\newblock \href {https://doi.org/10.1145/2508028.2505987}
+  {\path{doi:10.1145/2508028.2505987}}.
+
+\bibitem{grossmann2024engineering}
+Ernestine Gro{\ss}mann, Felix Joos, Henrik Reinst{\"a}dtler, and Christian
+  Schulz.
+\newblock Engineering hypergraph $ b $-matching algorithms.
+\newblock {\em arXiv preprint arXiv:2408.06924}, 2024.
+\newblock \href {https://doi.org/10.48550/arXiv.2408.06924}
+  {\path{doi:10.48550/arXiv.2408.06924}}.
+
+\bibitem{hanguir2021distributed}
+Oussama Hanguir and Clifford Stein.
+\newblock Distributed algorithms for matching in hypergraphs.
+\newblock In Christos Kaklamanis and Asaf Levin, editors, {\em Approximation
+  and Online Algorithms - 18th International Workshop, {WAOA} 2020, Virtual
+  Event, September 9-10, 2020, Revised Selected Papers}, volume 12806 of {\em
+  Lecture Notes in Computer Science}, pages 30--46. Springer, Springer, 2020.
+\newblock \href {https://doi.org/10.1007/978-3-030-80879-2\_3}
+  {\path{doi:10.1007/978-3-030-80879-2\_3}}.
+
+\bibitem{approxresult}
+Elad Hazan, Shmuel Safra, and Oded Schwartz.
+\newblock On the complexity of approximating \emph{k}-set packing.
+\newblock {\em Comput. Complex.}, 15(1):20--39, 2006.
+\newblock \href {https://doi.org/10.1007/s00037-006-0205-6}
+  {\path{doi:10.1007/s00037-006-0205-6}}.
+
+\bibitem{huang_et_al:LIPIcs.APPROX/RANDOM.2021.14}
+Chien{-}Chung Huang and Fran{\c{c}}ois Sellier.
+\newblock Semi-streaming algorithms for submodular function maximization under
+  b-matching constraint.
+\newblock In Mary Wootters and Laura Sanit{\`{a}}, editors, {\em Approximation,
+  Randomization, and Combinatorial Optimization. Algorithms and Techniques,
+  {APPROX/RANDOM} 2021, August 16-18, 2021, University of Washington, Seattle,
+  Washington, {USA} (Virtual Conference)}, volume 207 of {\em LIPIcs}, pages
+  14:1--14:18, Dagstuhl, Germany, 2021. Schloss Dagstuhl - Leibniz-Zentrum
+  f{\"{u}}r Informatik.
+\newblock \href {https://doi.org/10.4230/LIPIcs.APPROX/RANDOM.2021.14}
+  {\path{doi:10.4230/LIPIcs.APPROX/RANDOM.2021.14}}.
+
+\bibitem{hurkens1989size}
+Cor A.~J. Hurkens and Alexander Schrijver.
+\newblock On the size of systems of sets every t of which have an {SDR}, with
+  an application to the worst-case ratio of heuristics for packing problems.
+\newblock {\em {SIAM} J. Discret. Math.}, 2(1):68--72, 1989.
+\newblock \href {https://doi.org/10.1137/0402008} {\path{doi:10.1137/0402008}}.
+
+\bibitem{karp2010reducibility}
+Richard~M. Karp.
+\newblock Reducibility among combinatorial problems.
+\newblock In Michael J{\"{u}}nger, Thomas~M. Liebling, Denis Naddef, George~L.
+  Nemhauser, William~R. Pulleyblank, Gerhard Reinelt, Giovanni Rinaldi, and
+  Laurence~A. Wolsey, editors, {\em 50 Years of Integer Programming 1958-2008 -
+  From the Early Years to the State-of-the-Art}, pages 219--241. Springer,
+  2010.
+\newblock \href {https://doi.org/10.1007/978-3-540-68279-0\_8}
+  {\path{doi:10.1007/978-3-540-68279-0\_8}}.
+
+\bibitem{Korte+:Greedy}
+B.~Korte and D.~Hausmann.
+\newblock An analysis of the greedy algorithm for independence systems.
+\newblock {\em Annals of Discrete Mathematics}, 2:65--74, 1978.
+
+\bibitem{DBLP:conf/ipps/ManneH14}
+Fredrik Manne and Mahantesh Halappanavar.
+\newblock New effective multithreaded matching algorithms.
+\newblock In {\em 2014 {IEEE} 28th International Parallel and Distributed
+  Processing Symposium}, pages 519--528. {IEEE} Computer Society, 2014.
+\newblock \href {https://doi.org/10.1109/IPDPS.2014.61}
+  {\path{doi:10.1109/IPDPS.2014.61}}.
+
+\bibitem{maue2007engineering}
+Jens Maue and Peter Sanders.
+\newblock Engineering algorithms for approximate weighted matching.
+\newblock In Camil Demetrescu, editor, {\em Experimental Algorithms, 6th
+  International Workshop, {WEA} 2007, Rome, Italy, June 6-8, 2007,
+  Proceedings}, volume 4525 of {\em Lecture Notes in Computer Science}, pages
+  242--255. Springer, Springer, 2007.
+\newblock \href {https://doi.org/10.1007/978-3-540-72845-0\_19}
+  {\path{doi:10.1007/978-3-540-72845-0\_19}}.
+
+\bibitem{mcgregor2005finding}
+Andrew McGregor.
+\newblock Finding graph matchings in data streams.
+\newblock In Chandra Chekuri, Klaus Jansen, Jos{\'{e}} D.~P. Rolim, and Luca
+  Trevisan, editors, {\em Approximation, Randomization and Combinatorial
+  Optimization, Algorithms and Techniques, 8th International Workshop on
+  Approximation Algorithms for Combinatorial Optimization Problems, {APPROX}
+  2005 and 9th InternationalWorkshop on Randomization and Computation, {RANDOM}
+  2005, Berkeley, CA, USA, August 22-24, 2005, Proceedings}, volume 3624 of
+  {\em Lecture Notes in Computer Science}, pages 170--181. Springer, Springer,
+  2005.
+\newblock URL: \url{https://doi.org/10.1007/11538462\_15}, \href
+  {https://doi.org/10.1007/11538462_15} {\path{doi:10.1007/11538462_15}}.
+
+\bibitem{neuwohner2023passing}
+Meike Neuwohner.
+\newblock Passing the limits of pure local search for weighted \emph{k}-set
+  packing.
+\newblock In Nikhil Bansal and Viswanath Nagarajan, editors, {\em Proceedings
+  of the 2023 {ACM-SIAM} Symposium on Discrete Algorithms, {SODA} 2023,
+  Florence, Italy, January 22-25, 2023}, pages 1090--1137. SIAM, {SIAM}, 2023.
+\newblock \href {https://doi.org/10.1137/1.9781611977554.ch41}
+  {\path{doi:10.1137/1.9781611977554.ch41}}.
+
+\bibitem{10.1145/3274668}
+Ami Paz and Gregory Schwartzman.
+\newblock A (2+{\(\epsilon\)})-approximation for maximum weight matching in the
+  semi-streaming model.
+\newblock {\em {ACM} Trans. Algorithms}, 15(2):18:1--18:15, dec 2019.
+\newblock \href {https://doi.org/10.1145/3274668} {\path{doi:10.1145/3274668}}.
+
+\bibitem{PETTIE2004271}
+Seth Pettie and Peter Sanders.
+\newblock A simpler linear time 2/3-$\varepsilon$ approximation for maximum
+  weight matching.
+\newblock {\em Information Processing Letters}, 91(6):271--276, 2004.
+\newblock URL: \url{https://www.sciencedirect.com/science/article/pii/
+  S0020019004001565}, \href
+  {https://doi.org/https://doi.org/10.1016/j.ipl.2004.05.007}
+  {\path{doi:https://doi.org/10.1016/j.ipl.2004.05.007}}.
+
+\bibitem{Pothen+:survey}
+Alex Pothen, {SM} Ferdous, and Fredrik Manne.
+\newblock Approximation algorithms in combinatorial scientific computing.
+\newblock {\em Acta Numerica}, 28:541--633, 2019.
+
+\bibitem{preis1999linear}
+Robert Preis.
+\newblock Linear time 1/2-approximation algorithm for maximum weighted matching
+  in general graphs.
+\newblock In Christoph Meinel and Sophie Tison, editors, {\em {STACS} 99, 16th
+  Annual Symposium on Theoretical Aspects of Computer Science, Trier, Germany,
+  March 4-6, 1999, Proceedings}, volume 1563 of {\em Lecture Notes in Computer
+  Science}, pages 259--269. Springer, Springer, 1999.
+\newblock \href {https://doi.org/10.1007/3-540-49116-3\_24}
+  {\path{doi:10.1007/3-540-49116-3\_24}}.
+
+\bibitem{datastackexchange}
+{StackExchange}.
+\newblock Stackexchange data explorer.
+\newblock \url{https://data.stackexchange.com/}.
+\newblock Accessed: 2025-04-19.
+
+\bibitem{trobst2024almost}
+Thorben Tr{\"o}bst and Rajan Udwani.
+\newblock Almost tight bounds for online hypergraph matching.
+\newblock {\em arXiv preprint arXiv:2402.08775}, 2024.
+\newblock \href {https://doi.org/10.1016/j.orl.2024.107143}
+  {\path{doi:10.1016/j.orl.2024.107143}}.
+
+\bibitem{dacset}
+Natarajan Viswanathan, Charles~J. Alpert, Cliff C.~N. Sze, Zhuo Li, and
+  Yaoguang Wei.
+\newblock The {DAC} 2012 routability-driven placement contest and benchmark
+  suite.
+\newblock In Patrick Groeneveld, Donatella Sciuto, and Soha Hassoun, editors,
+  {\em The 49th Annual Design Automation Conference 2012, {DAC} '12, San
+  Francisco, CA, USA, June 3-7, 2012}, {DAC} '12, pages 774--782, New York, NY,
+  USA, 2012. {ACM}.
+\newblock \href {https://doi.org/10.1145/2228360.2228500}
+  {\path{doi:10.1145/2228360.2228500}}.
+
+\bibitem{williamson2011design}
+David~P. Williamson and David~B. Shmoys.
+\newblock {\em The {Design} of {Approximation} {Algorithms}}.
+\newblock Cambridge University Press, 2011.
+\newblock URL:
+  \url{http://www.cambridge.org/de/knowledge/isbn/item5759340/?site\_locale=de\_DE}.
+
+\bibitem{wolsey2020integer}
+Laurence~A Wolsey.
+\newblock {\em {Integer} {Programming}}.
+\newblock John Wiley \& Sons, 2020.
+
+\bibitem{wright1997primal}
+Stephen~J. Wright.
+\newblock {\em {Primal-Dual} {Interior-Point} {Methods}}.
+\newblock {SIAM}, 1997.
+\newblock \href {https://doi.org/10.1137/1.9781611971453}
+  {\path{doi:10.1137/1.9781611971453}}.
+
+\end{thebibliography}

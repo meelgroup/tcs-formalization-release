@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Self-reported metadata. Tex2Lean preserves this file on later runs.
+# DRAFT: fill required authors, license, and source details before publication.
+"version": "v0.4"
+"project":
+  "name": "Formalization11PertsevaCav25Smt"
+  "authors": []
+  "license": ""
+"sources":
+  -
+    "title": "latex source: ../correctness.tex"
+    "location": "../correctness.tex:13"
+"automation":
+  "methods":
+    -
+      "method": "agent"
+      "framework": "Tex2Lean"
+      "models":
+        - "claude-opus-5-5"
+      "tool_setup": "Tex2Lean model and proof orchestration; Lean compiler checks."
+"review":
+  "status": "unchecked"
+"status":
+  "main_results":
+    -
+      "declaration": "Formalization11PertsevaCav25Smt.soundness"
+      "file": "Formalization11PertsevaCav25Smt/Model/Theorem.lean"
+"alignment":
+  "namespace": "Formalization11PertsevaCav25Smt"
+  "statements":
+    -
+      "source": "../correctness.tex:13"
+      "lean": "Formalization11PertsevaCav25Smt.soundness"
+      "module": "Formalization11PertsevaCav25Smt/Model/Theorem.lean"

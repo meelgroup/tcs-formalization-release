@@ -1,0 +1,175 @@
+
+\begin{figure}[H]
+ \begin{center}
+ \def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{$1 \in I_n(\dbk{\REqsN})$}
+  \LeftLabel{\OneGB}
+  \UnaryInfC{\unsat}
+  \DisplayProof
+\quad 
+%\def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{ $ e \in \RNEqsN $}
+ \AxiomC{$\dbk{e} \in I_n(\dbk{\REqsN})$}
+  \LeftLabel{\UnsatDiseq}
+  \BinaryInfC{\texttt{unsat}}
+  \DisplayProof
+\end{center}
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+ \AxiomC{ $\; B(\LVar_i)_1 > B(\LVar_i)_2$}
+ \LeftLabel{\InconBds}
+ \UnaryInfC{\unsat}
+ \DisplayProof
+%\end{center}
+%\begin{center}
+% \def\defaultHypSeparation{\hskip .001in}
+%  \AxiomC{ c $\in \mathbb{N}$}
+%  \AxiomC{ $r^{-1} \notin$ \{ {\tiny SimpR, SimpInt}\}}
+%  \LeftLabel{SimpR}
+%  \BinaryInfC{\REqs := $\mathtt{GB_{weighted}}$(\REqs, B)}
+%  \DisplayProof
+ % \hskip 1em
+ %  % \AxiomC{ c = Int}
+ %  \AxiomC{$\exists c\, \in \NN \cup \{\Int\}$}
+ % \LeftLabel{Simp}
+ % \UnaryInfC{\REqs := $\mathtt{GB}_c$(\REqs)}
+ % \DisplayProof
+\end{center}
+% \begin{center}
+% \begingroup
+% \footnotesize
+% \def\defaultHypSeparation{\hskip .01in}
+%   \AxiomC{ $\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$}
+%   \alwaysNoLine
+%   \UnaryInfC{$e = a \LVar_i + e'$ {\hskip .03in} $l = \CalcBds(B,-\frac{1}{a}(e-a\LVar_i)_1) > B(\LVar_i)_1$ {\hskip .03in} $l \in \ZZ$}
+%   \alwaysSingleLine
+%  \LeftLabel{\ConstrLow}
+%  \UnaryInfC{$B(\LVar_i)_1:= \CalcBds(B,-\frac{1}{a}(e-a\LVar_i))_1$}
+%  \DisplayProof
+% \endgroup
+% \end{center}
+\begin{center}
+\begingroup
+\footnotesize
+\def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{ $\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$}
+  \AxiomC{$e = a \LVar_i + e'$}
+  \AxiomC{$x_i \notin e'$}
+  \AxiomC{$B(\LVar_i)_1 \leq B(\LVar_i)_w$}
+ \LeftLabel{\ConstrBds}
+ \QuaternaryInfC{$B(\LVar_i):= \CalcBds(B,-\frac{1}{a}(e-a\LVar_i)) \cap B(\LVar_i) $}
+ \DisplayProof
+\endgroup
+\end{center}
+% \begin{center}
+% \begingroup
+% \footnotesize
+% \def\defaultHypSeparation{\hskip .01in}
+%   \AxiomC{ $\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$}
+%   \AxiomC{$e = a \LVar_i + e'$}
+%   \AxiomC{$\CalcBds(B,-\frac{1}{a}(e-a\LVar_i))\subset B(\LVar_i)$ }
+%  \LeftLabel{$\ConstrBds$}
+%  \TrinaryInfC{$B(\LVar_i):= \CalcBds(B,-\frac{1}{a}(e-a\LVar_i))$}
+%  \DisplayProof
+% \endgroup
+% \end{center}
+
+\begin{center}
+%def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{ $B(\LVar_i)_1=B(\LVar_i)_2$}
+  \AxiomC{$ \dbk{\LVar_i - B(\LVar_i)_1}  \notin I_{\infty}(\dbk{\IntEqs})$}
+ \LeftLabel{\InfEq}
+ \BinaryInfC{$\IntEqs:= \IntEqs, \LVar_i - B(\LVar_i)_1$ }
+ \DisplayProof
+\end{center}
+
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+ \AxiomC{$n \neq \infty$}
+ \AxiomC{$\dbk{e} \in I_n(\dbk{\REqsN})$}
+ %\AxiomC{ $q \in \{p, \inv(p)\}$} {\hskip 0.5em}
+ \AxiomC{$\CalcBds(B,e) \subseteq [1-n,n-1]$}
+ \AxiomC{$ \dbk{e} \notin I_{\infty}(\dbk{\IntEqs}) $}
+ \LeftLabel{\LiftEq}
+ \QuaternaryInfC{$\IntEqs := \IntEqs, e$ }
+ \DisplayProof
+ \end{center}
+%  \begin{center}
+% \def\defaultHypSeparation{\hskip .01in}
+%     \alwaysNoLine
+%     \AxiomC{ $\exists n\, \in \NN. \; \mathtt{IsPrime(n)}$}
+%   \UnaryInfC{$  p \in \REqsN \; $ {\hskip .01in} $\CalcBds(\inv(p)) \subseteq (1-n,n-1)$ {\hskip .01in}   $\IntEqs \nvDash \inv(p)$ {\hskip .01in}  }
+%    \LeftLabel{\LiftEqInv}
+%  \alwaysSingleLine
+%  \UnaryInfC{$\IntEqs := \IntEqs, \inv(p)$ }
+%  \DisplayProof
+%  \end{center}
+
+
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+\AxiomC{$n\neq \infty$}
+\AxiomC{$e\in \RNEqsN$}
+\AxiomC{$e \notin \IntNEqs$}
+\LeftLabel{\LiftDiseq}
+\TrinaryInfC{$\IntNEqs := \IntNEqs,e$ }
+\DisplayProof
+\end{center}
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+\AxiomC{$\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$}
+\AxiomC{$n \neq \infty$}
+ \AxiomC{$\dbk{\simplify_n(e)} \notin I_{n}(\dbk{\REqsN})$}
+\LeftLabel{\LowerEq}
+\AxiomC{$\REqsN \in C$}
+\QuaternaryInfC{$\REqsN := \REqsN, \simplify_n(e)$ }
+\DisplayProof
+\end{center}
+
+\begin{center}
+\begingroup
+\footnotesize
+\def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{ $e \in$ \IntNEqs}
+  \alwaysNoLine
+  \UnaryInfC{$n \neq \infty$ {\hskip .03in}
+ $\CalcBds(B,e) \subseteq [1-n,n-1]$ {\hskip .03in} $ \simplify_n(e) \notin$ \RNEqsN {\hskip .03in} $\RNEqsN \in C$}
+ \LeftLabel{\LowerDiseq}
+ \alwaysSingleLine
+ \UnaryInfC{$\RNEqsN := \RNEqsN, \simplify_n(e)$ }
+ \DisplayProof
+\endgroup
+\end{center}
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{$ \dbk{e} \in I_{n}(\dbk{\REqsN})$}
+  \AxiomC{$n \neq \infty$}
+  \alwaysNoLine
+  \def\extraVskip{2pt}
+  \BinaryInfC{$\CalcBds(B,e) \not\subseteq [1-n,n-1]$ {\hskip .03in} $\CalcBds(B,e) \subseteq [1-2n, 2n-1]$ }
+  \def\extraVskip{2pt}
+  \UnaryInfC{ $ \dbk{e-n} \notin I_{\infty}(\dbk{\IntEqs})$ {\hskip .03in} $ \dbk{e} \notin I_{\infty}(\dbk{\IntEqs}) $ {\hskip .03in} $ \dbk{e+n} \notin I_{\infty}(\dbk{\IntEqs})$}
+  % \def\extraVskip{2pt}
+  % \alwaysNoLine
+  %  \UnaryInfC{$\CalcBds(B,e) \not\subseteq [1-n,n-1]$ {\hskip .03in} $\CalcBds(B,e) \subseteq [2-2n, 2n-2]$ }
+\LeftLabel{\RngLift}
+\alwaysSingleLine
+\UnaryInfC{$\IntEqs := \IntEqs, e - n \branch \IntEqs := \IntEqs, e \branch \IntEqs := \IntEqs, e+n$}
+  \DisplayProof
+\end{center}
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{$ \dbk{e}  \in I_{n}(\dbk{\REqsN})$}
+  \AxiomC{$ \dbk{e} = s^2 -s$}
+   \alwaysNoLine
+  \def\extraVskip{2pt}
+  \BinaryInfC{ $n \neq \infty$ {\hskip .03in} \texttt{IsPrime}($n$)  {\hskip .03in} $ \dbk{s} \notin I_{n}(\dbk{\REqsN})$ {\hskip .03in} $\dbk{s-1} \notin I_{n}(\dbk{\REqsN}) $ }
+  \LeftLabel{\PrimeSqr}
+  \alwaysSingleLine
+  \UnaryInfC{ $\REqsN := \REqsN, s \branch \REqsN := \REqsN, s-1$}
+  \DisplayProof
+\end{center}
+\vspace{-0.2in}
+\caption{ Derivation rules.  $e,s$ are  expressions, $a\in \ZZ$, and $n\in\ZZ^{+}_{\infty}$.}
+\label{fig:calculus}
+\end{figure}

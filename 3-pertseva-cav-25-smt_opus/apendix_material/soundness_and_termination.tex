@@ -1,0 +1,94 @@
+\section{Proofs of soundness and termination of our calculus}
+\setcounter{theorem}{0}
+\begin{theorem} Soundness: If $T$ is a closed derivation tree with root node $C$, then $C$ is unsatisfiable in \INT.
+%\label{thm:soundness}
+\end{theorem}
+\begin{proof}
+The proof reduces to a local soundness argument for each of the calculus rules. 
+ \OneGB and \UnsatDiseq are sound by properties of ideals \cite{david1991ideals}.
+ %
+ (Recall $1\in I(f_1,\hdots, f_n)$ implies $f_1,\hdots, f_n$ have no common zeros.) 
+ % 
+ %
+ Soundness of \InconBds, \ConstrBds, and \InfEq follows from basic arithmetic reasoning about bounds and intervals~\cite{intervalarithmetic}. 
+ %
+ As mentioned earlier, \LiftEq and  \LiftDiseq are sound due to Lemmas~\ref{lem:eq_lift} and ~\ref{lem:diseq_lift}.
+ %
+ Since $\smod$ preserves modulus congruence classes (i.e., $(a \smod n )\bmod n \equiv a \bmod n$), the  $\simplify_n$ rewrite is sound in a  modulus-$n$ subsystem. 
+ %
+In combination with lemmas~\ref{lem:eq_lower} and \ref{lem:diseq_lower}, this makes rules  \LowerEq, and \LowerDiseq also sound.  
+%
+\RngLift is sound because if $e \bmod n \approx 0$ holds, then for some fresh variable $\LVar$, $e \approx n\LVar$ must hold. If $\CalcBds(B,e) \subseteq (1-2n, 2n-1)$, then the possible value of $\LVar$ must be within the interval $[-1,1]$ and we can do a case split on the three possible values of $\LVar$.
+%
+\PrimeSqr is sound because if $n$ is prime, then we are in a field, and thus, there are no zero divisors (no nonzero terms that when multiplied are equal to zero).  Then, $ s(s-1) \bmod n \approx 0$ implies that either $s\bmod n \approx 0$ or $(s-1)\bmod n \approx 0$ holds. Since all rules are sound, it follows the procedure is sound.
+%
+% Finding liftable polynomials using a weighted \gb is sound due to properties of a \gb: it does not change the underlying ideal.
+% %
+% Finding liftable polynomials using integer linear constraints is sound due to Theorem~\ref{thm:lift:ilp:partial_complete}.
+\qed
+\end{proof}
+
+
+\begin{theorem} 
+%\label{thm:termination}
+  Termination: Every derivation starting from a finite configuration $C$ where every variable is bounded is finite.
+\end{theorem}
+%
+\begin{proof}
+
+Let $T$ be some derivation tree whose root is a finite configuration $C$ where every variable is bounded. We will prove termination by showing that every possible branch of $T$ can be mapped to a strictly descending sequence in a well-founded order. 
+%
+We do this by showing how to construct a tuple from a configuration (other than \unsat) in such a way that every rule application reduces the tuple with respect to some well-founded order.  Note that no rules apply to the \unsat configuration, so any branch containing \unsat must end with the \unsat configuration.  Now, fix a configuration $C$ different from $\unsat$.
+The first entry in the tuple keeps track of how tight the bounds are on all of the variables.  Let $\Bd$ count the total number of integers in the intervals mapped to by $B$: $\Bd = \sum_{i=1}^k \relu(B(\LVar_i)_1 - B(\LVar_i)_0 + 1)$.
+%
+
+Next are entries that track disequalities.
+Since the set of disequalities do not form an ideal we will argue that new disequalities can only appear through lowering (when we apply the $\simplify_n$ rewrite). As there are only finitely many starting disequalities and finitely many moduli, there are only finitely many number of disequalities that can be created.
+We formalize this as follows.
+%
+We first overload the definition of $\simplify_n$ to apply to sets of expressions. For some set of expressions $G$, $\simplify_n(G) = \{\simplify_n(e) \mid e \in G\}$. Also, note that applying $\simplify_{n_1}$ to $\simplify_{n_2}(e)$, where $n_1 \ge n_2$ has no effect.
+We define a function that gathers all possible disequalities as $\mathcal{F}(A,S)$ where $A = \{a_1\hdots a_j\} \subset \ZZ^{+}$, with $a_i < a_{i+1}$ for $i\in[1,j-1]$ and $S$ is a finite set of expressions.  $\mathcal{F}$ applies every possible combination of $\simplify_a$ for subsets of $A$ to every expression in $S$.  We define $\mathcal{F}$ recursively as follows.
+% \begin{definition} [{$\mathcal{F}: (\NN, \mathcal{P}(\mathcal{P}(\ZZ[X]))) \rightarrow \mathcal{P}(\ZZ[X])$}]
+%  $\mathcal{F}$ is defined as
+\begin{align*}
+  \mathcal{F}(\emptyset, S) & = S\\
+  \mathcal{F}(A, S) & = \simplify_{a_1}(\mathcal{F}(A\setminus\{a_1\},S)) \cup \mathcal{F}(A\setminus\{a_1\},S)
+\end{align*}
+%
+Now, let $A=\{n \mid n\in\ZZNN \land \RNEqsN \in C\}$, let $A_{\infty} = A \cup \{\infty\}$, and let $\ND_n$ denote the number of possible disequalities \emph{not} in the current \RNEqsN: $ \ND_n = \lvert \mathcal{F}(A, \IntNEqs \cup \bigcup_{i \in A} R_{i}^{\not\approx} ) \setminus \RNEqsN \rvert $, where $n\in A_{\infty}$.  Following \Bd, the next $|A_{\infty}|$ entries in the tuple are $\ND_n$, $n\in A_{\infty}$.
+
+Finally, we have entries for each ideal $I_n(\dbk{\REqsN})$, $n\in A_{\infty}$.
+For these entries, we rely on the Noetherian ring ascending chain condition: if a ring is Noetherian, every increasing sequence of ideals in the ring has a largest element (both $\ZZ[\Vars]$ and $\ZZ_n[\Vars]$ are Noetherian). 
+
+Thus, for a non-\unsat configuration $C$, we can construct the following tuple: $(\Bd, \ND_{a_1}\dots \ND_{a_j}, I_{a_1}(\dbk{\REqsN}) \dots, I_{a_j}(\dbk{\REqsN})))$, where $A_\infty = \{a_1,\dots,a_j\}$.  We define a total well-founded order $<_t$ on such tuples as the lexicographic order induced by:
+\begin{itemize}[label=\textbullet]
+    \item  the standard non-negative integer ordering $<$ for $\Bd$;
+    \item  the standard non-negative integer ordering $<$ for each $ND_n$;
+    \item  an order \OrderI for ideals defined as follows: $I \OrderI I'$ iff $I \supset I'$.  This is well-founded by the Noetherian ring ascending chain condition mentioned above.
+\end{itemize}
+
+We now prove termination
+by showing that every rule application either decreases the tuple for the configuration according to $<_{t}$
+or results in \unsat.
+%
+\UnsatOne, \UnsatDiseq, \InconBds all return \unsat.
+%
+\ConstrBds decreases \Bd by tightening the spread of bounds for some variable $\LVar_i$. 
+%
+\InfEq and \LiftEq expand $I_{\infty}(\dbk{\IntEqs})$. 
+%
+\LiftDiseq decreases $\mathit{ND}_{\infty}$.
+%
+\LowerEq expands $I_{n}(\dbk{\REqsN})$.
+%
+\LowerDiseq decreases $\mathit{ND}_n$.
+%
+Each conclusion of \RngLift expands $I_{\infty}(\dbk{\IntEqs})$. 
+%
+Each conclusion of \PrimeSqr expands $I_{n}(\dbk{\REqsN})$.
+Thus, each rule decreases according to a well-founded order, and so the calculus is terminating.
+%
+
+%
+\qed
+\end{proof}

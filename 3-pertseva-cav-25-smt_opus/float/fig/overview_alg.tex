@@ -1,0 +1,20 @@
+% \begin{figure}[t]
+%     \centering
+\begin{algorithm}[t]
+        \caption{Overview of the Refutation Procedure}
+        \label{alg:overview}
+        \KwIn{A set of constraints $C$}
+        \KwOut{\unsat/\unknown}
+        \Fn{{\sc Refute}$(C)$}{
+        \DontPrintSemicolon
+        $(B, \IntEqs, \IntNEqs \hdots \REqsN, \RNEqsN) \leftarrow \Split(C)$ \tcp*[l]{Figure~\ref{fig:split}} 
+        \While{$\LiftLower((B, \IntEqs, \IntNEqs \hdots \REqsN, \RNEqsN))$\tcp*[l]{Section~\ref{subsec:calculus}-\ref{subsec:ilp}}} {\If{$\mathtt{CheckUnsat}((B, \IntEqs, \IntNEqs \hdots \REqsN, \RNEqsN))$\tcp*[l]{Section~\ref{subsec:calculus}}}{\KwRet{\unsat}}}
+        \uIf{$S \leftarrow \Branch((B, \IntEqs, \IntNEqs \hdots \REqsN, \RNEqsN))$ %\tcp*[l]{Figure~\ref{fig:opt_rules}}
+        }
+        {\For{$c_i \in S$}{\uIf{{\sc Refute}$(c_i) == \unknown$}{\KwRet{\unknown}}} \KwRet{\unsat}}
+        {\KwRet {\unknown}}
+        }
+\end{algorithm}
+% \caption{A high level description of the refutation procedure: $(B, \REqsnoc, \RNEqsnoc)$ is the configuration our calculus operates on, defined in Definition~\ref{def:config}. \Split stands for the algebraic encoding rules (Section~\ref{subsec:transform}), \LiftLower and \texttt{CheckUnsat} for rules from the main calculus (Section~\ref{subsec:calculus}-\ref{subsec:ilp}), and \Branch for optional branching rules (Section~\ref{subsec:optimization}). }
+% \label{fig:alg}
+% \end{figure}

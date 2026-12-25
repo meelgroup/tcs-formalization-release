@@ -1,0 +1,20 @@
+Thu Dec 17 03:53:40 UTC 2026
+45af455eb7ff62d43d5c30aad94620c4fb887e05
+'Formalization3AbateCav25Bisim.experiment_quotient' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization3AbateCav25Bisim.experiment_quotient.{u_1, u_2, u_3, u_4, u_5}
+  (hprior : Formalization3AbateCav25Bisim.Prior) {S : Type u_1} {Pi : Type u_2} {Θ : Type u_3} {H : Type u_4}
+  {C : Type u_5} [Fintype C] [DecidableEq C] {k : ℕ} (M : Formalization3AbateCav25Bisim.LTS S Pi k) (f : Θ → S → C)
+  (r : H → S → S → ℕ) (θhat : Θ) (ηhat : C → H) (hLP : ∀ (s t : S), f θhat s = f θhat t → M.label s = M.label t)
+  (O : Formalization3AbateCav25Bisim.SatOracle S) (hO : O.Exact) (Q : Formalization3AbateCav25Bisim.FiniteQuotient C Pi)
+  (hrun : Formalization3AbateCav25Bisim.Program.run O M f r θhat ηhat = some Q) :
+  (Formalization3AbateCav25Bisim.IsStutterBisim M fun s t => f θhat s = f θhat t) ∧
+    ∀ (φ : Formalization3AbateCav25Bisim.StateF Pi),
+      Formalization3AbateCav25Bisim.SysSat M.trans M.label M.init φ ↔
+        Formalization3AbateCav25Bisim.SysSat (fun c d => (c, d) ∈ Q.edges) (fun c => {p | Q.label c p = true})
+          (fun c => c ∈ Q.initial) φ
+structure Formalization3AbateCav25Bisim.Prior : Prop
+number of parameters: 0
+fields: (none)
+constructor:
+  Formalization3AbateCav25Bisim.Prior.mk : Formalization3AbateCav25Bisim.Prior
+Thu Dec 17 03:53:46 UTC 2026

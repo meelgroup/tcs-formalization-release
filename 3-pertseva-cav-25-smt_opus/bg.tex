@@ -1,0 +1,266 @@
+\section{Background}%
+\label{sec:bg}
+
+\begin{comment}
+\begin{outline}
+\1 Notation glossary:
+  \2 \ZZ: integers
+  \2 \ZZNN
+  \2 smod \
+  \2 $\Vars = (X_1, \dots)$: polynomial variables
+  \2 $\bowtie$: predicate
+  \2 $\bowtie_c$: predicate, mod $c$
+  \2 $C_i$: a constant in the problem
+  \2 indexing tuples with square brackets
+  \2 powerset
+  \2 interval (as pairs and as sets) : We abuse pair to also mean closed interval
+  \2 ideal generation $I_n$, indicates the ideal is computed $\ZZ/n[\Vars]$
+  \2 linear combinations $\LC_{Coeffs}(Objects)$
+  \2 explain that $s \not= t$ is an abbreviation for \texttt{not} $s = t$.
+  \2 For a function $f$, $f(x := v)$ represents the function that is everywhere
+  the same as $f$ except at $x$ where it equals $v$.
+  \2 For a set $S$, $S,t$ abbreviates $S \cup \{t\}$
+  \2 As a convention, $x$ is a variable, $n$ is an integer.
+  \2 If $t$ is a tuple/sequence/vector then $t_i$ means the $i^{\mathit{th}}$ element of $T$.
+\1 Notes
+  \2 By ``GB'' we sometimes mean SGB.
+\end{outline}
+\end{comment}
+
+In this section,
+we define notation and provide a brief overview of
+algebra~\cite{mccoy1948rings},
+ideals~\cite{david1991ideals},
+and
+SMT~\cite{BT18}.
+% and zero-knowledge proofs (ZKP).
+%
+More details can be found in the cited work.
+%
+\subsection{Algebra}
+
+\paragraph{Sets, Intervals, and Functions}
+%Let 
+% We use the standard notation for sets and elements.
+%
+%$x$ denote a variable and $n$ a natural number.
+%
+Let $\ZZ$ be the integers, \ZZNN the non-negative integers, and $\ZZ^{+}$ the positive integers. Let $\ZZ^{+}_{\infty}$ be $\ZZ^{+}\cup\{\infty\}$,
+and let $\ZZ_n$ be the non-negative integers less than $n$.
+% In the set $\ZZ^{+}_{\infty}$, all infinities are treated as equivalent, within their respective signs. Further, all operations (except change of sign) with $\pm \infty$ are simplified to $\pm \infty$, e.g, $\infty + n = \infty$.
+%$\{0, \dots, n-1\}$.
+%
+$\Vars$ denotes the set of variables $\{x_1, \dots, x_k\}$.
+%
+%For a set $S$, $2^{S}$ denotes the power set of $S$, i.e.,
+%the set of all subsets of $S$,
+%and
+For a set $S$ and some $t$, the notation $S$,$t$ abbreviates $S \cup \{t\}$.
+$[i,j]$ denotes the closed integer interval from $i$ to $j$.
+%
+Interval intersection is defined in the usual way: $[a,b] \cap [c,d] = [\max(a,c), \min(b,d)]$.  
+% We abuse \emph{interval notation} and interpret $(a,b)$ as a pair,
+% a closed interval,
+% and a set:
+% $(a,b) = \{x \mid a \leq x \leq b \}$.
+% %
+% All of the intervals in this paper are closed.
+%
+For an interval, pair, or sequence $t$, we denote by $t_i$  the $i^{\mathit{th}}$ element of $t$, e.g., $(a,b)_1 = a$.
+%
+%For a function $f$, $f(x := v)$ denotes the function that is $v$ at $x$ and
+%otherwise agrees with $f$.
+%
+We use two variants of the modulo function.
+%
+$a \bmod n$, for $a \in \ZZ$ and $n \in \ZZ^{+}$,
+is the unique $r \in \ZZ_n$ such that $a = qn + r$ for some $q\in\ZZ$
+(as in SMT-LIB~\cite{BarFT-SMTLIB}).
+%
+The signed variant $a \smod n$ is defined as $a \bmod n$ if that value is at
+most $\frac{n}{2}$ and $(a \bmod n) - n$ otherwise.
+
+\paragraph{Polynomial Rings} 
+% A \emph{ring}, $R$, is a set equipped with addition and multiplication operations,
+% such that addition is commutative and associative and has an identity and inverse, and multiplication is associative, has an identity,
+% and distributes over addition.
+%
+Let $R$ be a ring~\cite{dummit_and_foot}.
+%
+We overload $\ZZ$ to also denote the integer ring
+% with standard addition and multiplication
+and $\ZZ_n$ to also denote the ring over $\{0, \dots, n-1\}$, with addition and multiplication modulo $n$.
+%
+Both $\ZZ$ and $\ZZ_n$ are principal ideal rings (PIR), and if $n$ is prime, $\ZZ_n$ is also a \emph{field}.
+%
+Let $R[\Vars]$ denote the ring of polynomials with variables in $\Vars$ and coefficients in $R$.
+%
+%Any time we refer to a polynomial, we assume that all like terms are simplified.
+%
+%\LP{I am not sure where to define Noetherian rings since it relies on ideals}
+%\CB{Either define it right before it's used, or define it right after defining an ideal.}
+%
+In this paper, we focus on the following rings: (1) $\ZZ[\Vars]$, which is the ring of polynomials with integer coefficients, and (2) $\ZZ_n[\Vars]$, which is the ring of polynomials with integer coefficients modulo $n$.
+%
+%[\Vars]$ is a \emph{field}. 
+%Fields don't have \emph{zero-divisors} or nonzero elements that multiply to give zero.
+%Both of these rings are \emph{Noetherian ring}, meaning they satisfy the 
+%Tounify notation for the rings we define $\Cset = \ZZ \cup \{\Int\}$. 
+%
+%We use this notation when describing computation that can occur over $\ZZ[\Vars]$ and $\ZZ/n[\Vars]$. 
+%
+In ring $R[\Vars]$, a \emph{monomial} is a polynomial of the form
+$x^{e_1}_1\cdots x_k^{e_{k}}$, with $e_i\in \ZZNN$.
+%
+When $e_i=0$ for every $i$, we denote the monomial as $1$.
+%
+A \emph{term} is a monomial multiplied by a coefficient.
+%
+Polynomials are written as a sum of terms with distinct monomials.
+
+\paragraph{Monomial Orders}
+A \emph{monomial order} $\le$ is a total order on monomials
+that satisfies the following properties:
+($i$) $1 \le m$ for every monomial $m$;
+and ($ii$) for all monomials $m_1, m_2, m$, if $m_1\leq m_2$, then $m_1m \leq m_2m$.
+%
+Examples of monomial orders for a monomial of the form $x^{e_1}_1\cdots x_k^{e_{k}}$ include the following:
+\emph{lexicographic order} compares monomials by (lexicographically) comparing their exponent tuples $(e_1,\dots,e_k)$,
+% \emph{graded lexicographic order} by comparing $(\sum_i^ke_i, e_1, \ldots, e_k)$,
+\emph{graded reverse lexicographic order} by comparing $(\sum_{i=1}^ke_i, -e_k, \ldots, -e_1 )$,
+and \emph{weighted reverse lexicographic order} by comparing
+$(\sum_{i=1}^kw_ie_i, -e_k, \dots, -e_1)$
+for a fixed tuple of weights $(w_1 \hdots w_k)$.
+%
+Given a monomial order,
+the \emph{leading monomial} of a polynomial $p$, denoted $\lm(p)$,
+is the largest monomial occurring in $p$ with respect to the monomial order.
+The leading term, denoted $\leadt(p)$, is that monomial's term.
+%
+% The \emph{tail}, written as  $\tail(p)$, is the polynomial without the leading
+% term, i.e, $\tail(p)= p - \leadt(p)$
+%
+
+
+\subsection{Ideals}
+For a set of polynomials $S = \{f_1, \dots, f_n\} \subset R[\Vars]$,
+$I(S) = \{g_1f_1 + \dots + g_nf_n \mid g_i \in R[\Vars]\}$ is the \emph{ideal generated by $S$}.
+%
+%Since the polynomials in $\ZZ_n[\Vars]$ are isomorphic to a subset of those in $\ZZ[\Vars]$, a set $S \subset \ZZ_n[\Vars]$
+%can also be considered as a subset of $\ZZ[\Vars]$.
+%
+In order to disambiguate which ring $R$ is meant in the definition of an ideal,
+we use the notation $I_n(S)$, with $n\in\ZZ^{+}_{\infty}$.  The meaning of $I_n(S)$ is either the ideal generated by $S$ with $g_i \in \ZZ_n[\Vars]$, when $n\in\ZZ^{+}$, or the ideal generated by $S$ with $g_i \in \ZZ[\Vars]$, when $n = \infty$.
+
+%\paragraph{Properties}
+A \textit{solution} to the polynomial system $S \subset R[\Vars]$,
+is  $\vec a \in R^{k}$ such that for all $f \in S$, $f(a_1, \dots, a_k)=0$.
+%
+The set of all solutions is called the \emph{variety} of $S$,
+denoted  $\mathcal{V}(S)$.
+%
+As above, we use the subscript $n$ to distinguish among rings.
+%
+Thus $\mathcal{V}_n(S)$ for $n\in\ZZ^{+}$
+is a subset of $\ZZ_n^k$
+and
+$\mathcal{V}_{\infty}(S)$
+is a subset of $\ZZ^k$.
+%
+If $1\in I_n(S)$, then $\mathcal{V}_n(S) = \emptyset$, i.e., $S$ has no solution.
+%
+However, the converse does not hold.
+
+%
+One incomplete test for ideal membership is \emph{reduction}.
+% \AO{
+%   Note to self:
+%   maybe we should use $\leadt$ because of non-fields.
+% }
+%
+For the polynomials $p$, $g$, and $r$ $\in R[\Vars]$, where $R$ is a PIR, $p$ \emph{reduces} to $r$ modulo $g$, written $p \rightarrow_g r$, if some term $t$ of $p$ is divisible by $\leadt(g)$ with $r = p -\frac{t}{\leadt(g)} g$ \cite{eder2021efficient}. 
+% 
+If $R$ is a field, then $p \rightarrow_g r$, if some term $t$ of $p$ is divisible by $\lm(g)$.
+%
+Reduction is also defined for a set of polynomials $S$, written as $p \rightarrow_S r$. $p$ reduces to $r$ modulo $S$ if there is a sequence of reductions from $p$ to $r$, each modulo some polynomial in $S$, and no further reduction of $r$ modulo $S$ is possible.
+%
+If $p$ reduces to 0 modulo $S$ then $p$ belongs to the ideal generated by $S$.
+%
+However, once again, the converse does not hold.
+
+
+\paragraph{\gbs} A \emph{\gb}~\cite{buchberger} is a set of polynomials with special properties, including that reduction is a complete test for ideal membership: 
+%
+$p$ reduces to 0 modulo a \gb iff $p$ belongs to the ideal generated by the \gb.
+%
+There exist numerous algorithms for computing \gbs, including Buchberger's algorithm~\cite{buchberger}, F4~\cite{f4}, and F5~\cite{f5}.
+%
+%At a  high level, they attempt to eliminate leading monomials according to some monomial order via reductions. \LP{Alex is this an okay simplification or is it too simplified?}
+%
+%in terms of \emph{S-polynomials}, defined for two polynomials $p$ and $g$ by $\spoly(p,g) = \frac{\lcm(\lm(p), \lm(g))}{\leadt(p)} \cdot g - \frac{\lcm(\lm(p), \lm(g))}{\leadt(g)} \cdot p $. 
+%
+% To compute a \gb for $S$, we start with $G=S$.  Then, whenever $\spoly(p,g) \rightarrow_G  = r \neq 0$ for some $p, g \in G$ and $r\not\in G$, $r$ is added to $G$.
+%
+% When no more polynomials can be added to $G$, $G$ is a \gb.
+%
+We use $\GB$ with $n\in \ZZ_{\infty}^{+}$ to refer to a \gb computation. 
+%
+The subscript $n$ indicates which ring the \gb is computed in ($n\in \ZZ^{+}$ means $\ZZ
+_n[\Vars]$ and $n = \infty$ means $\ZZ[\Vars]$), while
+$\le$ indicates which monomial order to use. 
+%
+In this paper, we assume \gbs are \emph{strong} and \emph{reduced}, meaning that \GB is always deterministic, producing a single unique basis.
+% \AO{
+%   Note to self:
+%   I need to edit/compress this paragraph once I understand the background needed
+%   for a reader to follow our application of GBs (including to non-fields).
+% }
+
+\subsection{SMT}
+%
+In addition to the algebraic domains above, we also work in the logical setting of many-sorted first-order logic with
+equality~\cite{enderton2001mathematical}.
+%
+$\Sigma$ denotes a signature with a set of sort symbols (including \Bool), a symbol family $\approx_\sigma$  with sort $\sigma \times \sigma \rightarrow \Bool$ for all sorts $\sigma \in \Sigma$,\footnote{We drop the $\sigma$ subscript when it is clear from context.} and a set of interpreted function symbols.
+%
+We assume the usual definitions of well-sorted $\Sigma$-terms and literals, and refer to $\Sigma$-terms of sort \Bool as formulas.
+%
+To distinguish logical $\Sigma$-terms from algebraic terms in polynomials (defined above), we write \emph{$\Sigma$-term} to refer to the former, where $\Sigma$ is the signature.
+%
+A \emph{theory} is a pair $\mathcal{T} = (\Sigma, \textbf{I})$, where $\Sigma$ is a
+signature and $\textbf{I}$ is a class of $\Sigma$-interpretations.
+%
+A \emph{logic} is a theory together with a syntactic restriction on formulas.
+%
+A formula $\phi$ is \emph{satisfiable} if it evaluates to \texttt{true}
+in some interpretation in \textbf{I}.
+%
+Otherwise,
+$\phi$ is \emph{unsatisfiable}.
+
+%
+The CDCL($\mathcal{T}$) framework of SMT aims to determine if a formula $\phi$ is \emph{satisfiable}. 
+%
+At a high level, a \emph{core} module explores the propositional abstraction of $\phi$ and forwards literals corresponding to the current propositional assignment to the \emph{theory solver}.
+%
+A \emph{theory solver}, specialized for a particular theory $\mathcal{T}$, checks if there exists an interpretation that satisfies the received set of literals. 
+We focus on three main theories.
+%
+The theory of finite fields (defined in~\cite{CAV:OKTB23}), which we refer to as \FFT, reasons about finite fields, i.e., rings $\ZZ_n[\Vars]$ where $n$ is prime. 
+%
+We also make use of the standard SMT-LIB~\cite{BarFT-SMTLIB} theories of bit-vectors, which we denote \TheoryBV, and integer arithmetic, which we denote \INT. 
+% 
+For two \INT terms $s$, $t$, we abbreviate the literal $\neg (s \approx t)$ as $s\not\approx t$. 
+%
+We use $\bowtie$ to refer to an operator in the set $\{\approx, \not\approx\}$.
+%
+\NIA refers to the \SMTLib logic that uses the theory \INT and restricts formulas to be quantifier-free.
+%
+
+% \AO{
+%   I removed ZKPs for now.
+%   I don't yet see a reason that any background is needed. We don't seem to discuss them much.
+%   If anyone sees a need for some background here, leave a comment saying what
+%   should be covered and I can write it up!
+% }
+% \subsection{Zero-knowledge proofs}

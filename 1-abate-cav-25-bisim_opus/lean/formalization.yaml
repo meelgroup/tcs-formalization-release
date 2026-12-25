@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Self-reported metadata. Tex2Lean preserves this file on later runs.
+# DRAFT: fill required authors, license, and source details before publication.
+"version": "v0.4"
+"project":
+  "name": "Formalization3AbateCav25Bisim"
+  "authors": []
+  "license": ""
+"sources":
+  -
+    "title": "latex source: ../target.tex"
+    "location": "../target.tex:324"
+"automation":
+  "methods":
+    -
+      "method": "agent"
+      "framework": "Tex2Lean"
+      "models":
+        - "claude-opus-5-5"
+      "tool_setup": "Tex2Lean model and proof orchestration; Lean compiler checks."
+"review":
+  "status": "unchecked"
+"status":
+  "main_results":
+    -
+      "declaration": "Formalization3AbateCav25Bisim.experiment_quotient"
+      "file": "Formalization3AbateCav25Bisim/Model/Theorem.lean"
+"alignment":
+  "namespace": "Formalization3AbateCav25Bisim"
+  "statements":
+    -
+      "source": "../target.tex:324"
+      "lean": "Formalization3AbateCav25Bisim.experiment_quotient"
+      "module": "Formalization3AbateCav25Bisim/Model/Theorem.lean"

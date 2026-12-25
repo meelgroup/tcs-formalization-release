@@ -1,0 +1,42 @@
+\section{Proofs of lifting and lowering lemmas.}
+\label{sec:lemmaproofs}
+\setcounter{lemma}{0}
+\begin{lemma}
+Let $C$ be a multimodular system with bounds $B$ and modulus-$n$ equality subsystem $\REqsN$, with $n\in\ZZ^{+}$.
+Then, an equality $e \bmod n = 0$ is liftable in $C$ if
+(1) $\dbk{e}
+\in I_n(\dbk{R_n^=})$
+and
+(2) $\CalcBds(B,e) \subseteq [1-n, n-1]$.
+\end{lemma}
+\begin{proof}
+  Since $\dbk{e} \in I_n(\dbk{R_n^=})$, $e \bmod n = 0$ is implied by $C$.
+  Thus, we simply must show that $C$ and $C \cup \{e = 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfiable.  Since
+  $e \bmod n = 0$ is entailed by $C$ and since $\CalcBds(B,e)\subseteq [1-n, n-1]$, it follows that in any interpretation $\interp$ of $C$, $e^{\interp}$ (i.e., the value assigned by $\interp$ to $e$) must be divisible by $n$ and in the range $[1-n,n-1]$, meaning it must be equal to zero.  Thus, the same interpretation also satisfies $e = 0$.\qed
+\end{proof}
+%
+\begin{lemma}
+Let $C$ be a multimodular system with modulus-$n$ disequality subsystem $R_n^{\neq}$, with $n\in\ZZ^{+}$.
+Then a disequality $e\bmod n \neq 0$ is liftable in $C$ w.r.t. $n$ if $e\in R_n^{\neq}$.
+\end{lemma}
+\begin{proof}
+  Suppose $e \in \RNEqsN$.  This means that $C$ implies $e \bmod n \ne 0$, so we must simply show that $C$ and $C \cup \{e \neq 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfied by some interpretation $\interp$.  We know that $e^{\interp}$ cannot be divisible by n.  So in particular, it cannot be 0.  Thus $\interp$ also satisfies $e \neq 0$.\qed
+\end{proof}
+%
+\begin{lemma}
+  Let $C$ be a multimodular system with integer equalities $\IntEqs$.
+  If $e$ is an expression and $\dbk{e} \in  I_{\infty}(\dbk{\IntEqs})$, then $e=0$ is lowerable with respect to every $n\in\ZZ^{+}$.
+\end{lemma}
+\begin{proof}
+Since $\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$, $e=0$ is implied by $C$.
+  Thus, we simply must show that $C$ and $C \cup \{e \bmod n = 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfiable.  Since
+  $e = 0$ is entailed by $C$, it follows that in any interpretation $\interp$ of $C$, $e^{\interp} = 0$.  Thus, the same interpretation also satisfies $e \bmod n = 0$ for every $n\in\ZZ^{+}$.\qed
+\end{proof}
+\begin{lemma}
+    Let $C$ be a multimodular system with integer disequalities $\IntNEqs$ and bounds $B$.
+    Then, if $n\in\ZZ^{+}$, a disequality $e \neq 0$ is lowerable in $C$ w.r.t to $n$ if (1) $e \in \IntNEqs$ and (2) $\CalcBds(B,e) \subseteq [1-n,n-1]$ 
+\end{lemma}
+\begin{proof}
+Since $e \in \IntNEqs$, $e\ne 0$ is implied by $C$.
+  Thus, we simply must show that $C$ and $C \cup \{e \bmod n \ne 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfiable.  Since $e \ne 0$ is entailed by $C$, in any interpretation $\interp$ of $C$, $e^{\interp} \ne 0$.  We also know that $e^\interp \in [1-n,n-1]$.  Thus, $e^\interp$ cannot be divisible by $n$.  Thus $\interp$ also satisfies $e \bmod n \ne 0$.\qed
+\end{proof}

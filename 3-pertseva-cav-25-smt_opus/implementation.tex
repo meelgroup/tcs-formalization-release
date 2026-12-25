@@ -1,0 +1,42 @@
+\section{Implementation}
+\label{sec:implementation}
+We implemented our refutation procedure in the cvc5 SMT solver \cite{cvc5} as an alternative to the existing nonlinear integer solver.
+%
+% \LP{Theoretically it should be a 'check', as opposed to 'alternative', I can change the code to this but this paper evaluates the procedure as a standalone so I am not sure how to describe it best}
+% \AO{I think this description is great!}
+%
+We use Singular v4.4.0 \cite{DGPS} for the algebraic components of our procedure and glpk \cite{glpk} v4.6.0 for solving the integer linear constraints problems from Section~\ref{subsec:ilp}.
+%
+% The solver can be enabled with the \texttt{---mod-range-solver} option.
+% \AO{I would recommend cutting this sentence, since we have not merged into \texttt{main}.}
+%
+Below we describe the key details in our implementation.
+
+% \paragraph{Termination} We restrict \ConstrBds to $100$ consecutive iterations.
+
+
+ \paragraph{Rewrites} Our implementation  disables all rewrites for the $\bmod$ operator but retains the remaining cvc5 rewrites and pre-processing passes. 
+    %It is sound due to congruence classes.\LP{I actually don't know if the second rewrite is interesting enough to include} The second, for prime moduli multiplies each \OurLogic term by the inverse of the greatest coefficient in the term \emph{if} the resulting term has tighter bounds. 
+    % \item \textbf{Initialization}: Prior to \Split procedure we initialize an \REqsN, \RNEqsN for every integer constant in the constraints set $C$.
+    % \AO{
+    %     Right now the pseudocode suggests that the \REqsN are an output of \Split;
+    %     that is, that the \REqsN do not exist prior to \Split running.
+    %     In light of that, this comment seems a bit weird.
+    % }
+    % \LP{What if I say inside the \Split procedure?}
+ \paragraph{Ideal Membership Check}
+    To check if a polynomial version of an expression is in $I_{n}(\dbk{\REqsN})$
+    we compute a \gb (GB) of \dbk{\REqsN} using \emph{graded reverse lexicographic order}   unless \dbk{\REqsN} is already a GB.
+    (Recall that reduction by a GB is a complete ideal membership test.)
+    %As a default and for polynomials over the integers we use \emph{graded reverse lexicographic order}. 
+    %but switch to \emph{weighted reverse lexicographical} for $n \neq \infty$ when using the weighted GB to find liftable expressions, to avoid repeating computation.
+    To prevent GB computation from becoming a bottleneck, we impose a 30-second timeout.
+    If a timeout occurs, we only check inclusion in the set instead of the ideal.
+  \paragraph{Liftable Equalities via Integer Linear Constraints}
+    Experimental results showed that integer linear constraint solvers  perform poorly on problems with large integer constants.  %%(Section~\ref{subsec:lift_eval}).
+    To address this issue, our implementation  uses an approximate version where we scale constants using signed log defined as $\slog_2(a) = \frac{|a|}{a}\log_2(a)$ and use a 30-second timeout. Details of our approximation, including empirical results that motivate this approximation can be found in Appendix~\ref{sec:aprox_imp}. All experimental results reported in the paper use this relaxation of the  encoding. 
+    
+   % {Details on the poor performance and approximate implementation are included in Appendix~\ref{sec:aprox_imp}}
+    
+
+

@@ -1,0 +1,289 @@
+\newcommand{\xspacemm}{\ifmmode\else\xspace\fi}
+\newcommand{\mathnoun}[1]{\ensuremath{#1}\xspacemm}
+\newcommand{\newmathnoun}[2]{\newcommand{#1}{\mathnoun{#2}}}
+\newcommand{\renewmathnoun}[2]{\renewcommand{#1}{\mathnoun{#2}}}
+\newcommand{\newnoun}[2]{\newcommand{#1}{#2\xspace}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Math
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\renewcommand{\vec}{\mathbf}
+\newmathnoun{\FF}{\mathbb{F}}
+\newmathnoun{\ZZ}{\mathbb{Z}}
+\newmathnoun{\ZZNN}{\mathbb{Z}_{\geq0}}
+\newmathnoun{\PosZZ}{\mathbb{Z}_{\infty}^{+}}
+\newmathnoun{\QQ}{\mathbb{Q}}
+\newmathnoun{\NN}{\mathbb{N}}
+\newmathnoun{\C}{\mathcal{C}}
+\newmathnoun{\EE}{\mathbb{E}}
+\newmathnoun{\GG}{\mathbb{G}}
+\newmathnoun{\sP}{\mathcal{P}}
+\newmathnoun{\KK}{\mathbb{K}}
+\newcommand{\gen}[1]{\mathnoun{I\left({#1}\right)}}
+\newcommand{\genN}[1]{\mathnoun{I_n\left({#1}\right)}}
+% \newcommand{\gen}[1]{\mathnoun{\left\langle{#1}\right\rangle}}
+\newmathnoun{\BV}{\mathbb{Z}_{2^b}}
+\newmathnoun{\FFp}{\mathbb{F}_p}
+\newmathnoun{\FFq}{\mathbb{F}_q}
+\newmathnoun{\LC}{\mathsf{LC}}
+\newcommand{\smod}{%
+  \mathchoice{\mskip1mu}{\mskip1mu}{\mskip5mu}{\mskip5mu}%
+  \mathbin{\mathrm{smod}}%
+  \mathchoice{\mskip1mu}{\mskip1mu}{\mskip5mu}{\mskip5mu}%
+}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% highlight
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\hi}[1]{{\color{red} #1}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% anonymity & short version
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\ifanonymous
+  \newcommand{\infullversion}{
+    This material cannot be included for space reasons.
+    %
+    See the full version of this paper,
+    online at \texttt{REDACTED}.
+  }
+\else
+  \newcommand{\infullversion}{
+    This material cannot be included for space reasons.
+    %
+    See the full version of this paper~\cite{fullversion}.
+  }
+\fi
+% if not short version
+\newcommand{\ifuncut}{\ifshortversion\infullversion\else}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% typesetting
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% space between a table and its caption
+\newcommand{\tabCaptionSpace}{\vspace{1ex}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% natural language
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\gb}{Gr\"obner basis\xspace}
+\newcommand{\gbs}{Gr\"obner bases\xspace}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% fragment
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+\newcommand{\logicsize}{\fontsize{8}{9}\selectfont}
+\newcommand{\qfnia}{{\logicsize\ensuremath{\mathsf{QF\_NIA}}}\xspace}
+\newcommand{\qfmia}{{\logicsize\ensuremath{\mathsf{QF\_MIA}}}\xspace}
+\newcommand{\qfbv}{{\logicsize\ensuremath{\mathsf{ QF\_BV}}}\xspace}
+\newcommand{\qfff}{{\logicsize\ensuremath{\mathsf{QF\_FF}}}\xspace}
+
+\newcommand{\OurFrag}{$\mathcal{T}_\mathtt{mod}$\xspace}
+\newcommand{\SigFrag}{$\Sigma_\mathtt{multi}$\xspace}
+\newcommand{\SigINT}{$\Sigma_\mathtt{INT}$\xspace}
+\newcommand{\FFT}{$\mathcal{T}_\mathtt{FF}$\xspace}
+\newcommand{\TheoryBV}{$\mathcal{T}_\mathtt{BV}$\xspace}
+\newcommand{\SigFF}{$\Sigma_\mathtt{FF}$\xspace}
+\newcommand{\NIA}{\qfnia}
+\newcommand{\OurLogic}{\qfmia}
+
+\newcommand{\INT}{$\mathcal{T}_\mathtt{Int}$\xspace}
+
+\newcommand{\Exp}{\ensuremath{\mathsf{Exp}}\xspace}
+\newcommand{\Int}{\ensuremath{\mathsf{Int}}\xspace}
+\newcommand{\Bool}{\ensuremath{\mathsf{Bool}}\xspace}
+\newcommand{\Mod}{\ensuremath{\mathsf{Mod}}\xspace}
+\newcommand{\Const}{\ensuremath{\mathsf{Const}}\xspace}
+\newcommand{\Var}{\ensuremath{\mathsf{Var}}\xspace}
+
+\newcommand{\Vars}{\ensuremath{X}\xspace}
+\newcommand{\LVars}{\ensuremath{\mathcal{X}}\xspace}
+\newcommand{\LVar}{\ensuremath{\mathsf{x}}\xspace}
+
+\newcommand{\conf}{\ensuremath{\mathcal{C}}\xspace}
+\newcommand{\Cset}{\ensuremath{\ZZ^{{\Int}}}\xspace}
+\newcommand{\interp}{\ensuremath{\mathcal{I}}\xspace}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% procedure
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\toPoly}{\texttt{toPoly}}
+
+\newmathnoun{\REqsnoc}{R^{\approx}}
+\newmathnoun{\RNEqsnoc}{R^{\not \approx}}
+\newmathnoun{\REqs}{R^{=}_{c}}
+\newmathnoun{\RNEqs}{R^{\neq}_{c}}
+\newmathnoun{\Bounds}{\texttt{B}}
+\newmathnoun{\IntEqs}{R^{\approx}_{\infty}}
+\newmathnoun{\IntNEqs}{R^{\not \approx}_{\infty}}
+\newmathnoun{\RParam}{R^{\bowtie}_{n}}
+\newmathnoun{\RParamInt}{R^{\bowtie}_{c}}
+\newmathnoun{\RParamOnlyInt}{R^{\bowtie}_{\infty}}
+\newmathnoun{\RMod}{R_{\text{n}}}
+\newmathnoun{\RInt}{R_{\infty}}
+\newmathnoun{\REqsI}{R^{\approx}_{c_i}}
+\newmathnoun{\REqsN}{R^{\approx}_{n}}
+\newmathnoun{\REqsNO}{R^{\approx}_{n_1}}
+\newmathnoun{\REqsNi}{R^{\approx}_{n_i}}
+\newmathnoun{\REqsNj}{R^{\approx}_{n_j}}
+\newmathnoun{\RNEqsN}{R^{\not \approx}_{n}}
+\newmathnoun{\RNEqsI}{R^{\not \approx}_{c_i}}
+\newcommand{\simplify}{\ensuremath{\mathit{simp}}\xspace}
+
+\newmathnoun{\sat}{\ensuremath{\mathsf{sat}}\xspace}
+\newmathnoun{\unsat}{\ensuremath{\mathsf{unsat}}\xspace}
+\newmathnoun{\unknown}{\ensuremath{\mathsf{unknown}}\xspace}
+
+\newcommand{\SMTdiv}{%
+  \mathchoice{\mskip1mu}{\mskip1mu}{\mskip5mu}{\mskip5mu}%
+  \mathbin{\mathrm{div}}%
+  \mathchoice{\mskip1mu}{\mskip1mu}{\mskip5mu}{\mskip5mu}%
+}
+\newmathnoun{\CalcBds}{\mathtt{CalcBds}}
+\newcommand{\SMTLib}{SMT-LIB\xspace}
+
+\newmathnoun{\Reduce}{\mathtt{Reduce}}
+\newmathnoun{\branch}{
+  \mathchoice{\mskip1mu}{\mskip1mu}{\mskip5mu}{\mskip5mu}%
+  \mathbin{\mathrm{\lvert\,\lvert}}%
+  \mathchoice{\mskip1mu}{\mskip1mu}{\mskip5mu}{\mskip5mu}%
+  }
+
+\newmathnoun{\GB}{\mathtt{
+GB}_{n, \le}}
+
+\newmathnoun{\WeightedGB}{\mathtt{
+GB}_{\mathit{wtd}(n,B)}}
+\newmathnoun{\lm}{\mathit{lm}}
+\newmathnoun{\lcm}{\mathit{lcm}}
+\newmathnoun{\leadt}{\mathit{lt}}
+\newmathnoun{\relu}{\mathtt{ReLU}}
+\newmathnoun{\coef}{\mathtt{coef}}
+\newmathnoun{\lowerbnd}{\mathtt{lb}}
+\newmathnoun{\upperbnd}{\mathtt{ub}}
+\newmathnoun{\tail}{\mathit{tail}}
+\newmathnoun{\pnew}{e'}
+\newmathnoun{\spoly}{\mathit{spoly}}
+
+\newmathnoun{\calcBds}{\texttt{CalcBds}}
+\newmathnoun{\impC}{\vDash_c}
+\newmathnoun{\impN}{\vDash_n}
+\newmathnoun{\nimpN}{\nvDash_n}
+\newmathnoun{\nimpC}{\nvDash_c}
+\newmathnoun{\nimpInt}{\nvDash_{\Int}}
+\newmathnoun{\LiftPoly}{\mathtt{LP}_n^B}
+\newmathnoun{\inv}{\texttt{inv}}
+\newmathnoun{\liftN}{\textit{lift}_{n,B}}
+\renewmathnoun{\inf}{\textit{inf}}
+\newmathnoun{\lowerN}{\textit{lower}_{n,B}}
+
+
+% double brackets
+\newcommand{\dbk}[1]{\ensuremath{\llbracket{#1}\rrbracket}\xspacemm}
+% big double brackets
+\newcommand{\Dbk}[1]{\ensuremath{\left\llbracket{#1}\right\rrbracket}\xspacemm}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% benchmarks
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\benchFfBvSp}{\texttt{f/b(s)}\xspacemm}
+\newcommand{\benchFfBvMp}{\texttt{f/b(m)}\xspacemm}
+\newcommand{\benchFfFfSp}{\texttt{f/f(s)}\xspacemm}
+\newcommand{\benchFfFfMp}{\texttt{f/f(m)}\xspacemm}
+\newcommand{\benchBvFfMp}{\texttt{b/f(m)}\xspacemm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% mathterms
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\IntPoly}{$\mathbb{Z}[X]$\xspacemm}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Calculus Rules 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ConstrLow}{\texttt{ConstrLow}\xspacemm}
+\newcommand{\ConstrUp}{\texttt{ConstrUp}\xspacemm}
+\newcommand{\ModExp}{\texttt{ModExp}\xspacemm}
+\newcommand{\IntExp}{\texttt{IntExp}\xspacemm}
+\newcommand{\GEQ}{\texttt{GEQ}\xspacemm}
+\newcommand{\nGEQ}{\texttt{nGEQ}\xspacemm}
+\newcommand{\LEQ}{\texttt{LEQ}\xspacemm}
+\newcommand{\nLEQ}{\texttt{nLEQ}\xspacemm}
+\newcommand{\OneGB}{\texttt{UnsatOne}\xspacemm}
+\newcommand{\UnsatOne}{\texttt{UnsatOne}\xspacemm}
+\newcommand{\UnsatDiseq}{\texttt{UnsatDiseq}\xspacemm}
+\newcommand{\InconBds}{\texttt{UnsatBds}\xspacemm}
+\newcommand{\UnsatBds}{\texttt{UnsatBds}\xspacemm}
+\newcommand{\Simp}{\texttt{Simp}\xspacemm}
+\newcommand{\LiftEq}{\texttt{LiftEq}\xspacemm}
+\newcommand{\LiftEqGB}{\texttt{LiftEqGB}\xspacemm}
+\newmathnoun{\LiftEqH}{\texttt{LiftEqH}}
+\newcommand{\LiftEqInv}{\texttt{LiftEq\textsubscript{Inv}}\xspacemm}
+\newcommand{\LiftDiseq}{\texttt{LiftDiseq}\xspacemm}
+\newcommand{\LowerEq}{\texttt{LowerEq}\xspacemm}
+\newcommand{\LowerDiseq}{\texttt{LowerDiseq}\xspacemm}
+\newmathnoun{\ConstrBds}{\texttt{ConstrBds}}
+\newcommand{\InfEq}{\texttt{InfEq}\xspacemm}
+\newcommand{\RngLift}{\texttt{RngLift}\xspacemm}
+\newcommand{\PrimeSqr}{\texttt{ZeroOrOne}\xspacemm}
+\newcommand{\SimpR}{\texttt{SimpR}\xspacemm}
+\newcommand{\SimpInt}{\texttt{SimpInt}\xspacemm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Hueristics
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newmathnoun{\HeuristicGB}{H_{\mathtt{GB}}}
+
+\newmathnoun{\HeuristicILP}{H_{\mathtt{ILP}}}
+
+\newmathnoun{\HeuristicILPAprox}{H_{\mathtt{ILPaprox}}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%ILP
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newmathnoun{\PhiAprox}{\phi_{\mathit{aprox}}}
+
+\newmathnoun{\PhiBoth}{\phi_{(\mathit{aprox})?}}
+
+\newmathnoun{\slog}{\text{slog}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Orderings for termination
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newmathnoun{\OrderBd}{<_{\mathit{Bd}}}
+\newmathnoun{\Bd}{\mathit{Bd}}
+\newmathnoun{\ND}{\mathit{ND}}
+\newmathnoun{\OrderND}{<_{\mathit{ND}_n}}
+\newmathnoun{\OrderI}{<_{I_n}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% feedback
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newnoun{\mm}{math mode}
+\newcommand{\useMm}{\AO{Use \mm.}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Psuedo Code 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newmathnoun{\Split}{\mathtt{Split}}
+\newmathnoun{\LiftLower}{\mathtt{Exchange}}
+\newmathnoun{\CheckUnsat}{\mathtt{CheckUnsat}}
+\newmathnoun{\Branch}{\mathtt{Branch}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Notation for GB proof
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newmathnoun{\lmp}{\dbk{m_{p_i}}}
+\newmathnoun{\lmg}{\dbk{m_{g_i}}}
+\newmathnoun{\lme}{\dbk{m_{g_i}}}

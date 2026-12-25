@@ -1,0 +1,418 @@
+\begin{thebibliography}{10}
+
+\bibitem{cocoalib}
+J.~Abbott and A.~M. Bigatti.
+\newblock {CoCoALib}: A {C++} library for computations in commutative algebra... and beyond.
+\newblock In {\em International Congress on Mathematical Software}, 2010.
+
+\bibitem{abraham2021deciding}
+E.~{\'A}brah{\'a}m, J.~H. Davenport, M.~England, and G.~Kremer.
+\newblock Deciding the consistency of non-linear real arithmetic constraints with a conflict driven search using cylindrical algebraic coverings.
+\newblock {\em Journal of Logical and Algebraic Methods in Programming}, 119, 2021.
+
+\bibitem{cvc5}
+H.~Barbosa, C.~W. Barrett, M.~Brain, G.~Kremer, H.~Lachnitt, M.~Mann, A.~Mohamed, M.~Mohamed, A.~Niemetz, A.~N{\"{o}}tzli, A.~Ozdemir, M.~Preiner, A.~Reynolds, Y.~Sheng, C.~Tinelli, and Y.~Zohar.
+\newblock cvc5: {A} versatile and industrial-strength {SMT} solver.
+\newblock In {\em TACAS}, 2022.
+
+\bibitem{barreto2003constructing}
+P.~S. Barreto, B.~Lynn, and M.~Scott.
+\newblock Constructing elliptic curves with prescribed embedding degrees.
+\newblock In {\em SCN}, 2003.
+
+\bibitem{BarFT-SMTLIB}
+C.~Barrett, P.~Fontaine, and C.~Tinelli.
+\newblock {The Satisfiability Modulo Theories Library (SMT-LIB)}.
+\newblock {\tt www.SMT-LIB.org}, 2016.
+
+\bibitem{BT18}
+C.~Barrett and C.~Tinelli.
+\newblock Satisfiability modulo theories.
+\newblock In E.~M. Clarke, T.~A. Henzinger, H.~Veith, and R.~Bloem, editors, {\em Handbook of Model Checking}, pages 305--343. Springer International Publishing, 2018.
+
+\bibitem{barrett1986implementing}
+P.~Barrett.
+\newblock Implementing the rivest shamir and adleman public key encryption algorithm on a standard digital signal processor.
+\newblock In {\em CRYPTO}, 1986.
+
+\bibitem{bjorner2024arithmetic}
+N.~Bj{\o}rner and L.~Nachmanson.
+\newblock Arithmetic solving in z3.
+\newblock In {\em CAV}, 2024.
+
+\bibitem{bosma1997magma}
+W.~Bosma, J.~Cannon, and C.~Playoust.
+\newblock The {Magma} algebra system {I}: The user language.
+\newblock {\em Journal of Symbolic Computation}, 24(3-4):235--265, 1997.
+
+\bibitem{bls12381}
+S.~Bowe.
+\newblock {BLS12-381}: New zk-snark elliptic curve construction, Mar. 2017.
+\newblock \url{https://electriccoin.co/blog/new-snark-curve/}.
+
+\bibitem{brummayer2009boolector}
+R.~Brummayer and A.~Biere.
+\newblock Boolector: An efficient {SMT} solver for bit-vectors and arrays.
+\newblock In {\em TACAS}, 2009.
+
+\bibitem{buchberger1965algorithmus}
+B.~Buchberger.
+\newblock {\em Ein Algorithmus zum Auffinden der Basiselemente des Restklassenringes nach einem nulldimensionalen Polynomideal}.
+\newblock PhD thesis, University of Innsbruck, 1965.
+
+\bibitem{buchberger}
+B.~Buchberger.
+\newblock A theoretical basis for the reduction of polynomials to canonical forms.
+\newblock {\em SIGSAM Bulletin}, 1976.
+
+\bibitem{caviness2012quantifier}
+B.~F. Caviness and J.~R. Johnson.
+\newblock {\em Quantifier elimination and cylindrical algebraic decomposition}.
+\newblock Springer Science \& Business Media, 2012.
+
+\bibitem{chaliasos2024sok}
+S.~Chaliasos, J.~Ernstberger, D.~Theodore, D.~Wong, M.~Jahanara, and B.~Livshits.
+\newblock {SoK}: What don't we know? understanding security vulnerabilities in {SNARKs}.
+\newblock In {\em USENIX Security}, 2024.
+
+\bibitem{leo}
+C.~Chin, H.~Wu, R.~Chu, A.~Coglio, E.~McCarthy, and E.~Smith.
+\newblock Leo: A programming language for formally verified, zero-knowledge applications, 2021.
+\newblock {P}reprint at \url{https://ia.cr/2021/651}.
+
+\bibitem{cimatti2018incremental}
+A.~Cimatti, A.~Griggio, A.~Irfan, M.~Roveri, and R.~Sebastiani.
+\newblock Incremental linearization for satisfiability and verification modulo nonlinear arithmetic and transcendental functions.
+\newblock {\em ACM TOCL}, 19(3), 2018.
+
+\bibitem{leover}
+A.~Coglio, E.~McCarthy, E.~Smith, C.~Chin, P.~Gaddamadugu, and M.~Dellepere.
+\newblock Compositional formal verification of zero-knowledge circuits, 2023.
+\newblock \url{https://ia.cr/2023/1278}.
+
+\bibitem{corzilius2015smt}
+F.~Corzilius, G.~Kremer, S.~Junges, S.~Schupp, and E.~{\'A}brah{\'a}m.
+\newblock {SMT-RAT}: an open source {C++} toolbox for strategic and parallel {SMT} solving.
+\newblock In {\em SAT}, 2015.
+
+\bibitem{circomspect}
+F.~Dahlgren.
+\newblock It pays to be {C}ircomspect.
+\newblock \url{https://blog.trailofbits.com/2022/09/15/it-pays-to-be-circomspect/}, 2022.
+\newblock Accessed: 15 October 2023.
+
+\bibitem{davenport1992axiom}
+J.~Davenport.
+\newblock The axiom system, 1992.
+
+\bibitem{david1991ideals}
+C.~David.
+\newblock {Ideals, Varieties, and Algorithms-An Introduction to Computational Algebraic Geometry and Commutative Algebra}.
+\newblock {\em Undergraduate Texts in Mathematics}, 1991.
+
+\bibitem{DGPS}
+W.~Decker, G.-M. Greuel, G.~Pfister, and H.~Sch\"onemann.
+\newblock {\sc Singular} {4-4-0} --- {A} computer algebra system for polynomial computations.
+\newblock \url{http://www.singular.uni-kl.de}, 2024.
+
+\bibitem{diffie1976new}
+W.~Diffie and M.~E. Hellman.
+\newblock New directions in cryptography.
+\newblock {\em {IEEE} Transactions on Information Theory}, 22(6), 1976.
+
+\bibitem{dummit_and_foot}
+D.~S. Dummit and R.~M. Foote.
+\newblock {\em Abstract algebra}, volume~3.
+\newblock Wiley Hoboken, 2004.
+
+\bibitem{yices22}
+B.~Dutertre.
+\newblock Yices 2.2.
+\newblock In {\em CAV}, 2014.
+
+\bibitem{eder2021efficient}
+C.~Eder and T.~Hofmann.
+\newblock Efficient {Gr{\"o}bner} bases computation over principal ideal rings.
+\newblock {\em Journal of Symbolic Computation}, 103:1--13, 2021.
+
+\bibitem{eisenbud2001computations}
+D.~Eisenbud, D.~R. Grayson, M.~Stillman, and B.~Sturmfels.
+\newblock {\em Computations in algebraic geometry with Macaulay 2}, volume~8.
+\newblock Springer Science \& Business Media, 2001.
+
+\bibitem{enderton2001mathematical}
+H.~B. Enderton.
+\newblock {\em A mathematical introduction to logic}.
+\newblock Elsevier, 2001.
+
+\bibitem{erbsen2018systematic}
+A.~Erbsen, J.~Philipoom, J.~Gross, R.~Sloan, and A.~Chlipala.
+\newblock Systematic generation of fast elliptic curve cryptography implementations.
+\newblock Technical report, MIT, 2018.
+
+\bibitem{erbsen2020simple}
+A.~Erbsen, J.~Philipoom, J.~Gross, R.~Sloan, and A.~Chlipala.
+\newblock Simple high-level code for cryptographic arithmetic: With proofs, without compromises.
+\newblock {\em ACM SIGOPS Operating Systems Review}, 54(1), 2020.
+
+\bibitem{f4}
+J.~C. Faugére.
+\newblock A new efficient algorithm for computing {Gröbner} bases (f4).
+\newblock {\em Journal of Pure and Applied Algebra}, 139(1):61--88, 1999.
+
+\bibitem{f5}
+J.~C. Faugére.
+\newblock A new efficient algorithm for computing {Gr\"{o}bner} bases without reduction to zero (f5).
+\newblock In {\em ISSAC}. ACM, 2002.
+
+\bibitem{fournet2016certified}
+C.~Fournet, C.~Keller, and V.~Laporte.
+\newblock A certified compiler for verifiable computing.
+\newblock In {\em CSF}, 2016.
+
+\bibitem{franzle2006efficient}
+M.~Fr{\"a}nzle, C.~Herde, T.~Teige, S.~Ratschan, and T.~Schubert.
+\newblock Efficient solving of large non-linear arithmetic constraint systems with complex boolean structure.
+\newblock {\em Journal on Satisfiability, Boolean Modeling and Computation}, 1(3-4), 2006.
+
+\bibitem{gap}
+{GAP} {\textendash} {G}roups, {A}lgorithms, and {P}rogramming, {V}ersion 4.13dev.
+\newblock \href{https://www.gap-system.org}{\texttt{https://www.gap-system.org}}, this year.
+
+\bibitem{gentry2009fully}
+C.~Gentry.
+\newblock Fully homomorphic encryption using ideal lattices.
+\newblock In {\em STOC}, 2009.
+
+\bibitem{goldwasser1989knowledge}
+S.~Goldwasser, S.~Micali, and C.~Rackoff.
+\newblock The knowledge complexity of interactive proof systems.
+\newblock {\em {SIAM} Journal of Computation}, 18(1):186--208, 1989.
+
+\bibitem{graham2020solving}
+S.~Graham-Lengrand, D.~Jovanovi{\'c}, and B.~Dutertre.
+\newblock Solving bitvectors with {MCSAT}: explanations from bits and pieces.
+\newblock In {\em IJCAR}, 2020.
+
+\bibitem{hadermsthesis}
+T.~Hader.
+\newblock Non-linear {SMT}-reasoning over finite fields, 2022.
+\newblock MS Thesis (TU Wein).
+
+\bibitem{LPAR:HKK23}
+T.~Hader, D.~Kaufmann, and L.~Kov{\'{a}}cs.
+\newblock {SMT} solving over finite field arithmetic.
+\newblock In {\em LPAR}, 2023.
+
+\bibitem{hadersmt22}
+T.~Hader and L.~Kovács.
+\newblock Non-linear {SMT}-reasoning over finite fields.
+\newblock In {\em SMT}, 2022.
+\newblock Extended Abstract.
+
+\bibitem{goldilocks2015hamburg}
+M.~Hamburg.
+\newblock Ed448-goldilocks, a new elliptic curve, 2015.
+\newblock \url{https://ia.cr/2015/625}.
+
+\bibitem{heck1993introduction}
+A.~Heck and W.~Koepf.
+\newblock {\em Introduction to MAPLE}, volume 1993.
+\newblock 1993.
+
+\bibitem{intervalarithmetic}
+T.~Hickey, Q.~Ju, and M.~H. Van~Emden.
+\newblock Interval arithmetic: From principles to implementation.
+\newblock {\em ACM}, 48(5):1038–1068, Sept. 2001.
+
+\bibitem{jovanovic2017solving}
+D.~Jovanovi{\'c}.
+\newblock Solving nonlinear integer arithmetic with {MCSAT}.
+\newblock In {\em VMCAI}, 2017.
+
+\bibitem{jovanovic2013solving}
+D.~Jovanovi{\'c} and L.~De~Moura.
+\newblock Solving non-linear arithmetic.
+\newblock {\em ACM Communications in Computer Algebra}, 46(3/4), 2013.
+
+\bibitem{jovanovic2011cutting}
+D.~Jovanovi{\'c} and L.~d. Moura.
+\newblock Cutting to the chase solving linear integer arithmetic.
+\newblock In {\em CADE}, 2011.
+
+\bibitem{kosba2018xjsnark}
+A.~Kosba, C.~Papamanthou, and E.~Shi.
+\newblock {xJsnark}: A framework for efficient verifiable computation.
+\newblock In {\em IEEE S\&P}, 2018.
+
+\bibitem{liang2014dpll}
+T.~Liang, A.~Reynolds, C.~Tinelli, C.~Barrett, and M.~Deters.
+\newblock A {DPLL(T)} theory solver for a theory of strings and regular expressions.
+\newblock In {\em CAV}. Springer.
+
+\bibitem{coda}
+J.~Liu, I.~Kretz, H.~Liu, B.~Tan, J.~Wang, Y.~Sun, L.~Pearson, A.~Miltner, I.~Dillig, and Y.~Feng.
+\newblock Certifying zero-knowledge circuits with refinement types, 2023.
+\newblock \url{https://ia.cr/2023/547}.
+
+\bibitem{glpk}
+A.~Makhorin.
+\newblock {GNU} linear programming kit version 4.6.0.
+\newblock http://www.gnu.org/software/glpk/glpk.html, 2024.
+
+\bibitem{marechal2016polyhedral}
+A.~Mar{\'e}chal, A.~Fouilh{\'e}, T.~King, D.~Monniaux, and M.~P{\'e}rin.
+\newblock Polyhedral approximation of multivariate polynomials using handelman’s theorem.
+\newblock In {\em VMCAI}, 2016.
+
+\bibitem{mccoy1948rings}
+N.~H. McCoy.
+\newblock {\em Rings and ideals}, volume~8.
+\newblock American Mathematical Soc., 1948.
+
+\bibitem{meurer2017sympy}
+A.~Meurer, C.~P. Smith, M.~Paprocki, O.~{\v{C}}ert{\'\i}k, S.~B. Kirpichev, M.~Rocklin, A.~Kumar, S.~Ivanov, J.~K. Moore, S.~Singh, et~al.
+\newblock Sympy: symbolic computing in python.
+\newblock {\em PeerJ Computer Science}, 3:e103, 2017.
+
+\bibitem{montgomery1985modular}
+P.~L. Montgomery.
+\newblock Modular multiplication without trial division.
+\newblock {\em Mathematics of computation}, 44(170):519--521, 1985.
+
+\bibitem{z3}
+L.~d. Moura and N.~Bj{\o}rner.
+\newblock Z3: An efficient {SMT} solver.
+\newblock In {\em TACAS}, 2008.
+
+\bibitem{moura2013model}
+L.~d. Moura and D.~Jovanovi{\'c}.
+\newblock A model-constructing satisfiability calculus.
+\newblock In {\em VMCAI}, 2013.
+
+\bibitem{niemetz2020ternary}
+A.~Niemetz and M.~Preiner.
+\newblock Ternary propagation-based local search for more bit-precise reasoning.
+\newblock In {\em FMCAD}, 2020.
+
+\bibitem{niemetz2023bitwuzla}
+A.~Niemetz and M.~Preiner.
+\newblock Bitwuzla.
+\newblock In {\em CAV}, 2023.
+
+\bibitem{niemetz2019towards}
+A.~Niemetz, M.~Preiner, A.~Reynolds, Y.~Zohar, C.~Barrett, and C.~Tinelli.
+\newblock Towards bit-width-independent proofs in {SMT} solvers.
+\newblock In {\em CADE}, 2019.
+
+\bibitem{niemetz2024scalable}
+A.~Niemetz, M.~Preiner, and Y.~Zohar.
+\newblock Scalable bit-blasting with abstractions.
+\newblock In {\em CAV}, 2024.
+
+\bibitem{norton2001strong}
+G.~H. Norton and A.~Sǎlǎgean.
+\newblock Strong {Gr{\"o}bner} bases for polynomials over a principal ideal ring.
+\newblock {\em Bulletin of the Australian Mathematical Society}, 64(3):505--528, 2001.
+
+\bibitem{o1labs2023nonnative}
+{o1-labs}.
+\newblock Foreign field multiplication gate, 2024.
+\newblock \url{https://github.com/o1-labs/rfcs/blob/eeb8070c9901c611c9a557464022bbf9237900b9/0006-ffmul-revised.md}.
+
+\bibitem{CAV:OKTB23}
+A.~Ozdemir, G.~Kremer, C.~Tinelli, and C.~Barrett.
+\newblock Satisfiability modulo finite fields.
+\newblock In {\em CAV}, 2023.
+
+\bibitem{CAV:OPBFBD24}
+A.~Ozdemir, S.~Pailoor, A.~Bassa, K.~Ferles, C.~Barrett, and I.~Dillig.
+\newblock Split {Gr{\"o}bner Bases} for satisfiability modulo finite fields.
+\newblock In {\em CAV}, 2024.
+
+\bibitem{CAV:OWBB23}
+A.~Ozdemir, R.~S. Wahby, F.~Brown, and C.~Barrett.
+\newblock Bounded verification for finite-field-blasting.
+\newblock In {\em CAV}, 2023.
+
+\bibitem{PLDI:PCWRVMCGFD23}
+S.~Pailoor, Y.~Chen, F.~Wang, C.~Rodr{\'\i}guez, J.~Van~Geffen, J.~Morton, M.~Chu, B.~Gu, Y.~Feng, and I.~Dillig.
+\newblock Automated detection of under-constrained circuits in zero-knowledge proofs.
+\newblock In {\em PLDI}, 2023.
+
+\bibitem{philipoom2018correct}
+J.~Philipoom.
+\newblock {\em Correct-by-construction finite field arithmetic in Coq}.
+\newblock PhD thesis, Massachusetts Institute of Technology, 2018.
+
+\bibitem{pugh1991omega}
+W.~Pugh.
+\newblock The {Omega} test: a fast and practical integer programming algorithm for dependence analysis.
+\newblock In {\em {SC}}, 1991.
+
+\bibitem{rivest1978method}
+R.~L. Rivest, A.~Shamir, and L.~Adleman.
+\newblock A method for obtaining digital signatures and public-key cryptosystems.
+\newblock {\em Communications of the {ACM}}, 21(2):120--126, 1978.
+
+\bibitem{schwabe2021coq}
+P.~Schwabe, B.~Viguier, T.~Weerwag, and F.~Wiedijk.
+\newblock A {Coq} proof of the correctness of {X25519} in {TweetNaCl}.
+\newblock In {\em CSF}, 2021.
+
+\bibitem{sheng2022reasoning}
+Y.~Sheng, A.~N{\"o}tzli, A.~Reynolds, Y.~Zohar, D.~Dill, W.~Grieskamp, J.~Park, S.~Qadeer, C.~Barrett, and C.~Tinelli.
+\newblock Reasoning about vectors using an {SMT} theory of sequences.
+\newblock In {\em IJCAR}, 2022.
+
+\bibitem{succinct2024goldilocks}
+{Succinct Labs}.
+\newblock Gnark {Plonky2} recursive verifier: The goldilocks field implementation, 2024.
+\newblock \url{https://github.com/succinctlabs/gnark-plonky2-verifier/tree/7025b2efd67b5ed30bd85f93c694774106d21b3d/goldilocks}.
+
+\bibitem{tsay2021partition}
+C.~Tsay, J.~Kronqvist, A.~Thebelt, and R.~Misener.
+\newblock Partition-based formulations for mixed-integer optimization of trained relu neural networks.
+\newblock {\em NeurIPS}, 2021.
+
+\bibitem{tung2016rasat}
+V.~X. Tung, T.~V. Khanh, and M.~Ogawa.
+\newblock {raSAT}: An {SMT} solver for polynomial constraints.
+\newblock In {\em IJCAR}, 2016.
+
+\bibitem{walfish15cacm}
+M.~Walfish and A.~J. Blumberg.
+\newblock Verifying computations without reexecuting them.
+\newblock {\em Communications of the {ACM}}, 58(2):74–84, 2015.
+
+\bibitem{ecne}
+F.~Wang.
+\newblock Ecne: Automated verification of {ZK} circuits, 2022.
+\newblock \url{https://0xparc.org/blog/ecne}.
+
+\bibitem{weispfenning1997quantifier}
+V.~Weispfenning.
+\newblock Quantifier elimination for real algebra—the quadratic case and beyond.
+\newblock {\em Applicable Algebra in Engineering, Communication and Computing}, 8(2), 1997.
+
+\bibitem{zkap}
+H.~Wen, J.~Stephens, Y.~Chen, K.~Ferles, S.~Pailoor, K.~Charbonnet, I.~Dillig, and Y.~Feng.
+\newblock Practical security analysis of zero-knowledge proof circuits, 2023.
+\newblock \url{https://ia.cr/2023/190}.
+
+\bibitem{wolfram1991mathematica}
+S.~Wolfram.
+\newblock {\em Mathematica: a system for doing mathematics by computer}.
+\newblock Addison Wesley Longman Publishing Co., Inc., 1991.
+
+\bibitem{yao1982protocols}
+A.~C. Yao.
+\newblock Protocols for secure computations.
+\newblock In {\em FOCS}, 1982.
+
+\bibitem{zimmermann2018computational}
+P.~Zimmermann, A.~Casamayou, N.~Cohen, G.~Connan, T.~Dumont, L.~Fousse, F.~Maltey, M.~Meulien, M.~Mezzarobba, C.~Pernet, et~al.
+\newblock {\em Computational mathematics with SageMath}.
+\newblock SIAM, 2018.
+
+\end{thebibliography}

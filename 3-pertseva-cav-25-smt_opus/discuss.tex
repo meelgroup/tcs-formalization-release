@@ -1,0 +1,10 @@
+\section{Conclusion and Future Work}%
+\label{sec:discuss}
+In this paper we presented a novel refutation procedure for multimodular constraints and two algorithms for sharing lemmas: one based on a weighted \gb and another utilizing integer linear constraints. Our experiments demonstrate improvement over state-of-the-art solvers on benchmarks that arise from verifying cryptographic implementations. They also show the promise of lifting algorithms, both individually and in combination. Nevertheless, substantial future work remains.
+
+First, as discussed in Sections~\ref{subsec:gb} and~\ref{subsec:ilp}, none of our lifting algorithms are complete. Exploring solutions with more completeness guarantees could boost the performance of our method. Second, as shown in Appendix~\ref{sec:aprox_imp}, lifting using linear integer constraints shows poor performance due to the limitations of existing solvers. A custom solver tailored to our encoding could lead to better results.
+%
+Third, our method focuses on unsatisfiable benchmarks and does not address model construction for satisfiable instances. However, we believe that leveraging the subsystem structure could also be beneficial for restricting the search space of possible assignments for satisfiable multimodular problems. 
+%3
+Finally, our method treats \gb computation as a black box. Exploring more iterative methods based on s-polynomials could also boost performance.
+%\vspace{-1em} % To get rid of strange empty white page.

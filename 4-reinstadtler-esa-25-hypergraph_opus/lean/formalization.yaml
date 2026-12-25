@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# Self-reported metadata. Tex2Lean preserves this file on later runs.
+# DRAFT: fill required authors, license, and source details before publication.
+"version": "v0.4"
+"project":
+  "name": "Formalization13ReinstadtlerEsa25"
+  "authors": []
+  "license": ""
+"sources":
+  -
+    "title": "latex source: ../target.tex"
+    "location": "../target.tex:698"
+"automation":
+  "methods":
+    -
+      "method": "agent"
+      "framework": "Tex2Lean"
+      "models":
+        - "claude-opus-5-5"
+      "tool_setup": "Tex2Lean model and proof orchestration; Lean compiler checks."
+"review":
+  "status": "unchecked"
+"status":
+  "main_results":
+    -
+      "declaration": "Formalization13ReinstadtlerEsa25.experiment_swap"
+      "file": "Formalization13ReinstadtlerEsa25/Model/Theorem.lean"
+"alignment":
+  "namespace": "Formalization13ReinstadtlerEsa25"
+  "statements":
+    -
+      "source": "../target.tex:698"
+      "lean": "Formalization13ReinstadtlerEsa25.experiment_swap"
+      "module": "Formalization13ReinstadtlerEsa25/Model/Theorem.lean"

@@ -1,0 +1,59 @@
+We implemented our instantiation of branching bisimulation learning with BDT classifier templates in a software prototype and evaluated it across a diverse range of case studies, including deterministic and concurrent software, communication protocols, and reactive systems. Our procedure is benchmarked against state-of-the-art tools, including the nuXmv model checker~\cite{DBLP:conf/vmcai/Bradley11,DBLP:journals/iandc/BurchCMDH92,DBLP:conf/cav/CavadaCDGMMMRT14}, the Ultimate~\cite{DBLP:conf/tacas/HeizmannBDFHKNSSP23} and CPAChecker~\cite{DBLP:conf/cav/BeyerK11} software verifiers, and the T2~\cite{DBLP:conf/tacas/BrockschmidtCIK16} infinite-state branching-time model checker. 
+We employ the Z3 SMT solver~\cite{DBLP:conf/tacas/MouraB08} in both the learner and verifier components of the learning loop and use the nuXmv model checker to verify the obtained finite stutter-insensitive bisimulation quotients.
+
+\subsubsection{Setup}  
+Branching bisimulation learning provides a unified approach for verifying infinite-state non-deterministic systems with respect to \(\ctln\) specifications. Since our procedure encompasses a broad range of system and specification classes, we compare its performance against specialised state-of-the-art tools. Specifically, we evaluate its effectiveness on key special cases, including deterministic infinite-state and large finite-state systems, before extending our analysis to the full generality of infinite-state and non-deterministic systems. 
+Concretely, we consider:
+\begin{enumerate}
+    \item Deterministic finite-state clock synchronisation protocols~\cite{DBLP:conf/cav/AbateGS24,DBLP:conf/ifip/Lamport83}, including TTEthernet~\cite{DBLP:conf/cpsweek/BogomolovHS16,DBLP:conf/tacas/BogomolovFGH17} and an interactive convergence algorithm~\cite{DBLP:conf/podc/LamportM84}, ensuring \sloppy agents synchronise despite clock drift. We verify safety (clocks stay within a safe distance) and liveness (agents repeatedly synchronise). We compare against nuXmv using IC3 and BDD-based symbolic model checking, and deterministic bisimulation learning~\cite{DBLP:conf/cav/AbateGS24}, which is tailored to this type of system. We evaluate multiple instances with varying time discretisations, where smaller time steps lead to larger state spaces.
+    
+    \item Conditional termination of infinite-state deterministic software from the SV-COMP termination category~\cite{DBLP:conf/cav/BeyerK11}. We compare against nuXmv using IC3, Ultimate, CPAChecker, and deterministic bisimulation learning. Here, non-bisimulation-based approaches require separate benchmark instances, as they can only verify termination or non-termination of all initial states. In contrast, bisimulation learning synthesises a quotient, precisely identifying conditions for termination and divergence (see Figure~\ref{fig:illustrative example}).
+
+    \item  Infinite-state concurrent software and reactive systems with non-deterministic inputs. We consider non-deterministic conditional termination benchmarks, concurrent software from the T2 verifier benchmark set~\cite{DBLP:conf/cav/BeyenePR13,DBLP:conf/tacas/BrockschmidtCIK16}, and reactive robotics where agents navigate while avoiding collisions. For $\ltln$ specifications, we compare against nuXmv (IC3) and Ultimate. For $\ctlnn$ and $\ctln$, we compare against T2, the only tool for branching-time verification of infinite-state non-deterministic systems. We also consider finite-state versions verified for \(\ctlnn\) using nuXmv with BDDs.
+    
+\end{enumerate}
+
+
+\begin{figure}[t]
+    \centering
+         \includegraphics[height=\scatterplotheight]{figures/experiments/Clock-Sync-Deterministic/plot_nuXmvIC3_vs_BranchBisim.pdf}
+        \includegraphics[height=\scatterplotheight]{figures/experiments/Clock-Sync-Deterministic/plot_nuXmvBDD_vs_BranchBisim.pdf}
+        \includegraphics[height=\scatterplotheight]{figures/experiments/Clock-Sync-Deterministic/plot_DetBisim_vs_BranchBisim.pdf}
+    \caption{Deterministic finite-state clock synchronisation benchmarks, verified against $\ltln$ specifications. Data-point colours indicate state-space size. }
+    \label{fig:clock}
+\end{figure}
+\begin{figure}[t]
+    \centering
+    \includegraphics[height=\scatterplotheight]{figures/experiments/Termination-Deterministic/plot_nuXmv_IC3_Bisim_Branch_Piecewise.pdf}\hfill
+    \includegraphics[height=\scatterplotheight]{figures/experiments/Termination-Deterministic/plot_CPAChecker_Bisim_Branch_Piecewise.pdf}\hfill
+    \includegraphics[height=\scatterplotheight]{figures/experiments/Termination-Deterministic/plot_Ultimate_Bisim_Branch_Piecewise.pdf}\hfill
+    \includegraphics[height=\scatterplotheight]{figures/experiments/Termination-Deterministic/plot_Bisim_Det_vs_Bisim_Branch_Piecewise.pdf}
+    \caption{Deterministic infinite-state termination analysis benchmarks.}
+    \label{fig:term}
+\end{figure}
+\begin{figure}[t]
+    \centering
+    \begin{tabular}{cccc}
+    \;\;\;\;\; \scriptsize $\ltln$ & \;\;\;\;\;\;\scriptsize$\ltln$ & \;\;\;\;\;\scriptsize$\ctlnn$ & \;\;\;\;\; \scriptsize$\ctln$\\
+        \includegraphics[height=\scatterplotheight]{figures/experiments/LTL-InfiniteState/plot_nuXmv_vs_BisimPiecewise.pdf}\hfill&
+    \includegraphics[height=\scatterplotheight]{figures/experiments/LTL-InfiniteState/plot_Ultimate_vs_BisimPiecewise.pdf}\hfill&
+    \includegraphics[height=\scatterplotheight]{figures/experiments/CTL-Infinite-State/plot_T2_vs_BisimPiecewise_ctl.pdf}\hfill&
+    \includegraphics[height=\scatterplotheight]{figures/experiments/CTL-Infinite-State/plot_T2_vs_BisimPiecewise_ctlstar.pdf}\hfill
+    \end{tabular}
+        \caption{Non-deterministic infinite-state benchmarks.}
+    \label{fig:ltlctl}
+
+\end{figure}
+\subsubsection{Results}
+We present the resulting verification runtimes in Figures~\ref{fig:clock} to~\ref{fig:ltlctl}\ifthenelse{\isundefined{\techreport}}{. Detailed results can be found in the technical report~\cite{arxiv}}{, with detailed results and verified formulas in Appendix~\ref{app:exp}}. Each figure compares branching bisimulation learning with BDT templates against applicable baseline tools. Runtimes are shown in seconds, with dashed diagonals indicating 10-fold differences. Each data point represents a case-study and formula combination. 
+
+Timeouts in the red areas correspond to runtimes exceeding 500 seconds. For baselines, we report only analysis time, excluding any preprocessing of programs. Since bisimulation learning depends on the sequence of produced counterexamples, which is generally non-deterministic, we run each benchmark 10 times. The plots report average runtimes, with variances detailed in \ifthenelse{\isundefined{\techreport}}{the technical report~\cite{arxiv}}{Appendix~\ref{app:exp}}.
+
+\subsubsection{Discussion}
+The results demonstrate that branching bisimulation learning is an effective and general verification approach across key system and specifications classes, extending to the full generality of non-deterministic infinite-state systems with \(\ctln\) specifications, where T2 is the only competitor.
+
+For deterministic clock synchronisation and termination benchmarks, branching bisimulation learning remains competitive with baseline tools and even deterministic bisimulation learning~\cite{DBLP:conf/cav/AbateGS24}, despite using a more expressive proof rule. This is presumably due to the separation of partition learning and quotient extraction, reducing the complexity of used SMT queries. As a result, it retains the advantages of deterministic bisimulation learning. For termination benchmarks, our approach achieves runtimes comparable to state-of-the-art tools while also producing interpretable binary decision trees that characterise the conditions under which states terminate, aiding system diagnostics and fault analysis.
+
+For non-deterministic infinite-state benchmarks, the results confirm that branching bisimulation learning is effective in synthesising succinct \sloppy stutter-insensitive bisimulation quotients, enabling efficient \(\ctln\) verification by an off-the-shelf finite-state model checker. Notably, for pure \(\ctln\) properties beyond \(\ltln\) or \(\ctlnn\), our approach outperforms T2, the only available alternative, on its benchmark set.  This shows the advantage of branching bisimulation learning in making the verification of complex branching-time properties scalable and practical for non-deterministic infinite-state systems.
+
+We note that bisimulation learning is not a stand-alone procedure but a lightweight preprocessing technique that synthesises succinct finite quotients for infinite-state systems, enabling their verification with standard finite-state model checkers. Since model checking for this general class of systems is undecidable, our approach is necessarily incomplete, as not all systems admit a finite stutter-insensitive bisimulation quotient. However, our experiments demonstrate that many standard benchmarks do yield finite quotients, and branching bisimulation learning is able to efficiently derive them from sampled system behaviours.

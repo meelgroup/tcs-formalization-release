@@ -1,0 +1,11 @@
+Thu Dec 17 03:53:40 UTC 2026
+51cc559c2f4ae897232bca5bdbc9e7d224f77be4
+'Formalization11PertsevaCav25Smt.soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization11PertsevaCav25Smt.soundness (hprior : Formalization11PertsevaCav25Smt.Prior) {k : ℕ}
+  (T : Formalization11PertsevaCav25Smt.DTree k) (hT : T.IsDerivation) (hc : T.IsClosed) : ¬T.root.Satisfiable
+structure Formalization11PertsevaCav25Smt.Prior : Prop
+number of parameters: 0
+fields: (none)
+constructor:
+  Formalization11PertsevaCav25Smt.Prior.mk : Formalization11PertsevaCav25Smt.Prior
+Thu Dec 17 03:53:48 UTC 2026

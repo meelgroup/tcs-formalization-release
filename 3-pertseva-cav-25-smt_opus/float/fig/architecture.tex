@@ -1,0 +1,45 @@
+\begin{figure}[t]
+\vspace{-0.2in}
+  \centering
+  \newcommand{\yoff}{-1.6}
+  \newcommand{\modulesize}{0.75cm}
+  \begin{tikzpicture}[scale=0.8]
+  \path
+    (0, 0) node[circle,draw,minimum size=\modulesize,align=center,inner sep=0] (Z) {\large $\ZZ$}
+    (-2.5,\yoff) node[circle,draw,minimum size=\modulesize,align=center,inner sep=0] (Z2) {\large $\ZZ_2$}
+    (   0,\yoff) node[circle,draw,minimum size=\modulesize,align=center,inner sep=0] (Z7) {\large $\ZZ_7$}
+    ( 2.5,\yoff) node {\Large$\cdots$}
+
+    (Z) edge[dotted,->, bend left=0.3cm] (Z2)
+    (Z) edge[dotted,->, bend left=0.3cm] (Z7)
+    (Z2) edge[dotted, ->, bend left=0.3cm] (Z)
+    (Z7) edge[dotted, ->, bend left=0.3cm] (Z)
+
+    (Z) edge[->,loop right] (Z)
+    (Z2) edge[->,loop right] (Z2)
+    (Z7) edge[->,loop right] (Z7)
+
+    (4,-0.95) coordinate (guide)
+    (guide) +(0.5,0.6) node[right] (alg) {algebraic reasoning}
+    (guide) +(0.5,0.0) node[right] (lift) {lemma exchange}
+    (lift.west) +(-0.75,0) edge[->,dotted] (lift)
+    (alg.west) +(-0.75,0) edge[->] (alg)
+    (lift.west) +(-0.95,0.4) coordinate (guidel)
+  ;
+  \draw
+    (guidel |- alg.north) +(0,0.1) rectangle (alg.east |- lift.south)
+  ;
+  \end{tikzpicture}
+  \caption{%
+    Overview of our refutation procedure.
+    %
+    Integer-reasoning  interacts with modules for reasoning about
+    equations modulo constants, e.g.
+ (in this figure, modulo 2 and 7).
+    %
+   % Lemmas are shared between modules
+   % based on range analysis.
+  }
+  \label{fig:architecture}
+  \vspace{-0.2in}
+\end{figure}

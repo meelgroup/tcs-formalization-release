@@ -1,0 +1,178 @@
+\subsection{Benchmarks}%
+\label{sec:benchmarks}
+The benchmarks used in our experimental evaluation consist of logical formulas encoding the correctness of simulating arithmetic operations in a given \textit{specification} domain using arithmetic in a corresponding \textit{base} domain. Each domain is either a finite field (\FFp or \FFq) or a bit-vector domain (\BV). Implementations that represent values in the specification domain as multiple \textit{limbs} in the base domain are referred to as \textit{multiprecision} (\texttt{m}), while those using a single representation are classified as \textit{single precision} (\texttt{s}).
+% The benchmarks used in our experimental evaluation correspond to logical formulas that encode 
+%  correctness of the simulation of arithmetic in  some \textit{specification} domain
+% using arithmetic in some \textit{base} domain.
+% %
+% Each domain is a finite field domain (\FFp or \FFq), or a bit-vector domain (\BV).
+% %
+% If an implementation represents values in the  specification domain
+% as
+% multiple \textit{limbs} in the base domain, it is called \textit{multiprecision} (\texttt{m}), and
+% \textit{single precision} (\texttt{s}) otherwise.
+%
+% For example, a finite field element $x \in \ZZ_{2^{255}-19}$
+% can be represented as eight 32-bit limbs
+% $x_0, \dots, x_7 \in \ZZ_{2^{32}}$,
+% such that $x = \sum_{i=0}^7 2^{32i}x_i$.
+%
+% If an implementation  represents values using multiple limbs,  it is called
+% \textit{multiprecision} (\texttt{m}) otherwise it is called
+% \textit{single precision} (\texttt{s}).
+%
+\input{float/tab/benchmarks.tex}
+%
+As summarized in Table~\ref{tab:benchmarks},  our benchmarks fall under the following categories:
+%
+% Some combinations of features are not represented.
+%
+% .
+%
+% The omitted combinations are easy to verify with known techniques.
+%
+\begin{itemize}[leftmargin=*]
+\item
+  \benchFfBvSp 
+  encode the correctness of single-precision
+  \textit{Montgomery arithmetic}~\cite{montgomery1985modular},
+  which implements arithmetic modulo $p$
+  using bit-vector operations,
+  without mod-$p$ reductions, and is common in prime field CPU implementations.
+  %
+  The benchmarks verify the correctness of the \texttt{REDC} subroutine
+  and the end-to-end correctness of Montgomery's approach for
+  evaluating  expressions mod $p$.
+  %
+  % Montgomery arithmetic is common in
+  % prime field CPU implementations
+  % and verifying it known to be challenging~\cite{verifyingkyber4}.
+\item
+  \benchFfBvMp encode correctness of multi-precision Montgomery arithmetic.
+\item
+  \benchFfFfSp encode implementations
+  of arithmetic modulo the 31-bit Goldilocks prime~\cite{goldilocks2015hamburg}
+  modulo a 255-bit prime (the order of the BLS 12-381 elliptic curve~\cite{bls12381,barreto2003constructing}).
+  %
+  The benchmarks model a Succinct labs
+  implementation~\cite{succinct2024goldilocks}
+  that is used for recursive zero-knowledge proofs (ZKPs).
+\item
+  \benchFfFfMp encode the correctness of implementations
+  of arithmetic modulo one 255-bit prime
+  using arithmetic modulo another 255-bit prime.
+  %
+  Multiple limbs are used
+  to avoid unintended overflow in the base domain.
+  %
+  The benchmarks model an
+  o1-labs implementation~\cite{o1labs2023nonnative}
+ used for recursive ZKPs.
+\item
+  \benchBvFfMp encode correctness of multi-precision implementations of bit-vector arithmetic
+  modulo a 255-bit prime.
+  %
+  The benchmarks
+  model techniques from the xjSnark ZKP
+  compiler~\cite{kosba2018xjsnark}
+  that are used to check RSA signatures.
+\end{itemize}
+
+\begin{comment}
+\paragraph{Determinism}
+\AO{This subsection might be too long.}
+The last three families
+all verify the correctness
+of a system of equations
+$\Phi(X, Y, W)$
+that is is used
+with a ZKP.
+%
+The system is intended to encode a function $f$
+with
+input variables
+$X$
+and
+outputs
+$Y$.
+The variables
+$W$ are auxiliary and
+are existentially quantified.
+%
+The benchmarks ask
+whether
+\[
+  \Phi(X, Y, W)
+  \land
+  f(X) \ne Y
+\]
+is satisfiable.
+%
+If so, there is a solution to $\Phi$ that does not respect $f$---%
+a bug!
+%
+If not, then $\Phi$ is correct.
+
+Prior work on ZKP verification
+sometimes verifies a different property than correctness
+called \textit{determinism}.
+%
+Determinism does not depend on $f$:
+it merely requires that in $\Phi$,
+$X$ uniquely determines $Y$.
+%
+That is, $\Phi$ is non-deterministic if the following is
+satisfiable:
+\[
+  \Phi(X, Y, W)
+  \land
+  \Phi(X', Y', W')
+  \land
+  X = X'
+  \land
+  Y \ne Y'
+\]
+%
+Determinism is weaker than correctness~\cite{CAV:OPBFBD24},
+but it is useful because:
+it can be checked without describing $f$,
+it can be written as a pure finite-field problem,
+it is often easier to prove than correctness,
+and rules out most bugs in practice~\cite{chaliasos2024sok}.
+%
+Most industrial audits of ZKP systems
+focus on determinism.
+% \cite{chaliasos2024sok}?
+\end{comment}
+
+\paragraph{Determinism}
+We include \textit{determinism}~\cite{CAV:OPBFBD24}
+benchmarks in addition to correctness
+for families with a finite field base domain.
+% \AO{See the \LaTeX (above) for a longer version of this paragraph that defines determinism.}
+%
+Determinism is a weaker property than correctness
+but 
+ rules out most bugs in practice~\cite{chaliasos2024sok}. %
+%is still useful because
+%it can be written without a full specification 
+%it can be written as a pure finite-field problem,
+%it is often easier to prove than correctness,
+%
+%Many industrial audits of ZKP systems
+%focus on determinism.
+% \cite{chaliasos2024sok}?
+%
+% We include determinism benchmarks for our
+% \benchBvFfMp and \benchFfFfSp systems.
+%
+We do not include determinism \benchFfFfMp benchmarks
+because they are correct but \textbf{non}deterministic.
+%
+ Additional benchmark statistics are included in Appendix~\ref{ap:bench_stats}.
+% Correctness often implies determinism,
+% but for \benchFfFfMp this is not the case because
+% its correctness condition does not specify a unique correct value for the
+% implementation's output.
+% any value that is correct mod $p$ will suffice.
+

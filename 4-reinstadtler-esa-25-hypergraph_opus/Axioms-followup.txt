@@ -1,0 +1,27 @@
+'Formalization13ReinstadtlerEsa25.experiment_swap' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization13ReinstadtlerEsa25.experiment_swap.{u_1} (hprior : Formalization13ReinstadtlerEsa25.Prior) {V : Type u_1}
+  [Fintype V] [DecidableEq V] (E : Finset (Finset V)) (w : Finset V → ℝ) (hw : ∀ e ∈ E, 0 < w e)
+  (hne : ∀ e ∈ E, e.Nonempty) (α : ℝ) (hα : 0 < α) (σ : List (Finset V))
+  (hσ : σ.Nodup ∧ ∀ (e : Finset V), e ∈ σ ↔ e ∈ E) :
+  Formalization13ReinstadtlerEsa25.IsMatching E
+      (Formalization13ReinstadtlerEsa25.Program.swapSet (fun s => s.toList) α w σ) ∧
+    ∀ (M' : Finset (Finset V)),
+      Formalization13ReinstadtlerEsa25.IsMatching E M' →
+        Formalization13ReinstadtlerEsa25.setWeight w M' ≤
+          (1 + α) *
+              ((↑(Formalization13ReinstadtlerEsa25.rank E) - 1) / α + ↑(Formalization13ReinstadtlerEsa25.rank E)) *
+            Formalization13ReinstadtlerEsa25.setWeight w
+              (Formalization13ReinstadtlerEsa25.Program.swapSet (fun s => s.toList) α w σ)
+
+'Formalization13ReinstadtlerEsa25.Analysis.fraction_of_optimum' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Formalization13ReinstadtlerEsa25.Analysis.MatchingValidity.swapSet_enumeration' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Formalization13ReinstadtlerEsa25.Analysis.MatchingValidity.empty_edge_counterexample' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Formalization13ReinstadtlerEsa25.Analysis.bound_without_empty_weight' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

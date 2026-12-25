@@ -1,7 +1,0 @@
-import Formalization60HalldorssonEsa25D.Model.Prior
-
-namespace Formalization60HalldorssonEsa25D.Analysis
-
-#check Formalization60HalldorssonEsa25D.Prior
-
-end Formalization60HalldorssonEsa25D.Analysis

@@ -1,0 +1,52 @@
+
+\lstset{
+  basicstyle=\itshape,
+  xleftmargin=3em,
+  literate={->}{$\rightarrow$}{2}
+           {α}{$\alpha$}{1}
+           {δ}{$\delta$}{1}
+}
+
+\begin{figure}[t]    
+\begin{subfigure}[b]{0.4\textwidth}
+  \begin{tabular}{@{}l@{\hskip 10pt}l@{\hskip 10pt}}
+    \toprule
+     Symbol & Arity \\
+    \midrule
+    & \\
+    %Constants & Int & Exp \\
+    %Variable & Int & Int \\
+    $n \in \ZZ $ &  \Int \\
+    $-,+,\times$ &  \Int   $\times$ \Int $\rightarrow$ \Int  \\
+    $\bmod$ & 
+    \Int   $\times$ \Int $\rightarrow$ \Int   \\
+    $\approx$ & \Int   $\times$ \Int $\rightarrow$ \Bool   \\
+    $\leq,\geq$ & \Int $\times$ \Int $\rightarrow$ \Bool  \\
+    & \\
+    \bottomrule
+  \end{tabular} 
+  \caption{Signature used by \OurLogic.}
+  \label{fig:signature}
+\end{subfigure}
+\hspace{0.05\textwidth}%
+\begin{subfigure}[b]{0.54\textwidth}
+\[
+\begin{aligned}
+  \texttt{Op} &\rightarrow \times \; | \; \texttt{+} \; | \; \texttt{-} \\
+  \texttt{Exp} &\rightarrow ( \texttt{Exp} \; \texttt{Op} \; \texttt{Exp} )\; |  \; \texttt{Var} \;  | \; \texttt{Int} \\
+  \texttt{BExp} &\rightarrow \texttt{Var} \; \texttt{$\leq$} \; \texttt{Int} \;
+  | \; \texttt{Var} \; \texttt{$\geq$} \; \texttt{Int}\\
+\texttt{EqExp}  &\rightarrow \texttt{Exp} \; \approx \; 0 \; | \;
+    \texttt{Exp} \;  \bmod \; \texttt{Int} \; \approx \; 0\\
+  \texttt{Atom}
+   &\rightarrow \texttt{BExp} \; | \; \texttt{EqExp} \\
+  \texttt{Literal} &\rightarrow \texttt{Atom} \; | \; \neg \texttt{Atom}
+\end{aligned}
+\]
+\caption{\OurLogic grammar; \texttt{Int} $\in\ZZ$ and \texttt{Var} $\in \Vars$.}
+\label{fig:fragment}
+\end{subfigure}
+
+\caption{The signature and grammar for \OurLogic, a fragment of \NIA.}
+\vspace{-0.2in}
+\end{figure}

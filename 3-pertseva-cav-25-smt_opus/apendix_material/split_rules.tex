@@ -1,0 +1,60 @@
+%\section{Encoding rules for input constraint set: $C$}
+\begin{figure}[t]
+
+\begin{center}
+\AxiomC{ $\bowtie \ \in \{ =, \neq \}$}
+  \AxiomC{$(e \bmod n \bowtie 0) \in C$}
+\LeftLabel{\ModExp}
+\BinaryInfC{$C:= C \setminus \{ e \bmod n \bowtie 0\} \quad \RMod^{\bowtie} := \RMod^{\bowtie}, \simplify_n(e)$}
+  \DisplayProof
+\end{center}
+% \begin{center}
+%  \AxiomC{$s \bmod c \neq 0$}
+% \LeftLabel{ModDiseq}
+% \UnaryInfC{\RNEqs := \RNEqs, $\dbk{\toPoly(s)}_c$}
+%   \DisplayProof
+% \end{center}
+\begin{center}
+\AxiomC{ $\bowtie \ \in \{ =, \neq \}$}
+ \AxiomC{$ (e\bowtie  0) \in C$}
+\LeftLabel{\IntExp}
+\BinaryInfC{ $C:= C\setminus \{e \bowtie 0\} \quad R_{\infty}^{\bowtie} := R_{\infty}^{\bowtie} , e$}
+  \DisplayProof
+\end{center}
+% \begin{center}
+% \AxiomC{$s \neq t$}
+% \LeftLabel{IntDiseq}
+% \UnaryInfC{\IntNEqs := \IntNEqs, $\toPoly(s-t)$}
+%   \DisplayProof
+% \end{center}
+\begin{center}
+\AxiomC{$(\LVar\geq n) \in C$}
+\LeftLabel{\GEQ}
+\UnaryInfC{$C:= C\setminus \{\LVar \geq n\} \quad B(\LVar)_1$ := $\max(B(\LVar)_1, n)$}
+  \DisplayProof
+\end{center}
+
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+\AxiomC{$(\LVar \leq n) \in C$ }
+\LeftLabel{\LEQ}
+\UnaryInfC{$C:= C\setminus \{\LVar \leq c\} \quad B(\LVar)_2$ := $\min(B(\LVar)_2, n) $}
+  \DisplayProof
+\end{center}
+
+\begin{center}
+\AxiomC{$\neg(x\geq n) \in L$}
+\LeftLabel{\nGEQ}
+\UnaryInfC{$C:= C\setminus \{\neg(\LVar \geq n)\} \quad B(\LVar)_2 := \min(B(\LVar)_2, n-1)$}
+  \DisplayProof
+\end{center}
+
+\begin{center}
+\AxiomC{$\neg(\LVar\leq n) \in L$}
+\LeftLabel{\nLEQ}
+\UnaryInfC{$C:= C\setminus \{\neg(\LVar \leq n)\ \quad B(\LVar)_1:= \max(B(\LVar)_1, n+1)$}
+  \DisplayProof
+\end{center}
+\caption{Encoding rules for a multimodular system $C$, where $e$ is an  expression and $n\in\ZZ^{+}_{\infty}$.}
+\label{fig:split}
+\end{figure}

@@ -1,0 +1,81 @@
+\section{Motivating Example}%
+\label{sec:motivating_example}
+
+Consider the following system of constraints $\Phi$,
+which is based on code from a zero-knowledge proof
+library written by Succinct Labs~\cite{succinct2024goldilocks}:
+\begin{align*}
+  &\Phi \triangleq&
+  xy &\equiv r_1 + c_1p \mod q
+     & \land &
+     & 0 \le r_1, c_1 < p
+     &&\land
+  \\
+     &&
+  r_1y &\equiv r_2 + c_2p \mod q
+     & \land &
+     & 0 \le r_2, c_2 < p
+     &&\land
+   \\
+     &&
+  x+r_2 &\equiv r_3 + c_3p \mod q
+     & \land &
+     & 0 \le r_3, c_3 < p
+  &&
+\end{align*}
+Here, $p$ and $q$ are concrete primes of $32$ and $256$ bits respectively,
+but their specific values are not important.
+%
+%$\Phi$ is designed to encode arithmetic mod $p$
+%as equalities mod $q$ and range constraints.
+%
+%More specifically, 
+$\Phi$ is designed to ensure a correctness condition
+$C \triangleq (x+xy^2\equiv r_3 \mod p)$,
+assuming bounds on the inputs $x$ and $y$: $B \triangleq (0 \le x, y < p)$.
+%
+Formally, proving $\Phi$ is correct is equivalent to proving the
+validity of $(\Phi \land B) \Rightarrow C$,
+or to proving
+the unsatisfiability of:
+\begin{equation}
+  \Phi \land B \land \lnot C
+  \label{eq:motivating_example}
+\end{equation}
+
+It is easy enough to refute Formula (\ref{eq:motivating_example}) by hand.
+%
+First,
+observe that the range constraints in $B$ and $\Phi$
+ensure that none of the equivalences
+in $\Phi$ can overflow mod $q$---%
+so the equivalences hold over the integers.
+%
+Second,
+observe that said equivalences must also hold mod $p$:
+\[
+  xy \equiv r_1 \mod p
+  \quad\land\quad
+  r_1y \equiv r_2 \mod p
+  \quad\land\quad
+  x+r_2 \equiv r_3 \mod p
+\]
+Third,  these equivalences %(mod $p$)
+imply $x+xy^2\equiv r_3 \pmod p$,
+which contradicts~$\lnot C$.
+
+However, existing SMT solvers fail to do this refutation.
+%
+For example, when formula~(\ref{eq:motivating_example})
+is encoded in \qfnia using explicit modular reductions, state-of-the-art SMT solvers (including  cvc5, z3, MathSAT, and Yices) fail to solve it. And when 
+the formula is encoded in \qfbv using 512-bit bit-vectors, none of cvc5, z3, nor bitwuzla can solve it.\setcounter{footnote}{0}\footnote{All tests were run with a time limit of 20 minutes and  a memory limit of 8GB.}
+%
+\qfff solvers (cvc5 and Yices)
+do not apply because they cannot encode a variable modulo more than one prime. 
+
+The key ingredients in the manual refutation were
+lifting equalities from a modular space into the integers---%
+and then lowering them back to a different modular space.
+%
+In this paper, we show how to design a procedure
+that performs this lifting and lowering automatically.

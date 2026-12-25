@@ -1,5 +1,0 @@
-import Formalization24WangNeurips25Stre
-
-#print axioms Formalization24WangNeurips25Stre.formalization24wangneurips25stre_main_refuted
-#print axioms Formalization24WangNeurips25Stre.formalization24wangneurips25stre_response_refuted
-#print axioms WangCheck.quadratic

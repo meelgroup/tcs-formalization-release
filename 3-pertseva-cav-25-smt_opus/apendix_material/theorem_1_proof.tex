@@ -1,0 +1,118 @@
+\section{Proof of partial completeness for lifting via a weighted \gb}
+\label{ap:proof:gb}
+To prove Theorem~\ref{thm:lift:gb:partial_complete}, we rely on two auxiliary lemmas. 
+    \begin{lemma}
+    Let $\sigma$ be a reverse lexicographical monomial order  with a weight function $w$ defined using weights in Equation~\ref{eq:weights}. For any two monomials $\dbk{m}$,$\dbk{s}$ if   $\dbk{m} \geq_{\sigma} \dbk{s}$ and  $\calcBds(B,m)\subseteq[1-n,n-1]$, then $\calcBds(B,s)\subseteq[1-n,n-1]$.
+\label{lem:lift_preserv}
+\end{lemma}
+% 
+\begin{proof}
+To prove the claim, we will first use induction on number of variables in a monomial to show that for any monomial $\dbk{m}$. $$w(\dbk{m}) =  \log(\max( \lvert\calcBds(B,m)_1\rvert, \lvert\calcBds(B,m)_2\rvert)) \footnotemark$$
+\footnotetext{we omit $\epsilon$ for simplicity as this does not change the proof} Let $m = \prod_{i=0}^k\LVar_i^{e_i}$  for $\LVar_i \in \LVars, e_i \in \ZZ_{\geq0}$ and recall by Equation~\ref{eq:weights}, $w(\dbk{m}) = \sum_{i=0}^{k}e_i \cdot \log(\max(\lvert B(\LVar_i)_1 \rvert,\lvert B( \LVar_i)_2 \rvert )) $. Which by properties of logarithms \\ $ =\log(\prod_{i=0}^{k}\max(|B(, \LVar_i)_1|,|B( \LVar_i)_2| )^{e_i})$.
+By interval arithmetic, for $k=2$, \\ 
+$\calcBds(B,\LVar_1\LVar_2) = \Big( \min(B(\LVar_1)B(\LVar_2)_1,B(\LVar_1)_1B(\LVar_2)_2,B(\LVar_1)_2B(\LVar_2)_1,$\\ $B(\LVar_1)_2B(\LVar_2)_2), \max((B(\LVar_1)B(\LVar_2)_1,B(\LVar_1)_1B(\LVar_2)_2, B(\LVar_1)_2B(\LVar_2)_1B(\LVar_1)_2B(\LVar_2)_2))\Big)$.
+It follows  $\Big(\max(|B(\LVar_1)_1|, |B(\LVar_1)_2|) \max(|B(\LVar_2)_1|, |B(\LVar_2)_2|) \Big) $ will be included in either the first or second entry of the $\calcBds(B,\LVar_1\LVar_2)$ tuple (depending on the signs of the lower and upper bounds of $\LVar_1$ and $\LVar_2$), and dominate the absolute value of the interval's endpoints. Thus $\max(|\calcBds(B, \LVar_1\LVar_2)_1| , |\calcBds(B, $ \\ $ \LVar_1\LVar_2)_2|) $  $ = \prod_{i=1}^{2}\max(|B(\LVar_i)_1|, |B(\LVar_i)_2|)  = w(x_1x_2) $. The inductive case is equivalent, but uses $\calcBds(B,\prod_{i}^{n}\LVar_i^{e_i})$ for the monomial $\prod_{i}^{n}x_i^{e_i}$ instead of the map $B$. The proof of the lemma becomes trivial; $\calcBds(B,m) \subseteq [1-n,n-1]$ means $w(\dbk{m}) \leq \log(n-1)$ and if  $\dbk{m} \geq_{\sigma} \dbk{s}$ then  $w(\dbk{s}) \leq \log(n-1)$ and $\calcBds(B,s) \subseteq [1-n,n-1]$.  \qed
+\end{proof}
+
+\begin{lemma}
+\label{lem:lift_poly_to_mono}
+   Fix $B$ a bounds map s.t. for all $
+   \LVar_i \in \LVars$, $0 \in B(\LVar_i).$  If for a polynomial $\dbk{e}$, $\calcBds(B,e) \subseteq[1-n,n-1]$  then for all terms $\dbk{t}$ of $\dbk{e}$, $\calcBds(B, t) \subseteq[1-n,n-1]$ 
+\end{lemma}
+\begin{proof}
+By set up, since $
+   \LVar_i \in \LVars$, $0 \in B(\LVar_i)$, every $\LVar_i \in e$ can be zero and every $x_i \in \dbk{e}$ can be zero. Which means every monomial and thus every term of $\dbk{e}$ can be zero. It follows that the minimum possible value of any term must be $\leq 0$   and the maximum value must be $\geq 0$. Since a polynomial is the sum of its terms by interval arithmetic its lower/upper bound is the sum of the lower/upper bounds of its terms. The lower bound can only become more negative by addition (as all terms' lower bounds are $\leq 0$) and the upper bound can only become more positive by addition (as all terms' upper bounds are $\geq 0$). It follows that if there existed a term $\dbk{t} \in \dbk{e}$ s.t. $\CalcBds(t) \not \subset [1-n,n-1]$ then $\CalcBds(e) \not \subset [1-n,n-1]$. \qed
+   
+% We first prove that given the restriction on the bounds map, for any monomial $m$, $0 \in \CalcBds(B, m)$. 
+% %
+% Which is equivalent to showing that $\CalcBds(B,m)_0 \leq 0$  and $\CalcBds(B,m)_1 \geq 0$. 
+% %
+% Let $m = \prod_{i=0}^kx_i^{e_i}$  for $x_i \in \Vars, e_i \in \ZZ_{0}^{+}$ 
+%  %
+% Since the proofs are symmetrical we will focus on the lower bound.
+% %
+% For $i=2$ using interval arithmetic it follows, $\CalcBds(B,x_1x_2)_0 = \min(B(x_1)_0 \cdot B(x_2)_1, B(x_1)_1\cdot B(x_2)_0)$, as by restrictions on $B$ the other possible products are either positive or zero and thus redundant.
+% %
+% The remaining products within $\min$ are either negative or zero thus the result of $\min$ must be  $\leq 0$. Symmetrically $\CalcBds(B,x_1x_2)_1\geq 0$.
+% %
+% The inductive case is equivalent but using \CalcBds and $B$ instead, so it follows $0 \in \CalcBds(B,m)$.
+% %
+% We can then deduce that for all terms $t$, $ 0 \in \CalcBds(B,t)$. 
+% %
+% Let $t = a*m$ for $a\in \ZZ$. 
+% %
+% Then $\CalcBds(B,t)_0 = \min(a *\CalcBds(B,m)_0, a*\CalcBds(B,m)_0)$ if $a\geq 0$ then $a*\CalcBds(B,m)_0\leq 0$ and the result of $\min \leq 0$ if  $a\leq 0$ then $a*\CalcBds(B,m)_1\leq 0$ and $\min\leq 0$. 
+% %
+% Thus $\CalcBds(B,t)_0 \leq 0$. The proof is symmetrical for $\CalcBds(B,t)_1 \geq 0$.
+% %
+% Now we will prove Lemma~\ref{lem:lift_poly_to_mono} by contradiction. 
+% %
+% Assume there exists a term $t_j$ and polynomial $p$ such that $t_j \in p$  s.t $\CalcBds(B,t_j) \not \subseteq [1-n,n-1]$, but $\CalcBds(B,p) \subseteq [1-n,n-1]$. 
+% %
+% WLOG assume the interval violation occurs due to the lower bound. 
+% %
+% (Upper bound violation is symmetrical.)
+% %
+% $\CalcBds(B,t_j)_0 \leq 1-n$ but $\CalcBds(B,p)_0 \geq 1-n$. 
+% %
+% Since $p$ is a sum of terms including $t_j$,
+% %
+% it follows there exists at least one term $t_i \in p$ s.t  $\CalcBds(B, t_j+t_i)_0> \CalcBds(B, t_j)_0$  By interval arithmetic 
+% % \footnote{for the proofs and our implementation we use an approximate \CalcBds that does not account for shared monomials between terms},
+
+% $\CalcBds(B, t_i+t_j)_0 = \CalcBds(B,t_i)_0+\CalcBds(B,\lm(t_j))_0$. 
+% %
+% Since we proved earlier that $\CalcBds(B,t)_0\leq 0$ for all $t$, there cannot exist $t_i$ s.t  $\CalcBds(B,t_i+t_j)_0\geq \CalcBds(B,t_j)_0$. Thus we have reached a contradiction. 
+\end{proof}
+We are now ready to prove Theorem~\ref{thm:lift:gb:partial_complete}. 
+\begin{theorem}
+  Let $C$ be a constraint system containing a modulus-$n$ equality subsystem
+  \REqsN and  variable bounds $B$ s.t. for all $\LVar_i \in \LVars$, $0 \in B(\LVar_i)$.
+  Let $ G = GB_{n,\le}(\dbk{\REqsN})$ be a \gb computed with a weighted reverse
+  lexicographical order with weights from Equation~\ref{eq:weights}. 
+  %
+  Finding liftable equalities derived from $I(\REqsN)$ by computing $G$ is complete if every generator $\dbk{e}\in G$, that has a leading monomial $\dbk{m}$ s.t. $\CalcBds(B,m)\subseteq[1-n,n-1]$, corresponds to a liftable expression $e \bmod n$ in $C$. 
+  %
+  %
+\end{theorem}
+\begin{proof}
+Let e be some liftable expression in $C$ s.t $\dbk{e} \in I_n(\REqsN)$.  Let $H$ be the set of liftable expressions $e_i$ s.t $\dbk{e_i} \in G$. And let $\le_{\sigma}$ be the weighted reverse lexicographical order computed with a weight function $w$ based on weights from Equation~\ref{eq:weights}.
+
+We will show that if the conditions of the theorem are observed then $\dbk{e} \in I_n(H)$.
+%
+  Since $\dbk{e}\in I_n(\REqsN)$, by properties of a \gb
+  there exists a reduction sequence
+  $\dbk{e} \rightarrow \dbk{e}  - h_1 g_1 \rightarrow  \dbk{e}  -  h_1 g_1  - h_2g_2 \rightarrow
+  \cdots \rightarrow  \dbk{e}  -  h_1 g_1  - \cdots - h_lg_l = 0$,
+  for $g_i \in G$.
+  % 
+  Let $p_i$ denote the intermediary polynomials formed;
+  that is, $p_i = \dbk{e} - \sum_{j=1}^i h_jg_j$
+%
+  
+  %
+  By the definition of reduction in PIRs, $\leadt(g_i)$ must divide some term of $p_{i-1}$. Let this term equal $a_{i-1}s_{i-1}$ where $a_{i-1} \in \ZZ$ is the coefficient and $s_{i-1}$ the monomial. Then for some monomial $m_i \neq 0$,
+  $\lm(g_i) * m_i = s_{i-1}$.
+  %
+  By Equation~\ref{eq:weights}, weights are non negative.
+  %
+  $  w(\lm(g_i) * m_i)
+    = w(\lm(g_i))*1 + w(m_i)*1
+    = w(s_{i-1})$
+    it follows
+        $w(\lm(g_i)) \leq w(s_{i-1}) \leq w(\lm(p_{i-1})) $. 
+  %
+   By induction
+    on $i$,
+   $w(\lm(g_i)) \leq w(\lm(\dbk{e}))$.
+  % 
+  Since $e$ is liftable, $\CalcBds(B,e)\subseteq [1-n,n-1]$ and by Lemma~\ref{lem:lift_poly_to_mono} for $\dbk{m_e} = \lm(\dbk{e})$,
+  $ \CalcBds(B,m_e)\subseteq [1-n,n-1]$.
+  %
+  From Lemma~\ref{lem:lift_preserv} it follows that for $\dbk{m_{g_i}} = \lm(g_i)$, $\CalcBds(B,m_{g_i})\subseteq [1-n,n-1]$.
+  %
+Conditions of the theorem state that if the bounds of the leading monomial of a polynomial are within $[1-n,n-1]$ then the expression corresponding to the polynomial must be liftable. 
+Thus all expressions corresponding to $g_i$ must be liftable and the original reduction sequence shows that
+  $\dbk{e} \in I_n(H)$. 
+  \qed
+\end{proof}

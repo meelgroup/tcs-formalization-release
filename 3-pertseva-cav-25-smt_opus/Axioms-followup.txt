@@ -1,0 +1,10 @@
+'Formalization11PertsevaCav25Smt.soundness' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization11PertsevaCav25Smt.soundness (hprior : Formalization11PertsevaCav25Smt.Prior) {k : ℕ}
+  (T : Formalization11PertsevaCav25Smt.DTree k) (hT : T.IsDerivation) (hc : T.IsClosed) : ¬T.root.Satisfiable
+
+'Formalization11PertsevaCav25Smt.Analysis.soundness_of_closed_with' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Formalization11PertsevaCav25Smt.Analysis.Split.literal_soundness' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

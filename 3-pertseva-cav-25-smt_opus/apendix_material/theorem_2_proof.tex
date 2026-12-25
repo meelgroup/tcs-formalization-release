@@ -1,0 +1,19 @@
+\section{Proof of partial completeness for lifting via integer linear constraints}
+\label{ap:proof:ilp}
+\begin{theorem}
+  Let $C$ be a constraint system containing modulus-$n$ equality subsystem \REqsN and variable bounds $B$. $\Phi$ is satisfiable iff there exists a linear combination of the form 
+  $\pnew = \sum_{i=1}^l a_i e_i $, $a_i \in \ZZ $ and $e_i\in \REqsN$
+   s.t. \pnew is liftable in $C$ and $\pnew \neq 0$.
+\end{theorem}
+\begin{proof}
+$\Rightarrow$ Assume $\Phi$ is satisfiable. Then there exists a solution vector of the form $a_1 \hdots a_l$, $a_i \in \ZZ$. And $ - n > \lowerbnd \triangleq
+  \textstyle\sum_{j=1}^{t} (
+    l_j \cdot \relu(\sum_{i=1}^t \textbf{a}_i c_{i,j})
+    -
+    u_j \cdot \relu(-\sum_{i=1}^t \textbf{a}_i c_{i,j})$. By definition $l_j$ and $u_j$ correspond to the upper and lower bounds of a monomial $m_j$. By setup of $\Phi$, for $e_i \in \REqsN$, $\dbk{e_i} = \sum_{j=1}^t c_{i,j}\dbk{m_j}$, and $\sum_{i=1}^t \textbf{a}_i c_{i,j}$ corresponds to the coefficient of $\dbk{m_j}$ in the polynomial $\dbk{e}' = \sum_{i=1}^l a_i \dbk{e_i}$. By linear arithmetic and properties of \relu (to compute the lower bound we add lower bounds if coefficient is positive and subtract upper bound if it is negative), $\lowerbnd = \CalcBds(B, e
+')_o < -n$. The proof for the upper bound is symmetrical. Thus $\upperbnd = \CalcBds(B,e')_1 > n$. It follows  $\CalcBds(B,e') \subseteq [1-n,n-1]$, meaning $e'$ is liftable. Since  $\dbk{e}' = \sum_{i=1}^l a_i \dbk{e_i} $,it follows $e' = \sum_{i=1}^l a_i e_i$.  Finally, since $\Phi$ is satisfiable, $\sum_{i=1}^k\left(\relu(\sum_{i=1}^t \textbf{a}_i c_{i,j}) + \relu(-\sum_{i=1}^t \textbf{a}_i c_{i,j})\right) > 0$. By set up of $\Phi$ and properties of \relu there must exist at least one monomial $\dbk{m_i} \in \dbk{e'}$ with a nonzero coefficient and thus $\dbk{e'} \neq 0$ and $e' \neq 0$. 
+\\
+
+\noindent $\Leftarrow$ Assume there exists a  linear combination of the form 
+  $\pnew = \sum_{i=1}^l a_i e_i $, $a_i \in \ZZ $ and $e_i\in \REqsN$ s.t $\pnew$ is liftable in $C$ and $\pnew \neq 0$.  Since $e'$ is liftable $\CalcBds(B,e') \subseteq [1-n,n-1]$. By set up of $\Phi$ and the explanation above $\lowerbnd$ and $\upperbnd$ in $\Phi$ correspond to $\CalcBds(B,e')_0$ and  $\CalcBds(B,e')_1$ respectively. Thus $\lowerbnd > -n$ and  $\upperbnd < n$ are satisfiable by the vector of coefficients $a_1 \hdots a_l$ that forms $e'$. Further since $e' \neq 0$, it follows that there must exist at least one $a_i \neq 0$. From set up of $\Phi$ it follows that $\sum_{i=1}^k\left(\relu(\sum_{i=1}^t \textbf{a}_i c_{i,j}) + \relu(-\sum_{i=1}^t \textbf{a}_i c_{i,j})\right) > 0$. Thus $\Phi$ is satisfiable. \qed
+  \end{proof}

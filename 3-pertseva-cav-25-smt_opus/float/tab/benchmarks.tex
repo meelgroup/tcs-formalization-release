@@ -1,0 +1,25 @@
+\begin{table}[t]
+  \centering
+  \renewcommand{\tabcolsep}{1em}
+  \begin{tabular}{llll}
+    \toprule
+    Family & Spec. & Base  & Reference \\
+    \midrule
+    \benchFfBvSp & $\FFp$ & $\BV$  & Montgomery arithmetic~\cite{montgomery1985modular}\\
+    \benchFfBvMp & $\FFp$ & $\BV$  & Montgomery arithmetic~\cite{montgomery1985modular}\\
+    \benchFfFfSp & $\FFp$ & $\FFq$   & Succinct labs~\cite{succinct2024goldilocks,goldilocks2015hamburg}\\
+    \benchFfFfMp & $\FFp$ & $\FFq$  & o1-labs~\cite{o1labs2023nonnative}\\
+    \benchBvFfMp & $\BV$ & $\FFp$  & xjSnark~\cite{kosba2018xjsnark}\\
+    \bottomrule
+  \end{tabular}%
+  \tabCaptionSpace%
+  \caption{
+    Our benchmarks,
+    which verify arithmetic implementations with
+    various
+    specification domains,
+    base domains and numeric precisions.
+  }
+  \label{tab:benchmarks}
+  \vspace{-0.2in}
+\end{table}

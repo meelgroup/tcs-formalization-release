@@ -1,0 +1,104 @@
+\section{Experiments}%
+\label{sec:experiments}
+Our experiments are designed to answer two key empirical questions
+\begin{enumerate*}
+  \item How does our refutation procedure compare to the state of the art?
+  \item Do our lifting algorithms (Sec.~\ref{subsec:gb} and~\ref{subsec:ilp}) improve performance?
+\end{enumerate*}
+All of our expriments are run on a cluster with Intel Xeon E5-2637 v4 CPUs. Each run is limited to one physical core, 8GB memory, and 20 minutes.
+%as is standard in SMT competitions \LP{What do I cite}.\CB{I don't think we need to mention the competition or cite anything here.}
+\input{benchmarks}
+\subsection{State of the Art Comparison}
+\paragraph{Baselines}
+Our benchmarks are SMT problems in \qfmia (Sec.~\ref{sec:fragment}).
+%
+Since all variables have finite bounds,
+our benchmarks can also be encoded in \qfbv.
+%
+Our determinism benchmarks contain only
+variable bounds and
+equations modulo one prime
+and can thus be encoded in \qfff
+using standard \FF encodings of range constraints~\cite{kosba2018xjsnark}.
+%
+As a result, the baselines for our work
+are existing solvers
+for \qfnia, \qfbv, and \qfff.
+%
+We compare against
+Yices v2.6.5~\cite{yices22},
+cvc5 v1.2.2~\cite{cvc5},
+bitwuzla v0.5.0~\cite{niemetz2023bitwuzla},
+and
+z3 v4.13.1~\cite{z3},
+which are state of the art for these logics.
+%
+We evaluate bitwuzla with and without abstraction~\cite{niemetz2024scalable}
+and cvc5's \qfff solver with and without split \gbs~\cite{CAV:OPBFBD24}.
+%
+% \AO{
+%   Cactus plot feedback:
+
+%   The font is too small.
+%   I think you got the original font size in the plot right, but the plot is too
+%   wide.
+
+%   I would add the logics to the plot's legend.
+% }
+% \LP{I am not sure if I can add the logics in the same font, but I will do my best. }
+
+\input{float/tab/results}
+\input{float/tab/ablations}
+\input{float/fig/cactus}
+\paragraph{Comparison}Table~\ref{tab:results} shows the number of \unsat benchmarks solved by family, type, logic, and tool, and Figure~\ref{fig:cactus} shows the performance for the top 5 solvers. 
+Here,
+`ours' stands for the best version of our solver: one with a lifting algorithm based on a weighted \gb (Section~\ref{subsec:gb}). 
+%
+This configuration outperforms existing tools on 5 out of the 7 categories, as well as in total benchmarks solved. 
+%
+It is also the most efficient and has the most unique solves, with 76 benchmarks not solved by any other solver. 
+%
+Of the 81 benchmarks our tool fails to solve, 27 remain unsolved by any solver. 
+%
+For these 81 benchmarks, 10 run out of memory, 29 time out, and 42 return \unknown.
+Our solver performs the worst on the \benchFfBvMp family; it accounts for 34 of the \unknown benchmarks. 
+%
+We believe the poor performance in this domain is due to our algorithm's inability to find liftable equalities necessary to detect unsatisfiability, even though such equalities exist in the ideal. 
+%
+%Of the 81 benchmarks unsolved by our tool, 27 are not solved by any solver. 
+%
+
+% Recall, Theorem~\ref{thm:lift:gb:partial_complete} states the conditions that guarantee the completeness of a weighted \gb.
+% %
+ %These conditions hold  53\% of the times we attempt lifting for the benchmarks we label \unsat and only 42\% for the benchmarks we label \unknown. 
+% %
+% \gb time outs are unlikely to correspond to poor performance: \gb computation times out 
+% .03 \% of the time, and the difference between \unknown and \unsat benchmarks is marginal. \ID{This sentence is garbled, and this paragraph did not give me much insight about why it doesn't work well for this class}
+
+%Figure~\ref{fig:cactus} shows the performance for top 5 solvers from Table~\ref{tab:results}, as a cactus plot.
+% On the benchmarks that our solver returns \unsat , the weighted \gb (according to Theorem~\ref{thm:lift:gb:partial_complete}) is complete 86\% of the time, while it is only complete 62\% of the time on the 
+%
+%This occurs because multi-precision benchmarks include many disjunctions and require helpful conflict clauses to prune the search space for possible solutions. 
+%
+%While our algorithm can be extended to return helpful conflict clauses, we leave this modification to future work. 
+%
+%Further \gb computation tends to be slower in non prime moduli such as $2^n$ needed for bit-vector representation.  
+
+\subsection{Evaluation of Lifting Methods}
+\label{subsec:lift_eval}
+
+Recall that our method relies on identifying liftable equations, with Sections~\ref{subsec:gb} and~\ref{subsec:ilp} introducing two  potentially complementary approaches for this purpose. We now present the results of an evaluation comparing these lifting methods. As summarized in Table~\ref{tab:ablation}, the weighted \gb method achieves the best overall performance\textit{}. However, on the \benchFfBvMp benchmark family, the unweighted \gb method outperforms the weighted variant, supporting our hypothesis that the weighted \gb's inability to find certain liftable equalities contributes to its weaker performance in this category.\textit{}
+Lifting based on integer linear constraints performs the poorest, identifying almost no liftable equalities required for refutation. Nevertheless, when combined with the weighted \gb method (in cases where the \gb method is not guaranteed to be complete  per Theorem~\ref{thm:lift:gb:partial_complete}), this hybrid approach has the most unique solves (12).
+
+% Recall that our method relies on finding liftable equations, and Sections~\ref{subsec:gb} and~\ref{subsec:ilp} propose two different and potentially complementary methods for this purpose.  In this section, we present the results of an evaluation that compares these different lifting methods.  
+% As shown in Table~\ref{tab:ablation}, 
+% weighted \gb performs the best overall on our benchmark set. 
+% %
+% However, lifting using an unweighted \gb  beats weighted \gb  on the \benchFfBvMp benchmark family, further confirming our hypothesis that the poor performance in this category is caused by the weighted \gb's inability to find liftable equalities. %
+% Lifting via  integer linear constraints shows the poorest performance identifying nearly zero liftable equalities, needed for unsatisfiability.
+% However when combined with the weighted \gb; we attempt lifting using the approximate integer linear constraints when \gb is not guaranteed to be complete by Theorem~\ref{thm:lift:gb:partial_complete}; the method yields the most unique solves out of all the other approaches. 
+% Further, when compared directly to our best solver, the combination solves 23 unique benchmarks. 
+
+
+
+% \paragraph{Optimizations Evaluation} TODO

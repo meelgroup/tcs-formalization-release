@@ -1,0 +1,692 @@
+
+We provide details for the benchmarks, verified properties, and measured runtimes for the experiments presented in Section~\ref{sec:experiments}.
+
+\vspace{-3pt}
+\subsection{Deterministic Finite-state Clock Synchronisation}
+Table~\ref{tab:clock} details the deterministic finite-state clock synchronisation benchmarks from Figure~\ref{fig:clock}. We consider two protocols:  
+\begin{enumerate}
+    \item TTEthernet: Agents send clock values to a central master, which computes and broadcasts the median~\cite{DBLP:conf/cpsweek/BogomolovHS16}.
+    \item Interactive Convergence: Agents exchange clock values, averaging them while discarding outliers~\cite{DBLP:conf/ifip/Lamport83}. 
+\end{enumerate}
+We verify (i) a safety invariant ensuring clocks stay within a maximum distance and (ii) a liveness property ensuring periodic synchronisation. Each protocol is tested in safe (satisfying) and unsafe (violating) variants. Finer time dicretisation increases timesteps per second, expanding the state space.
+\newcolumntype{N}{>{\centering\arraybackslash}m{2.2cm}}
+\newcolumntype{M}{>{\centering\arraybackslash}m{1.5cm}}
+\newcolumntype{D}{>{\centering\arraybackslash}m{2.4cm}}
+\renewcommand{\arraystretch}{1.125}
+\begin{table}[ht]
+\vspace{-12pt}
+\centering
+\caption{
+Results for reactive clock synchronisation benchmarks. Benchmark names encode parameters, e.g., "tte-sf-1k" denotes a safe TTEthernet instance with a 1000-step-per-second dicretisation. All times are measured in seconds.
+}
+
+\vspace{5pt}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{ccMMMMDN}
+\toprule
+Benchmark & $|S|$ & \multicolumn{2}{c}{\textbf{nuXmv} (IC3)} & \multicolumn{2}{c}{\textbf{nuXmv} (BDDs)} & \multicolumn{2}{c}{\textbf{Bisimulation Learning}} \\
+          &            & $\square(\text{safe})$ & $\square\lozenge(\text{sync})$ & $\square(\text{safe})$ & $\square\lozenge(\text{sync})$ & Deterministic & Branching \\
+\midrule
+tte-sf-10    & 250         & 0.1  & 0.3  & < 0.1 & < 0.1 & 0.9\tiny$\pm 0.5$ & 1.1\tiny$\pm 0.8$ \\
+tte-sf-100   & 2500        & 7.7  & oot  & < 0.1 & 0.1  & 1.6\tiny$\pm 1.1$ & 0.7\tiny$\pm 0.3$ \\
+tte-sf-1k    & \num{2.5e6} & oot  & oot  & 0.6  & 18.3 & 2.0\tiny$\pm 0.9$ & 0.9\tiny$\pm 0.2$ \\
+tte-sf-2k    & \num{1e7}   & oot  & oot  & 2.4  & 84.6 & 1.6\tiny$\pm 1.0$ & 0.9\tiny$\pm 0.2$ \\
+tte-sf-5k    & \num{6.25e7}& oot  & oot  & 13.3 & oot  & 2.0\tiny$\pm 0.9$ & 2.4\tiny$\pm 5.0$ \\
+tte-sf-10k   & \num{2.5e8} & oot  & oot  & 57.2 & oot  & 1.8\tiny$\pm 1.1$ & 0.7\tiny$\pm 0.2$ \\
+\midrule
+tte-usf-10   & 250         & 0.2  & 0.3  & < 0.1 & < 0.1 & 0.5\tiny$\pm 0.0$ & 1.3\tiny$\pm 0.7$ \\
+tte-usf-100  & 2500        & 15.3 & 9.1  & < 0.1 & 0.1  & 0.5\tiny$\pm 0.1$ & 1.4\tiny$\pm 0.5$ \\
+tte-usf-1k   & \num{2.5e6} & oot  & oot  & 1.0  & 19.5 & 0.4\tiny$\pm 0.1$ & 1.0\tiny$\pm 1.0$ \\
+tte-usf-2k   & \num{1e7}   & oot  & oot  & 3.8  & 81.7 & 0.6\tiny$\pm 0.1$ & 4.8\tiny$\pm 8.4$ \\
+tte-usf-5k   & \num{6.25e7}& oot  & oot  & 20.3 & 421.9& 0.6\tiny$\pm 0.1$ & 0.9\tiny$\pm 0.3$ \\
+tte-usf-10k  & \num{2.5e8} & oot  & oot  & 83.3 & oot  & 0.7\tiny$\pm 0.1$ & 1.5\tiny$\pm 0.8$ \\
+\midrule
+con-sf-10    & 250         & 0.2  & 0.3  & < 0.1 & < 0.1 & 1.1\tiny$\pm 0.6$ & 1.5\tiny$\pm 0.4$ \\
+con-sf-100   & 2500        & 14.2 & oot  & < 0.1 & < 0.1 & 1.3\tiny$\pm 1.1$ & 1.4\tiny$\pm 0.6$ \\
+con-sf-1k    & \num{2.5e6} & oot  & oot  & 1.4  & 13.3 & 1.6\tiny$\pm 1.0$ & 1.6\tiny$\pm 1.0$ \\
+con-sf-2k    & \num{1e7}   & oot  & oot  & 5.6  & 53.9 & 1.9\tiny$\pm 1.4$ & 1.1\tiny$\pm 0.7$ \\
+con-sf-5k    & \num{6.25e7}& oot  & oot  & 32.4 & oot  & 1.4\tiny$\pm 1.0$ & 1.3\tiny$\pm 0.5$ \\
+con-sf-10k   & \num{2.5e8} & oot  & oot  & 137.1& oot  & 2.2\tiny$\pm 1.1$ & 1.4\tiny$\pm 0.7$ \\
+\midrule
+con-usf-10   & 250         & 0.3  & 0.3  & < 0.1 & < 0.1 & 0.5\tiny$\pm 0.1$ & 1.5\tiny$\pm 0.9$ \\
+con-usf-100  & 2500        & 15.1 & 22.9 & < 0.1 & < 0.1 & 0.4\tiny$\pm 0.1$ & 1.5\tiny$\pm 0.8$ \\
+con-usf-1k   & \num{2.5e6} & oot  & oot  & 2.5  & 10.1 & 0.3\tiny$\pm 0.1$ & 5.3\tiny$\pm 11.4$ \\
+con-usf-2k   & \num{1e7}   & oot  & oot  & 12.1 & 39.2 & 0.4\tiny$\pm 0.1$ & 1.3\tiny$\pm 1.1$ \\
+con-usf-5k   & \num{6.25e7}& oot  & oot  & 59.6 & 166.0& 0.4\tiny$\pm 0.1$ & 1.7\tiny$\pm 1.1$ \\
+con-usf-10k  & \num{2.5e8} & oot  & oot  & 161.0& oot  & 0.4\tiny$\pm 0.1$ & 1.6\tiny$\pm 1.6$ \\
+\bottomrule
+\end{tabular}
+}
+\label{tab:clock}
+\vspace{-8mm}
+\end{table}
+
+
+\subsection{Deterministic Infinite-state Termination Analysis}
+Table~\ref{tab:term} presents results for the deterministic infinite-state termination benchmarks presented in Figure~\ref{fig:term}. We evaluate benchmarks from program termination analysis, including programs from the SV-COMP termination category~\cite{DBLP:conf/tacas/Beyer23}. These programs operate on unbounded integer variables and may either terminate or enter a non-terminating loop depending on the input. We selected a representative subset of the benchmarks that is currently supported by our implementation, i.e., without data-structures and external library calls. We also had to exclude programs with unbounded non-deterministic variable updates leading to transition systems with unbounded branching.
+
+The baseline tools verify termination for all inputs, while our approach provides the conditions for termination, precisely separating terminating and non-terminating inputs. To run the baseline tools we distinguish between these cases, each program is tested in two versions: one allowing only terminating inputs (“$\text{term}$”) and another including potentially non-terminating inputs (“$\neg\text{term}$”).
+
+\vspace{-10pt}
+\begin{table}[ht]
+\centering
+\caption{Results for deterministic infinite-state termination benchmarks. A ``-'' indicates that there is no such special case for the benchmark.}
+\vspace{10pt}
+\resizebox{\linewidth}{!}{
+\begin{tabular}{c M M M M M M D N}
+\toprule
+Benchmark      & \multicolumn{2}{c}{\textbf{nuXmv} (IC3)} & \multicolumn{2}{c}{\textbf{CPAChecker}} & \multicolumn{2}{c}{\textbf{Ultimate}} & \multicolumn{2}{c}{\textbf{Bisimulation Learning}} \\
+& term        & $\neg$term    & term        & $\neg$term    & term        & $\neg$term    & Deterministic & Branching \\
+\midrule
+term-loop-1    & oot         & oot           & 0.46        & 1.12          & 0.92        & 1.08          & 0.8\tiny$\pm$0.7                         & 0.2\tiny$\pm$0.0          \\
+term-loop-2    & oot         & oot           & 0.46        & 0.21          & 0.48        & 0.11          & 0.5\tiny$\pm$0.2                         & 0.3\tiny$\pm$0.0          \\
+audio-compr    & $<0.1$      & $<0.1$        & 4.79        & 1.87          & 0.51        & 0.37          & 0.4\tiny$\pm$0.1                         & 0.3\tiny$\pm$0.1          \\
+euclid         & oot         & oot           & 0.54        & 0.23          & 0.87        & 0.21          & 1.2\tiny$\pm$0.2                         & 1.0\tiny$\pm$0.6          \\
+greater        & 9.3         & $<0.1$        & 0.46        & 0.21          & 0.56        & 0.20          & 1.0\tiny$\pm$0.8                         & 0.5\tiny$\pm$0.1          \\
+smaller        & 9.3         & $<0.1$        & 0.46        & 0.22          & 0.65        & 0.20          & 0.6\tiny$\pm$0.1                         & 0.5\tiny$\pm$0.1          \\
+conic          & 401.5       & $<0.1$        & 0.49        & 0.23          & 3.51        & 0.20          & 2.1\tiny$\pm$0.6                         & 1.8\tiny$\pm$0.7          \\
+disjunction    & oot         & -           & 24.53       & -             & 0.69        & -             & 0.4\tiny$\pm$0.1                         & 0.3\tiny$\pm$0.1          \\
+parallel       & oot         & -             & 0.63        & -             & 1.60        & -             & 0.4\tiny$\pm$0.1                         & 0.4\tiny$\pm$0.1          \\
+quadratic      & oot         & -             & 0.21        & -             & 1.28        & -             & 0.8\tiny$\pm$0.2                         & 0.7\tiny$\pm$0.1          \\
+cubic          & 0.5         & $<0.1$        & 0.23        & 0.46          & 1.23        & 0.56          & 0.7\tiny$\pm$0.2                         & 0.6\tiny$\pm$0.2          \\
+nlr-cond       & 0.5         & $<0.1$        & 0.51        & 0.49          & 1.30        & 0.11          & 0.6\tiny$\pm$0.2                         & 0.6\tiny$\pm$0.1          \\
+\bottomrule
+\end{tabular}
+}
+\label{tab:term}
+\end{table}
+
+\subsection{Non-deterministic Infinite-State Systems}
+
+In the following, we present the results for non-deterministic infinite-state systems, as depicted in Figure~\ref{fig:ltlctl}. These include non-deterministic versions of the termination benchmarks from the previous section, concurrent programs from the benchmark set used for the T2 verifier~\cite{DBLP:conf/cav/BeyenePR13,DBLP:conf/tacas/BrockschmidtCIK16}, and reactive robotic case studies. From the T2 benchmark set, we include only those benchmarks that could be reliably translated from the available file format.
+
+Table~\ref{tab:ltlinf} presents results for linear-time properties expressed in \(\ltln\), comparing our approach against the nuXmv model checker (IC3) and the Ultimate verifier. Table~\ref{tab:ctlinf} reports results for branching-time properties in \(\ctlnn\) and \(\ctln\), compared against T2, the only available competitor for branching-time verification of non-deterministic infinite-state systems. 
+For bisimulation learning, we report a single runtime, as it synthesises a very succinct quotient for all considered benchmarks that enables verification of arbitrary \(\ctln\) properties using a finite-state model checker in negligible time.
+
+\begin{longtable}{c N N N N}
+\caption{Updated LTL specs on non-deterministic infinite state program benchmarks.}\\
+
+\toprule
+Benchmark & $\varphi$ & \textbf{\small nuXmv} (IC3) & \textbf{\small Ultimate} & \textbf{\small Bisimulation Learning} \\
+\midrule
+\endfirsthead
+\toprule
+Benchmark & $\varphi$ & \textbf{\small nuXmv} (IC3) & \textbf{\small Ultimate} & \textbf{\small Bisimulation Learning} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+% --- Group: term-loop-nd ---
+\multirow[t]{4}{*}{term-loop-nd} 
+  & \tiny\texttt{(x < -1 -> G(!terminated))} & <0.1 & 0.12\tiny$\pm$0.04 & 0.42\tiny$\pm$0.12 \\
+  & \tiny\texttt{(x > 1 -> F(terminated))}    & <0.1 & 0.14\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{F(G(x >= -1))}                & oot  & 3.34\tiny$\pm$0.07 &  \\
+  & \tiny\texttt{G(F(x >= -1))}                & oot  & 3.21\tiny$\pm$0.03 &  \\ \midrule
+% --- Group: term-loop-nd-2 ---
+\multirow[t]{4}{*}{term-loop-nd-2} 
+  & \tiny\texttt{Ours: x < 0 -> !F(terminated)}  & <0.1 & 0.11\tiny$\pm$0.03 & 1.17\tiny$\pm$0.51 \\
+  & \tiny\texttt{x > 0 -> F(terminated)}         & <0.1 & 0.20\tiny$\pm$0.00 &  \\
+  & \tiny\texttt{F(G(x > 0))}                     & <0.1 & 0.21\tiny$\pm$0.03 &  \\
+  & \tiny\texttt{G(F(x > 0))}                     & <0.1 & 0.20\tiny$\pm$0.00 &  \\ \midrule
+% --- Group: term-loop-nd-y ---
+\multirow[t]{4}{*}{term-loop-nd-y} 
+  & \tiny\texttt{x > 0 -> F(terminated)}         & <0.1 & 0.14\tiny$\pm$0.05 & 1.14\tiny$\pm$0.30 \\
+  & \tiny\texttt{(x < y -> F(terminated))}         & oot  & 0.19\tiny$\pm$0.03 &  \\
+  & \tiny\texttt{x < y -> G F(terminated)}         & oot  & 0.14\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{G F(terminated)}                  & <0.1 & 0.71\tiny$\pm$0.05 &  \\ \midrule
+% --- Group: quadratic-nd ---
+\multirow[t]{3}{*}{quadratic-nd} 
+  & \tiny\texttt{x > 1 -> F(terminated)}         & oot  & 0.11\tiny$\pm$0.03 & 1.05\tiny$\pm$0.35 \\
+  & \tiny\texttt{F(terminated)}                  & <0.1 & 0.91\tiny$\pm$0.07 &  \\
+  & \tiny\texttt{x > 1 -> F G(terminated)}         & oot  & 0.12\tiny$\pm$0.04 &  \\ \midrule
+% --- Group: cubic-nd ---
+\multirow[t]{3}{*}{cubic-nd} 
+  & \tiny\texttt{x > 1 -> F(terminated)}         & oot  & 0.10\tiny$\pm$0.00 & 0.72\tiny$\pm$0.29 \\
+  & \tiny\texttt{F(terminated)}                  & oot  & 0.70\tiny$\pm$0.08 &  \\
+  & \tiny\texttt{x > 1 -> F G(terminated)}         & oot  & 0.11\tiny$\pm$0.03 &  \\ \midrule
+% --- Group: nlr-cond-nd ---
+\multirow[t]{3}{*}{nlr-cond-nd} 
+  & \tiny\texttt{G(!terminated)}                & 0.166 & 0.50\tiny$\pm$0.00 & 1.16\tiny$\pm$0.24 \\
+  & \tiny\texttt{F(terminated)}                  & 0.115 & 4.34\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{x > 1 -> F G(terminated)}         & oot   & 0.15\tiny$\pm$0.05 &  \\ \midrule
+% --- Group: P1 ---
+\multirow[t]{4}{*}{P1} 
+  & \tiny\texttt{G (n >= 0)}                     & <0.1 & 0.56\tiny$\pm$0.05 & 1.09\tiny$\pm$0.34 \\
+  & \tiny\texttt{F (a = 1)}                      & <0.1 & 0.65\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{G F(n > 0)}                     & 3.178 & 3.1\tiny$\pm$0.15  &  \\
+  & \tiny\texttt{r < a -> F G(r < a)}             & 4.121 & 0.21\tiny$\pm$0.03 &  \\ \midrule
+% --- Group: P2 ---
+\multirow[t]{4}{*}{P2} 
+  & \tiny\texttt{G (n >= 0)}                     & <0.1 & 0.53\tiny$\pm$0.06 & 1.01\tiny$\pm$0.22 \\
+  & \tiny\texttt{F (a = 1)}                      & <0.1 & 0.65\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{G F(n > 0)}                     & 0.484 & 3.0\tiny$\pm$0.13  &  \\
+  & \tiny\texttt{r < a -> F G(r < a)}             & 1.134 & 0.2\tiny$\pm$0.0   &  \\ \midrule
+% --- Group: P3 ---
+\multirow[t]{4}{*}{P3} 
+  & \tiny\texttt{G(a = 1 -> F(r = 1))}          & <0.1 & 0.24\tiny$\pm$0.00 & 0.30\tiny$\pm$0.00 \\
+  & \tiny\texttt{F (a = 1)}                      & <0.1 & 0.64\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{G F(n > 0)}                     & <0.1 & 0.2\tiny$\pm$0.0   &  \\
+  & \tiny\texttt{r < a -> F G(r < a)}             & <0.1 & 0.2\tiny$\pm$0.0   &  \\ \midrule
+% --- Group: P4 ---
+\multirow[t]{4}{*}{P4} 
+  & \tiny\texttt{G(a = 1 -> F(r = 1))}          & <0.1 & 1.31\tiny$\pm$0.17 & oot \\
+  & \tiny\texttt{F (n = 1)}                      & <0.1 & 0.6\tiny$\pm$0.04  &  \\
+  & \tiny\texttt{G F(n > 0)}                     & oot  & 34.7\tiny$\pm$0.51 &  \\
+  & \tiny\texttt{r < a -> F G(r < a)}             & oot  & 0.2\tiny$\pm$0.0   &  \\ \midrule
+% --- Group: P5 ---
+\multirow[t]{4}{*}{P5} 
+  & \tiny\texttt{G(s = 1 -> F(u = 1))}          & <0.1 & 0.81\tiny$\pm$0.11 & 1.78\tiny$\pm$0.35 \\
+  & \tiny\texttt{F(s = 1 \& u = 1)}            & <0.1 & 1.92\tiny$\pm$0.04 &  \\
+  & \tiny\texttt{G F (u = 1)}                   & <0.1 & 1.19\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{p < i -> F G(u = 1)}            & <0.1 & 0.66\tiny$\pm$0.05 &  \\ \midrule
+% --- Group: P6 ---
+\multirow[t]{4}{*}{P6} 
+  & \tiny\texttt{G(s = 1 -> F(u = 1))}          & <0.1 & 0.97\tiny$\pm$0.06 & 0.36\tiny$\pm$0.01 \\
+  & \tiny\texttt{F(s = 1 \& u = 1)}            & <0.1 & 1.01\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{G F (u = 1)}                   & <0.1 & 0.88\tiny$\pm$0.06 &  \\
+  & \tiny\texttt{r < a -> F G(r < a)}            & <0.1 & 0.5\tiny$\pm$0.0   &  \\ \midrule
+% --- Group: P7 ---
+\multirow[t]{4}{*}{P7} 
+  & \tiny\texttt{G(s = 1 -> F(u = 1))}          & <0.1 & 0.97\tiny$\pm$0.06 & 0.36\tiny$\pm$0.00 \\
+  & \tiny\texttt{F(s = 1 \& u = 1)}            & <0.1 & 1.0\tiny$\pm$0.04  &  \\
+  & \tiny\texttt{G F (u = 1)}                   & <0.1 & 0.92\tiny$\pm$0.04 &  \\
+  & \tiny\texttt{p < i -> F G(u = 1)}            & <0.1 & 0.5\tiny$\pm$0.0   &  \\ \midrule
+% --- Group: P17 ---
+\multirow[t]{4}{*}{P17} 
+  & \tiny\texttt{x <= 1 -> G(x <= 1)}           & <0.1 & 2.92\tiny$\pm$0.07 & 0.53\tiny$\pm$0.09 \\
+  & \tiny\texttt{F(x>= 1)}                     & oot  & 6.44\tiny$\pm$0.22 &  \\
+  & \tiny\texttt{G(F(x >= 1))}                  & oot  & 0.48\tiny$\pm$0.07 &  \\
+  & \tiny\texttt{F G (x >= 1)}                  & oot  & oot               &  \\ \midrule
+% --- Group: P19 ---
+\multirow[t]{4}{*}{P19} 
+  & \tiny\texttt{x <= 1 -> G(x <= 1)}           & <0.1 & 3.89\tiny$\pm$0.05 & 0.54\tiny$\pm$0.12 \\
+  & \tiny\texttt{F(x>= 1)}                     & oot  & 5.37\tiny$\pm$0.08 &  \\
+  & \tiny\texttt{G(F(x >= 1))}                  & oot  & 0.59\tiny$\pm$0.03 &  \\
+  & \tiny\texttt{F G (x >= 1)}                  & oot  & oot               &  \\ \midrule
+% --- Group: P20 ---
+\multirow[t]{4}{*}{P20} 
+  & \tiny\texttt{x <= 1 -> G(x <= 1)}           & <0.1 & 0.0               & 0.67\tiny$\pm$0.10 \\
+  & \tiny\texttt{F(x < 1)}                     & oot  & 0.15\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{G(F(x < 1))}                  & oot  & 0.18\tiny$\pm$0.04 &  \\
+  & \tiny\texttt{F G (x < 1)}                  & oot  & 0.0               &  \\ \midrule
+% --- Group: P21 ---
+\multirow[t]{2}{*}{P21} 
+  & \tiny\texttt{G F w != 1}                   & <0.1 & 0.27\tiny$\pm$0.05 & 0.37\tiny$\pm$0.00 \\
+  & \tiny\texttt{G F w = 5}                    & <0.1 & 0.71\tiny$\pm$0.03 &  \\ \midrule
+% --- Group: P25 ---
+\multirow[t]{4}{*}{P25} 
+  & \tiny\texttt{G c > 5}                      & oot  & 0.34\tiny$\pm$0.05 & 0.31\tiny$\pm$0.00 \\
+  & \tiny\texttt{F c < 5}                      & <0.1 & 0.2\tiny$\pm$0.0   &  \\
+  & \tiny\texttt{G F r >= 5}                   & <0.1 & 0.98\tiny$\pm$0.06 &  \\
+  & \tiny\texttt{F G c > 5}                    & <0.1 & 0.39\tiny$\pm$0.03 &  \\ \midrule
+% --- Group: two-robots ---
+\multirow[t]{3}{*}{two-robots} 
+  & \tiny\texttt{x\_1 >= 1 -> G(!clash)}       & 0.02 & 0.38\tiny$\pm$0.04 & 0.52\tiny$\pm$0.16 \\
+  & \tiny\texttt{y\_2 >= 1 -> G(!clash)}       & 0.02 & 0.13\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{F ((G clash) | (G !clash))}     & 0.03 & 28.23\tiny$\pm$0.11 &  \\ \midrule
+% --- Group: two-robots-actions ---
+\multirow[t]{3}{*}{two-robots-actions} 
+  & \tiny\texttt{x\_1 >= 1 -> G(!clash)}       & 0.02 & 0.44\tiny$\pm$0.05 & 1.0\tiny$\pm$0.2 \\
+  & \tiny\texttt{y\_2 >= 1 -> G(!clash)}       & 0.02 & 0.17\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{F ((G clash) | (G !clash))}     & 0.03 & 16.22\tiny$\pm$0.19 &  \\ \midrule
+% --- Group: two-robots-quadratic ---
+\multirow[t]{3}{*}{two-robots-quadratic} 
+  & \tiny\texttt{x\_1 >= 1 -> G(!clash)}       & 0.02 & 0.15\tiny$\pm$0.05 & 0.9\tiny$\pm$0.27 \\
+  & \tiny\texttt{y\_2 >= 1 -> G(!clash)}       & 0.02 & 0.15\tiny$\pm$0.05 &  \\
+  & \tiny\texttt{F ((G clash) | (G !clash))}     & 0.03 & 5.89\tiny$\pm$0.07  & 
+  \label{tab:ltlinf}
+\end{longtable}
+
+
+\newcolumntype{E}{>{\centering\arraybackslash}m{2.6cm}}
+\newcolumntype{F}{>{\centering\arraybackslash}m{3cm}}
+\begin{longtable}{E F F N}
+\caption{Performance Comparison of T2 and Branching Bisimulation Learning on Non-Deterministic Infinite-State Program Benchmarks.}\\[1mm]
+\toprule
+Benchmark & $\phi$ & \textbf{T2} & \textbf{\small Bisimulation Learning} \\
+\midrule
+\endfirsthead
+\toprule
+Benchmark & $\phi$ & \textbf{T2} & \textbf{\small Bisimulation Learning} \\
+\midrule
+\endhead
+% --- term-loop-nd ---
+term-loop-nd 
+    & \tiny\texttt{G(varX > 1 || varX < -1)} & 0.30\tiny$\pm$0.00 & 0.25\tiny$\pm$0.04 \\
+    & \tiny\texttt{F(G(varX <= 1) || G(varX >= -1))} & 5.33\tiny$\pm$0.68 & \\
+    & \tiny\texttt{G(F(varX > 1))} & oot & \\
+    & \tiny\texttt{[EG](varX > 1 || varX < -1)} & 0.62\tiny$\pm$0.00 & \\
+    & \tiny\texttt{!([EG](varX > 1 || varX < -1))} & 0.62\tiny$\pm$0.00 & \\
+    & \tiny\texttt{[AF]([AG](varX <= 1) \&\& [AG](varX >= -1))} & 0.59\tiny$\pm$0.00 & \\
+    & \tiny\texttt{A F(G(F(varX <= 1)) || G(F(varX >= -1)))} & oot & \\
+\midrule
+% --- term-loop-nd-2 ---
+term-loop-nd-2 
+    & \tiny\texttt{G(F(varX == 0))} & 1.89\tiny$\pm$0.00 & 0.78\tiny$\pm$0.32 \\
+    & \tiny\texttt{F(G(varX <= 1) || G(varX >= -1))} & oot & \\
+    & \tiny\texttt{[EG]([AF](varX == 0))} & 1.16\tiny$\pm$0.13 & \\
+    & \tiny\texttt{!([EG]([AF](varX == 0)))} & oot & \\
+    & \tiny\texttt{[AF]([AG](varX <= 1) \&\& [AG](varX >= -1))} & 1.64\tiny$\pm$0.01 & \\
+    & \tiny\texttt{A F(E G( F(varX <= 1)) \&\& A G(F(varX >= -1)))} & oot & \\
+\midrule
+% --- term-loop-nd-y ---
+term-loop-nd-y 
+    & \tiny\texttt{[EG]([AF](varX == 0))} & 1.09\tiny$\pm$0.01 & oot \\
+    & \tiny\texttt{!([EG]([AF](varX == 0)))} & 1.12\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(F(varX == 0))} & 1.50\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E G(F(varX == 0) \&\& F(G(varX != 0)))} & 7.86\tiny$\pm$0.27 & \\
+\midrule
+% --- P1 ---
+P1 
+    & \tiny\texttt{[AG](varA != 1 || [AF](varR == 1))} & 0.68\tiny$\pm$0.00 & 0.56\tiny$\pm$0.05 \\
+    & \tiny\texttt{!([AG](varA != 1 || [AF](varR == 1)))} & 0.68\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(varA != 1 || F(varR == 1))} & 1.04\tiny$\pm$0.05 & \\
+    & \tiny\texttt{E G(F(varA != 1 || F(varR == 1)))} & 2.33\tiny$\pm$0.06 & \\
+\midrule
+% --- P2 ---
+P2 
+    & \tiny\texttt{[EF](varA == 1 \&\& [EG](varR != 5))} & 0.82\tiny$\pm$0.00 & 0.53\tiny$\pm$0.06 \\
+    & \tiny\texttt{!([EF](varA == 1 \&\& [EG](varR != 5)))} & 0.81\tiny$\pm$0.01 & \\
+    & \tiny\texttt{F(varA == 1 \&\& G(varR != 5))} & 1.06\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E G (F(varA == 1 \&\& E G(varR != 5)))} & oot & \\
+\midrule
+% --- P3 ---
+P3 
+    & \tiny\texttt{[AG](varA != 1 || [EF](varR == 1))} & 0.37\tiny$\pm$0.00 & 0.24\tiny$\pm$0.00 \\
+    & \tiny\texttt{!([AG](varA != 1 || [EF](varR == 1)))} & 0.37\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(varA != 1 || F(varR == 1))} & 0.97\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E F( G(varA != 1 || A G(varR == 1)))} & 8.58\tiny$\pm$0.04 & \\
+\midrule
+% --- P4 ---
+P4 
+    & \tiny\texttt{[EF](varA == 1 \&\& [AG](varR != 1))} & oot & 1.31\tiny$\pm$0.37 \\
+    & \tiny\texttt{![EF](varA == 1 \&\& [AG](varR != 1))} & oot & \\
+    & \tiny\texttt{F(varA == 1 \&\& G(varR != 1))} & 0.58\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E G (F(varA == 1 \&\& E G(varR != 1)))} & 2.02\tiny$\pm$0.05 & \\
+\midrule
+% --- P5 ---
+P5 
+    & \tiny\texttt{[AG](varS != 1 || [AF](varU == 1))} & 0.53\tiny$\pm$0.00 & 0.81\tiny$\pm$0.11 \\
+    & \tiny\texttt{!([AG](varS != 1 || [AF](varU == 1)))} & 0.52\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(varS != 1 || F(varU == 1))} & oot & \\
+    & \tiny\texttt{E F (G(varS != 1 || A F(varU == 1)))} & 0.42\tiny$\pm$0.00 & \\
+\midrule
+% --- P6 ---
+P6 
+    & \tiny\texttt{[EF](varS == 1 || [EG](varU != 1))} & 0.53\tiny$\pm$0.00 & 0.28\tiny$\pm$0.00 \\
+    & \tiny\texttt{!([EF](varS == 1 || [EG](varU != 1)))} & 0.53\tiny$\pm$0.00 & \\
+    & \tiny\texttt{F(varS == 1 || G(varU != 1))} & 1.25\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E G (F(varS == 1 \&\& E F(varU != 1)))} & 0.61\tiny$\pm$0.00 & \\
+\midrule
+% --- P7 ---
+P7 
+    & \tiny\texttt{[AG](varS != 1 || [EF](varU == 1))} & 0.47\tiny$\pm$0.00 & 0.28\tiny$\pm$0.00 \\
+    & \tiny\texttt{!([AG](varS != 1 || [EF](varU == 1)))} & 0.45\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(varS != 1 || F(varU == 1))} & 0.46\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E G(varS != 1 || F(varU == 1) || E F(varU == 1))} & 1.25\tiny$\pm$0.10 & \\
+\midrule
+% --- P17 ---
+P17 
+    & \tiny\texttt{[AG]([AF](varW >= 1))} & 0.58\tiny$\pm$0.00 & 0.36\tiny$\pm$0.06 \\
+    & \tiny\texttt{!([AG]([AF](varW >= 1)))} & 0.58\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(F(varW >= 1))} & 0.85\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E G( F(varW >= 1) || A G (E F(varW >= 1)))} & 2.25\tiny$\pm$0.03 & \\
+\midrule
+% --- P18 ---
+P18 
+    & \tiny\texttt{[EF]([EG](varW < 1))} & 0.75\tiny$\pm$0.00 & 0.28\tiny$\pm$0.03 \\
+    & \tiny\texttt{!([EF]([EG](varW < 1)))} & 0.75\tiny$\pm$0.00 & \\
+    & \tiny\texttt{F(G(varW < 1))} & 3.57\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E F(F(varW >= 1)) || A F (E G(varW < 1))} & 2.54\tiny$\pm$0.02 & \\
+\midrule
+% --- P19 ---
+P19 
+    & \tiny\texttt{[AG]([EF](varW >=1))} & 3.64\tiny$\pm$0.01 & 0.33\tiny$\pm$0.03 \\
+    & \tiny\texttt{!([AG]([EF](varW >=1)))} & 3.65\tiny$\pm$0.01 & \\
+    & \tiny\texttt{G(F(varW >=1))} & oot & \\
+    & \tiny\texttt{E G(F(varW >=1) || E F (A G(varW >=1)))} & oot & \\
+\midrule
+% --- P20 ---
+P20 
+    & \tiny\texttt{[EF]([AG](varW < 1))} & 0.73\tiny$\pm$0.00 & 0.36\tiny$\pm$0.04 \\
+    & \tiny\texttt{!([EF]([AG](varW < 1)))} & 0.88\tiny$\pm$0.00 & \\
+    & \tiny\texttt{F(G(varW < 1))} & oot & \\
+    & \tiny\texttt{E F(G(varW >= 1)) || A G(F(varW >= 1))} & 71.80\tiny$\pm$0.59 & \\
+\midrule
+% --- P21 ---
+P21 
+    & \tiny\texttt{[AG]([AF](varW == 1))} & 0.43\tiny$\pm$0.11 & 0.31\tiny$\pm$0.00 \\
+    & \tiny\texttt{!([AG]([AF](varW == 1)))} & 0.39\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(F(varW == 1))} & 0.44\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E F(G(varW >= 1)) || A G(F(varW >= 1))} & oot & \\
+\midrule
+% --- P22 ---
+P22 
+    & \tiny\texttt{[EF]([EG](varW != 1))} & 0.78\tiny$\pm$0.01 & 0.33\tiny$\pm$0.00 \\
+    & \tiny\texttt{!([EF]([EG](varW != 1)))} & 0.78\tiny$\pm$0.01 & \\
+    & \tiny\texttt{F(G(varW != 1))} & 0.73\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E F(G(varW >= 1)) || A G(F(varW >= 1))} & oot & \\
+\midrule
+% --- P23 ---
+P23 
+    & \tiny\texttt{[AG]([EF](varW == 1))} & 0.43\tiny$\pm$0.00 & 0.68\tiny$\pm$0.09 \\
+    & \tiny\texttt{!([AG]([EF](varW == 1)))} & 0.42\tiny$\pm$0.00 & \\
+    & \tiny\texttt{G(F(varW == 1))} & 3.14\tiny$\pm$0.01 & \\
+    & \tiny\texttt{E F(G(varW >= 1)) || A G(F(varW >= 1))} & 3.12\tiny$\pm$0.05 & \\
+\midrule
+% --- P24 ---
+P24 
+    & \tiny\texttt{[EF]([AG](varW != 1))} & 0.41\tiny$\pm$0.00 & 0.08\tiny$\pm$0.00 \\
+    & \tiny\texttt{!([EF]([AG](varW != 1)))} & 0.42\tiny$\pm$0.00 & \\
+    & \tiny\texttt{F(G(varW != 1))} & 0.96\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E F(G(varW >= 1)) || A G(F(varW >= 1))} & 12.05\tiny$\pm$0.16 & \\
+\midrule
+% --- P25 ---
+P25 
+    & \tiny\texttt{(varC > 5) -> ([AF](varR > 5))} & 0.18\tiny$\pm$0.00 & 0.24\tiny$\pm$0.00 \\
+    & \tiny\texttt{(varC > 5) \&\& ![AF](varR > 5)} & oot & \\
+    & \tiny\texttt{(varC > 5) -> (F(varR > 5))} & 0.22\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E G (F(varC == 5) || G(varC > 5) \&\& F(G(varR > 5)))} & 2.92\tiny$\pm$0.30 & \\
+\midrule
+% --- P26 ---
+P26 
+    & \tiny\texttt{(varC > 5) \&\& [EG](varR <= 5)} & 0.52\tiny$\pm$0.00 & 0.24\tiny$\pm$0.00 \\
+    & \tiny\texttt{!((varC > 5) \&\& [EG](varR <= 5))} & 0.52\tiny$\pm$0.00 & \\
+    & \tiny\texttt{(varC > 5) \&\& G(varR <= 5)} & 0.54\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E G (F(varC == 5) || G(varC > 5) \&\& F(G(varR > 5)))} & 1.28\tiny$\pm$0.01 & \\
+\midrule
+% --- P27 ---
+P27 
+    & \tiny\texttt{(varC <= 5) || [EF](varR > 5)} & 0.64\tiny$\pm$0.00 & 0.24\tiny$\pm$0.00 \\
+    & \tiny\texttt{!((varC <= 5) || [EF](varR > 5))} & 0.65\tiny$\pm$0.00 & \\
+    & \tiny\texttt{(varC <= 5) || F(varR > 5)} & 0.67\tiny$\pm$0.14 & \\
+    & \tiny\texttt{E G (F(varC == 5) || G(varC > 5) \&\& F(G(varR > 5)))} & oot & \\
+\midrule
+% --- P28 ---
+P28 
+    & \tiny\texttt{(varC > 5) \&\& [AG](varR <= 5)} & 0.43\tiny$\pm$0.00 & 0.21\tiny$\pm$0.00 \\
+    & \tiny\texttt{!((varC > 5) \&\& [AG](varR <= 5))} & 0.42\tiny$\pm$0.00 & \\
+    & \tiny\texttt{(varC > 5) \&\& G(varR <= 5)} & 0.48\tiny$\pm$0.00 & \\
+    & \tiny\texttt{E G (F(varC == 5) || G(varC > 5) \&\& F(G(varR > 5)))} & oot & \\
+\bottomrule
+\label{tab:ctlinf}
+\end{longtable}
+
+\subsection{Non-deterministic Finite-state Benchmarks}
+
+Table~\ref{tab:ctlfin} presents results for finite-state versions of the non-deterministic benchmarks from Tables~\ref{tab:ltlinf} and~\ref{tab:ctlinf}. We evaluate multiple state-space sizes determined by variable ranges. As these benchmarks are finite-state, we compare against the nuXmv model checker using symbolic model checking with BDDs. We only report a single runtime for branching bisimulation learning as we synthesise the quotient for the infinite-state system with unbounded variables, subsuming all finite-state versions.
+
+\begin{longtable}{N N E N N}
+\caption{Finite state CTL evaluations.}\\[1mm]
+\toprule
+Benchmark & $|S|$ & $\varphi$ & \textbf{\small nuXmv} \small (BDD) & \textbf{\small Bisimulation Learning} \\
+\midrule
+\endfirsthead
+\toprule
+Benchmark & $|S|$ & $\varphi$ & \textbf{\small nuXmv} \small (BDD) & \textbf{\small Bisimulation Learning} \\
+\midrule
+\endhead
+% --- Group: term-loop-nd (3 formulas, 5 rows each) ---
+\multirow[t]{15}{*}{term-loop-nd} 
+    & $2^{9}$  & {\tiny\texttt{EG(x > 1 | x < -1)}} & 0.02\tiny$\pm$0.00  & 0.42\tiny$\pm$0.12 \\[1mm]
+    & $2^{11}$ &                                      & 0.32\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 4.40\tiny$\pm$0.03  &  \\[1mm]
+    & $2^{15}$ &                                      & 76.66\tiny$\pm$4.08  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EG(x > 1 | x < -1))}}& 0.02\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.32\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 4.55\tiny$\pm$0.06  &  \\[1mm]
+    & $2^{15}$ &                                      & 77.25\tiny$\pm$0.54  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{AF(AG(x $\le$ 1) \& AG(x $\ge$ -1))}} & 0.02\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.32\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 4.32\tiny$\pm$0.04  &  \\[1mm]
+    & $2^{15}$ &                                      & 73.92\tiny$\pm$0.69  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: term-loop-nd-2 (3 formulas) ---
+\multirow[t]{15}{*}{term-loop-nd-2} 
+    & $2^{9}$  & {\tiny\texttt{EG(AF(x = 0))}}          & 0.03\tiny$\pm$0.00  & 1.17\tiny$\pm$0.51 \\[1mm]
+    & $2^{11}$ &                                      & 0.67\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 10.28\tiny$\pm$0.06 &  \\[1mm]
+    & $2^{15}$ &                                      & 176.68\tiny$\pm$10.54&  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EG(AF(x = 0)))} }       & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.68\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 10.34\tiny$\pm$0.07 &  \\[1mm]
+    & $2^{15}$ &                                      & 175.41\tiny$\pm$4.20 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{AF(AG(x $\le$ 1) \& AG(x $\ge$ -1))}} & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.68\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 9.90\tiny$\pm$0.07  &  \\[1mm]
+    & $2^{15}$ &                                      & 168.72\tiny$\pm$1.14 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: term-loop-nd-y (3 formulas) ---
+\multirow[t]{15}{*}{term-loop-nd-y} 
+    & $2^{9}$  & {\tiny\texttt{EG(AF(x = 0))}}          & 0.05\tiny$\pm$0.00  & 1.14\tiny$\pm$0.30 \\[1mm]
+    & $2^{11}$ &                                      & 0.64\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 12.55\tiny$\pm$3.43 &  \\[1mm]
+    & $2^{15}$ &                                      & 153.32\tiny$\pm$0.58&  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EG(AF(x = 0)))} }       & 0.08\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 1.19\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 23.12\tiny$\pm$5.23 &  \\[1mm]
+    & $2^{15}$ &                                      & 353.75\tiny$\pm$3.38&  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{AF(AG(x $\le$ 1) \& AG(x $\ge$ -1))}} & 0.05\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.61\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 11.90\tiny$\pm$0.08 &  \\[1mm]
+    & $2^{15}$ &                                      & 153.13\tiny$\pm$3.16 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P1 (2 formulas) ---
+\multirow[t]{10}{*}{P1} 
+    & $2^{9}$  & {\tiny\texttt{AG(a $\neq$ 1 | AF(r = 1))}} & 0.04\tiny$\pm$0.00  & 1.09\tiny$\pm$0.34 \\[1mm]
+    & $2^{11}$ &                                      & 0.51\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 7.38\tiny$\pm$0.06  &  \\[1mm]
+    & $2^{15}$ &                                      & 125.00\tiny$\pm$1.08 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(a $\neq$ 1 | AF(r = 1)))} } & 0.04\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.50\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ &                                      & 9.04\tiny$\pm$2.59  &  \\[1mm]
+    & $2^{15}$ &                                      & 171.09\tiny$\pm$54.25 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P2 (2 formulas) ---
+\multirow[t]{10}{*}{P2} 
+    & $2^{9}$  & {\tiny\texttt{EF(a = 1 \& EG(r $\neq$ 5))}} & 0.04\tiny$\pm$0.00  & 1.01\tiny$\pm$0.22 \\[1mm]
+    & $2^{11}$ &                                      & 0.51\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 13.89\tiny$\pm$0.10 &  \\[1mm]
+    & $2^{15}$ &                                      & 174.70\tiny$\pm$54.21 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!EF(a = 1 \& EG(r $\neq$ 5))}} & 0.04\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.49\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ &                                      & 13.69\tiny$\pm$0.07 &  \\[1mm]
+    & $2^{15}$ &                                      & 158.67\tiny$\pm$49.57 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P3 (2 formulas) ---
+\multirow[t]{10}{*}{P3} 
+    & $2^{9}$  & {\tiny\texttt{AG(a $\neq$ 1 | EF(r = 1))}} & 0.04\tiny$\pm$0.00  & 0.30\tiny$\pm$0.00 \\[1mm]
+    & $2^{11}$ &                                      & 0.28\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 4.02\tiny$\pm$0.39  &  \\[1mm]
+    & $2^{15}$ &                                      & 65.09\tiny$\pm$0.39 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(a $\neq$ 1 | EF(r = 1)))} } & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.29\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 8.05\tiny$\pm$1.11  &  \\[1mm]
+    & $2^{15}$ &                                      & 86.17\tiny$\pm$23.33 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P4 (2 formulas) ---
+\multirow[t]{10}{*}{P4} 
+    & $2^{9}$  & {\tiny\texttt{EF(a = 1 \& AG(r $\neq$ 1))}} & 0.05\tiny$\pm$0.00  & oot  \\[1mm]
+    & $2^{11}$ &                                      & 0.45\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 5.93\tiny$\pm$0.04  & \\[1mm]
+    & $2^{15}$ &                                      & 101.30\tiny$\pm$4.95 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EF(a = 1 \& AG(r $\neq$ 1)))} } & 0.05\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.40\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ &                                      & 5.91\tiny$\pm$0.05  &  \\[1mm]
+    & $2^{15}$ &                                      & 98.77\tiny$\pm$4.72  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P5 (2 formulas) ---
+\multirow[t]{10}{*}{P5} 
+    & $2^{9}$  & {\tiny\texttt{AG(s $\neq$ 1 | AF(u = 1))}}  & 0.08\tiny$\pm$0.00  & 1.78\tiny$\pm$0.35  \\[1mm]
+    & $2^{11}$ &                                      & 1.07\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ & {\tiny\texttt{EG(a = 1 \& EF(r $\neq$ 1))}}  & 6.23\tiny$\pm$0.09  & \\[1mm]
+    & $2^{15}$ &                                      & 109.82\tiny$\pm$9.69 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(s $\neq$ 1 | AF(u = 1)))} } & 0.09\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 1.12\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ & {\tiny\texttt{!(EG(a = 1 \& EF(r $\neq$ 1)))} } & 6.02\tiny$\pm$0.08  &  \\[1mm]
+    & $2^{15}$ &                                      & 102.62\tiny$\pm$4.09 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P6 (2 formulas) ---
+\multirow[t]{10}{*}{P6} 
+    & $2^{9}$  & {\tiny\texttt{EF(s = 1 | EG(u $\neq$ 1))}}  & 0.08\tiny$\pm$0.01  &  0.36\tiny$\pm$0.01 \\[1mm]
+    & $2^{11}$ &                                      & 1.30\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ & {\tiny\texttt{EF(a = 1 \& AG(r $\neq$ 1))}}  & 5.83\tiny$\pm$0.04  & \\[1mm]
+    & $2^{15}$ &                                      & 94.51\tiny$\pm$6.33  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EF(s = 1 | EG(u $\neq$ 1)))} } & 0.08\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 1.30\tiny$\pm$0.03  &  \\[1mm]
+    & $2^{13}$ & {\tiny\texttt{!(EF(a = 1 \& AG(r $\neq$ 1)))} } & 5.73\tiny$\pm$0.07  &  \\[1mm]
+    & $2^{15}$ &                                      & 92.48\tiny$\pm$5.61  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P7 (2 formulas) ---
+\multirow[t]{10}{*}{P7} 
+    & $2^{9}$  & {\tiny\texttt{AG(s $\neq$ 1 | EF(u = 1))}}   & 0.08\tiny$\pm$0.00  & 0.36\tiny$\pm$0.00 \\[1mm]
+    & $2^{11}$ &                                      & 1.30\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ & {\tiny\texttt{AG(a $\neq$ 1 \& EF(r = 1))}}  & 4.62\tiny$\pm$0.10  &  \\[1mm]
+    & $2^{15}$ &                                      & 75.24\tiny$\pm$3.40  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(s $\neq$ 1 | EF(u = 1)))} } & 0.08\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 1.33\tiny$\pm$0.03  &  \\[1mm]
+    & $2^{13}$ & {\tiny\texttt{!(AG(a $\neq$ 1 \& EF(r = 1)))} } & 8.39\tiny$\pm$0.13  &  \\[1mm]
+    & $2^{15}$ &                                      & 85.20\tiny$\pm$9.46  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P17 (2 formulas) ---
+\multirow[t]{10}{*}{P17} 
+    & $2^{9}$  & {\tiny\texttt{AG(AF(x $\ge$ 1))}}          & 0.03\tiny$\pm$0.00  & 0.53\tiny$\pm$0.09 \\[1mm]
+    & $2^{11}$ &                                      & 0.18\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 9.80\tiny$\pm$0.20  &  \\[1mm]
+    & $2^{15}$ &                                      & 159.03\tiny$\pm$4.76 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(AF(x $\ge$ 1)))} }       & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.19\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 12.12\tiny$\pm$0.44 &  \\[1mm]
+    & $2^{15}$ &                                      & 168.02\tiny$\pm$13.92 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P18 (2 formulas) ---
+\multirow[t]{10}{*}{P18} 
+    & $2^{9}$  & {\tiny\texttt{EF(EG(x < 1))}}             & 0.03\tiny$\pm$0.00  & 0.42\tiny$\pm$0.01  \\[1mm]
+    & $2^{11}$ &                                      & 0.19\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 9.87\tiny$\pm$0.27  & \\[1mm]
+    & $2^{15}$ &                                      & 161.75\tiny$\pm$2.16 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EF(EG(x < 1)))} }          & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.18\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 9.73\tiny$\pm$0.34  &  \\[1mm]
+    & $2^{15}$ &                                      & 160.55\tiny$\pm$2.19 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P19 (2 formulas) ---
+\multirow[t]{10}{*}{P19} 
+    & $2^{9}$  & {\tiny\texttt{AG(EF(x $\ge$ 1))}}          & 0.03\tiny$\pm$0.00  & 0.54\tiny$\pm$0.12 \\[1mm]
+    & $2^{11}$ &                                      & 0.20\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 11.84\tiny$\pm$0.32 &  \\[1mm]
+    & $2^{15}$ &                                      & 194.40\tiny$\pm$3.21 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(EF(x $\ge$ 1)))} }       & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.20\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 11.81\tiny$\pm$0.35 &  \\[1mm]
+    & $2^{15}$ &                                      & 198.88\tiny$\pm$3.56 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P20 (2 formulas) ---
+\multirow[t]{10}{*}{P20} 
+    & $2^{9}$  & {\tiny\texttt{EF(AG(x < 1))}}             & 0.03\tiny$\pm$0.00  & 0.67\tiny$\pm$0.10 \\[1mm]
+    & $2^{11}$ &                                      & 0.20\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 11.84\tiny$\pm$0.19 &  \\[1mm]
+    & $2^{15}$ &                                      & 190.75\tiny$\pm$2.87 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EF(AG(x < 1)))} }          & 0.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.20\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 13.64\tiny$\pm$0.67 &  \\[1mm]
+    & $2^{15}$ &                                      & 192.30\tiny$\pm$4.08 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P21 (2 formulas) ---
+\multirow[t]{10}{*}{P21} 
+    & $2^{9}$  & {\tiny\texttt{AG(AF(w = 1))}}             & 0.02\tiny$\pm$0.00  & 0.37\tiny$\pm$0.00 \\[1mm]
+    & $2^{11}$ &                                      & 0.09\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 4.98\tiny$\pm$0.34  &  \\[1mm]
+    & $2^{15}$ &                                      & 28.79\tiny$\pm$22.88 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(AF(w = 1)))} }          & 0.02\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.10\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 1.03\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{15}$ &                                      & 16.23\tiny$\pm$0.17 &  \\[1mm]
+    & $2^{17}$ &                                      & 258.78\tiny$\pm$1.51  &  \\
+\midrule
+% --- Group: P22 (2 formulas) ---
+\multirow[t]{10}{*}{P22} 
+    & $2^{9}$  & {\tiny\texttt{EF(EG(w $\neq$ 1))}}          & 0.02\tiny$\pm$0.00  & 0.68\tiny$\pm$0.06 \\[1mm]
+    & $2^{11}$ &                                      & 0.10\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 1.02\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{15}$ &                                      & 19.26\tiny$\pm$6.30  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EF(EG(w $\neq$ 1)))} }       & 0.02\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.10\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 1.09\tiny$\pm$0.07  &  \\[1mm]
+    & $2^{15}$ &                                      & 19.86\tiny$\pm$6.23  &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P23 (2 formulas) ---
+\multirow[t]{10}{*}{P23} 
+    & $2^{9}$  & {\tiny\texttt{AG(EF(w = 1))}}           & 0.08\tiny$\pm$0.00  & 1.42\tiny$\pm$0.20 \\[1mm]
+    & $2^{11}$ &                                      & 1.02\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ &                                      & 19.09\tiny$\pm$0.24  &  \\[1mm]
+    & $2^{15}$ &                                      & 404.94\tiny$\pm$2.68 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(AG(EF(w = 1)))} }        & 0.08\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 1.04\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ &                                      & 19.45\tiny$\pm$0.27  &  \\[1mm]
+    & $2^{15}$ &                                      & 428.07\tiny$\pm$2.42 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P24 (2 formulas) ---
+\multirow[t]{10}{*}{P24} 
+    & $2^{9}$  & {\tiny\texttt{EF(AG(w $\neq$ 1))}}        & 0.04\tiny$\pm$0.00  & 0.12\tiny$\pm$0.00 \\[1mm]
+    & $2^{11}$ &                                      & 0.27\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 6.45\tiny$\pm$0.07  &  \\[1mm]
+    & $2^{15}$ &                                      & 71.41\tiny$\pm$20.81 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!(EF(AG(w $\neq$ 1)))} }     & 0.04\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{11}$ &                                      & 0.26\tiny$\pm$0.00  &  \\[1mm]
+    & $2^{13}$ &                                      & 6.60\tiny$\pm$0.14  &  \\[1mm]
+    & $2^{15}$ &                                      & 93.10\tiny$\pm$23.08 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\midrule
+% --- Group: P25 (2 formulas) ---
+\multirow[t]{10}{*}{P25} 
+    & $2^{9}$  & {\tiny\texttt{(c > 5) -> (AF(r > 5))}}     & 0.06\tiny$\pm$0.01  & 0.31\tiny$\pm$0.00 \\[1mm]
+    & $2^{11}$ &                                      & 1.03\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{13}$ &                                      & 28.75\tiny$\pm$0.27  &  \\[1mm]
+    & $2^{15}$ &                                      & 272.40\tiny$\pm$60.53 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\[1mm]
+    & $2^{9}$  & {\tiny\texttt{!((c > 5) -> (AF(r > 5)))} }  & 0.06\tiny$\pm$0.01  &  \\[1mm]
+    & $2^{11}$ &                                      & 1.05\tiny$\pm$0.02  &  \\[1mm]
+    & $2^{13}$ &                                      & 28.62\tiny$\pm$0.43  &  \\[1mm]
+    & $2^{15}$ &                                      & 262.69\tiny$\pm$60.53 &  \\[1mm]
+    & $2^{17}$ &                                      & oot                &  \\
+\bottomrule
+\label{tab:ctlfin}
+\end{longtable}

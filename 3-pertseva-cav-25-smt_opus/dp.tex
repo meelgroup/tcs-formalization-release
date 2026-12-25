@@ -1,0 +1,1836 @@
+\section{Refutation Procedure}%
+\label{sec:dp}
+
+In this section, we describe our refutation procedure.
+First we describe our approach at a high level, and then
+we discuss its key technical ingredients.
+
+\begin{comment}
+In this section we describe our refutation procedure as a calculus.
+%
+Our procedure always terminates and either returns \unsat, indicating that the given set of constraints is unsatisfiable, or \unknown, indicating that the procedure was unable to determine whether the constraints are satisfiable or not.
+%
+Prior work using \gbs for determining unsatisfiability modulo a constant \cite{CAV:OPBFBD24, CAV:OKTB23} are modulus-specific and limited to polynomial equalities.
+%
+We are interested in reasoning about multiple moduli simultaneously.  Moreover,
+our moduli include non-prime constants, meaning that disequalities cannot always be easily encoded as equalities. 
+%
+Finally, we would also like to avoid encoding inequalities as equalities, as
+this degrades the performance of \gbs-based techniques.
+%
+Our key observation is that instead of reducing the problem to a single
+algebraic set, we can encode the set of input literals as several distinct
+algebraic structures.
+
+The overall procedure \SKP{Can we add a top level algorithm to describe everything? It may be a little trivial but it will help clarify the rest of the text in this section IMO. For example, in 4.1 there is a notion of initial configuration which kind of comes out of nowhere and if we had a top level algorithm we can see how that is used in the procedure} accepts as input the fragment described above, but our core
+derivation rules operate on variable bounds and sets of $\ZZ[X]$ polynomials.  A set of
+\emph{algebraic encoding} rules are used to construct the initial configuration
+for the core calculus from an arbitrary set of \OurLogic constraints.
+%
+%These sets are an algebraic encoding of the original problem.
+%
+The algebraic encoding rules are covered in Section~\ref{subsec:transform}, and then
+the core refutation calculus is presented in Section~\ref{subsec:calculus}.
+%
+%
+We also discuss two heuristics for finding shareable polynomials
+(Sections~\ref{subsec:gb} and \ref{subsec:ilp}), explain several optimizations (Section~\ref{subsec:optimization}), and
+prove soundness and termination (Section~\ref{subsec:correctness}).
+
+\subsection{Algebraic Encoding Rules}
+\label{subsec:transform}
+% Let $L = \{l_1, \hdots l_n \}$ be the set of input \OurFrag literals.
+% %
+% Each literal has form $l_i = s_i \bowtie t_i$,
+% where $\bowtie\ \in \{ =, \neq, \geq, \leq \}$.
+% %
+% For an equality or disequality, there is an
+% optional modulo condition,$\mod n$, with $n\in \NN$.
+% %
+% Let $X = \{X_1, \hdots, X_k\}$ denote the free variables in $L$.
+%
+%
+
+
+For the remainder of the paper, we use the following notation:
+%
+Let $L = \{l_1, \hdots l_n \}$ be the set of input \OurLogic literals, defined in Figure~\ref{fig:fragment}, and $\Vars = \{X_1, \hdots, X_k\}$ the free variables in $L$. 
+%
+The types of algebraic structures are denoted by $B$ and \RParam.
+%
+\paragraph{Underlying Algebraic Structures}
+\begin{itemize}[label=\textbullet, itemsep=.4em]
+ \item \(B:X \rightarrow (\{-\infty\} \cup \ZZ) \times ( \{ \infty\} \cup \ZZ)\). $B$ is a map from each variable in $X$ to a tuple consisting of the variable's lower and upper bounds,representing an inclusive integer range interval for the variable's possible values .
+    \item \(\RParam:  (\subseteq\ZZ[X]\)). \RParam is a set of $\ZZ[X]$ polynomials.
+    %
+   \RParam is parameterize by $\bowtie\ \in \{=, \neq\}$ and $n \in \NN \cup
+  \{\texttt{Int}\}$.
+  %
+  $\bowtie$ indicates whether the polynomials in \RParam must be zero or
+  non-zero.
+  $n$ indicates whether constraint must hold in the integers
+  ($n = \Int$)
+  or modulo $n \in \NN$.
+  % 
+\end{itemize}
+% \AO{
+%   I find it a bit weird to define $B$ and \RParam via a definition block.
+%   %
+%   It's weird because $B$ and \RParam change during the execution of the
+%   calculus.
+%   %
+%   In some sense, $B$ and \RParam are more notation than definition.
+%   %
+%   Perhaps just introduce them in a paragraph?
+% }
+% \LP{We can potentially make the argument that they define types but I agree. I defined them in a list so they don't get lost in the paragarph, let me know if you disagree.  }
+
+% \begin{definition}[%
+%   B:
+%   \(X \rightarrow (\{\infty\} \cup \ZZ) \times ( \{ - \infty\} \cup \ZZ)\)
+% \unskip]%
+%    $B$ is a map from all variables within $X$ to a tuple consisting of their lower and upper bound.
+% \end{definition}
+
+% \begin{definition}[%
+%     {\RParam:}
+% \unskip]
+%    \RParam is a set of $\ZZ[X]$ polynomials.
+%   %
+%   We parameterize \RParam by $\bowtie\ \in \{=, \neq\}$ and $c \in \NN \cup
+%   \{\texttt{Int}\}$.
+%   %
+%   $\bowtie$ indicates whether  the polynomial came from the SMTLib equality or
+%   disequality.
+%   %
+%   c corresponds to a modulus or lack therefore.
+% \end{definition}
+\end{comment}
+\subsection{Key Ideas}
+
+
+% Isil's suggestion for structuring Section 4.1
+% 1. Present the strawman solution; explaining the downside (extra variables; doesn't scale well)
+% 2. Rather than doing it this way, we maintain separate sets of constraints, where each set of constraints is either over integers or modulo the same constant. Our key insight is that reasoning about each  set of constraints individually is often much easier than refuting the full set of constraints. Motivated by this observation, our method splits the full set of constraints into several subclasses. If any subclass is unsatisfiable, then so is the original set of constraints.. Of course, since the converse of this statement is not true, our procedure attempts to exchange as much information as possible between these different constraint systems; this information exchange happens via the concept of lowering and lifting, defined below.
+%3. Define liftable and lowerable in terms of equisat as we discussed on slack. 
+%4. Then give the algorithm and explain what it does, including Split, LiftLower and Branch. I recommend renaming LiftLower to Exchange. 
+
+
+
+
+\label{subsec:overview}
+% We begin with two key observations: \begin{enumerate*}
+%     \item Keeping equations in different moduli and separating inequalities avoids overwhelming existing satisfiability algorithms (\gb or Simplex). 
+%     \item Range analysis enables information sharing across different moduli, mitigating information loss from separate representations.
+% \end{enumerate*}  
+% %
+
+A naive approach to solving a multimodular system of constraints is to use a standard encoding in \qfnia, introducing an auxiliary variable for each modular constraint.
+For instance, $x \equiv y \ (\textsf{mod} \  n)$ would be encoded as $x \approx y+n\cdot k$ using an auxiliary integer variable $k$.
+%
+%
+While sound,
+this naive approach scales poorly,
+as we show experimentally in Section~\ref{sec:experiments}.
+%
+Our key insight is that this limitation can often be overcome by \emph{partitioning} the original system into a \emph{set}
+of different subsystems, one for each specific modulus.
+%For example, the subsystem for modulus $n$ only contains \OurLogic literals of the form $e
+%\bmod n \bowtie 0 $, where $\bowtie \ \in \{ =, \neq \}$.
+%
+Reasoning in each subsystem can be done efficiently, and if any subsystem is
+unsatisfiable, then so is the original set of constraints.
+%
+However, since the converse is not true, our procedure seeks to exchange as much
+information as possible between the different subsystems, with the goal of  improving our ability to detect unsatisfiable constraints.
+%
+% \LP{Is it obvious why we need to exchange lemmas? I feel like at least one of the commented out sentences is needed. Proposal: If any of the subsystems is unsatisfiable, then so is the original set of constraints. To make checking unsatisfiability more complete, we enable an exchange of information through the concepts of etc etc }
+% \CB{We did discuss it a bit in the intro, but I agree it makes sense to include it here when we introduce the key ideas, so I added some of that text back.}
+% \LP{Thank you! }
+To enable the exchange of information between the different subsystems, we employ the concepts of
+\emph{lifting} and \emph{lowering}.
+
+\begin{definition}[Liftable]
+  Let $C$ be a set of \OurLogic literals.
+  A literal of the form $e \bmod n \bowtie 0 $ is liftable (in $C$)
+  if $C \cup  \{ e \bmod n \bowtie 0 \}$
+  is equisatisfiable to
+  $C \cup \{ e \mod n \bowtie 0,  e \bowtie 0\}$.
+%(where $\bowtie \in \{=, \neq\}$ and E is a \OurLogic \Exp term)
+% is liftable\AB{would one need to require that $c_i$ is implied by $C$}\CB{Though that would be the common use case, I don't think it's actually necessary in the definition.  Same for below.} 
+% \LP{After a discussion we decided that implication would be more intuitiv for readers}
+% \CB{Hmm - I don't see why - it's unusual to add unnecessary assumptions in a definition - let's discuss in our next meeting?}
+ % (in  $C$) if $C$ and $C \cup \{e \bowtie 0\}$ are equisatisfiable in \INT.
+\end{definition}
+\noindent
+In other words, a constraint is liftable if adding the constraint without the
+modulus $n$ maintains equisatisfiability.
+
+\begin{definition}[Lowerable] Let $C$ be a set of \OurLogic literals. A literal the form $e \bowtie 0$
+is \emph{lowerable} (in $C$) with respect to $n$ if $C \cup \{ e\bowtie 0 \}$ and $C \cup \{ e \bowtie 0, e \bmod n \bowtie 0 \}$ are equisatisfiable.
+\end{definition}
+\noindent
+In other words, a constraint is \emph{lowerable} w.r.t. $n$
+if adding it with a modular reduction maintains equisatisfiability.
+
+\begin{remark}
+    \label{remark:new_definition}
+    If the literal $e \bmod n \bowtie 0$ is implied by $C$, then the lifting definition reduces to: $C$ and $C \cup \{e \bowtie 0\}$ must be equisatisfiable. Similarly, if the  literal  $e \bowtie 0$ is implied by $C$, it is lowerable w.r.t. $n$ if $C$ and $C\cup \{e  \bmod n \bowtie 0\}$ are equisatisfiable. In the remainder of the paper, we rely on these simpler versions of the definitions.
+\end{remark}
+
+Lifting provides a way for each subsystem containing modular constraints to share information in a common language without adding new variables.
+%\CB{How is this?}
+%\LP{I like this a lot better, thank you!}
+%
+Lowering adds constraints to individual subsystems and can often result in significant simplifications: when we lower an equation with respect to $n$, all integer constants divisible by $n$ can be replaced by $0$.
+For example, lowering $\LVar_1 - 6\LVar_2 \approx 0$ with respect to $6$
+adds a new equality $\LVar_1 \approx  0$ to the subsystem with modulus $6$.  We denote by $\simplify_n(e)$ the result of replacing every integer constant $c$ in $e$ by $c \smod n$ \footnote{We use $\smod$ instead of $\bmod$ to reduce the magnitude of coefficients of $\simplify_n(e)$ and increase the likelihood  that $\simplify_n(e)$ is liftable according to Lemma~\ref{lem:eq_lift}.} and simplifying. 
+
+\newcommand{\CEqsN}{\ensuremath{\mathcal{C}_n^=}\xspace}
+\newcommand{\CNEqsN}{\ensuremath{\mathcal{C}_n^{\ne}}\xspace}
+
+As expected, not all constraints are liftable or lowerable.
+In order to facilitate the inference of liftable and lowerable constraints,
+our method splits the constraint system into the following subsystems,
+for $n \in \PosZZ$:
+\begin{itemize}[leftmargin=*]
+\item
+  {\bf Modulus-$n$ equality subsystems}
+  are sets of expressions $\{e_1, \dots, e_m\}$. Each $e_i$ represents the constraint $e_i\bmod n \approx 0$ when $n\neq \infty$
+  or the constraint $e_i \approx 0$ when $n = \infty$.
+  We write $R_n^{\approx}$ to denote the set of expressions.% and $\CEqsN$ to denote the set of constraints being represented.
+  % \LP{Do we expect to use $\CEqsN$ again in the paper? At the current moment I am not fully convinced it is needed, but happy to leave it for now.}\CB{I thought I needed it, but we are using $C$ for this purpose and I think this may be sufficient.  I'll comment out for now.}
+\item
+  {\bf Modulus-$n$ disequality subsystems}
+  are sets of expressions $\{e_1, \dots, e_m\}$. Each $e_i$ represents the constraint $e_i \bmod n  \not \approx 0$ when $n\neq \infty$
+  or the constraint $e_i \not \approx 0$ when $n = \infty$.
+  We write $R_n^{\not \approx}$ to denote the set of expressions.% and $\CNEqsN$ to denote the set of constraints being represented.
+\item {\bf Variable bounds:}
+  Our method also maintains a mapping $B$ from each variable in $\LVars$ to its lower and upper bound (with $-\infty/\infty$ denoting unbounded variables).
+  As we will see shortly, this bound information is crucial for identifying lowerable and liftable equations.
+\end{itemize}
+
+\input{apendix_material/split_rules}
+Given a multimodular system $C$, we assume that it is encoded as a tuple $(B, \IntEqs, \IntNEqs, R_{n_1}^{\approx}, R_{n_1}^{\not \approx}, \dots, R_{n_k}^{\approx}, R_{n_k}^{\not \approx})$, where $\{n_1,\dots,n_k\}$ is the set of all integer constants greater than $1$ appearing anywhere in a literal in $C$.
+%
+For example, for a multimodular system  $\{2x \bmod 3 \approx  0, x < 5 \}$, the resulting tuple would be $(B,  \IntEqs, \IntNEqs,  R_{2}^{\approx}, R_{2}^{\not \approx}, R_{3}^{\approx}, R_{3}^{\not \approx},R_{5}^{\approx}, R_{5}^{\not \approx} \}$.
+%
+A set of rules for accomplishing the encoding is included in Figure~\ref{fig:split}.
+
+Going forward, we use $C$ to refer both to the original set of constraints and to the tuple encoding.  
+%The meaning in each case should be clear from context.
+%
+% \CB{Can we change $\CalcBds(e)$ to $\mathtt{CalcBds}(B,e)$?  $B$ is really just a parameter here - I think it's a bit confusing to put one parameter in a subscript and the other not. }
+% \LP{That sounds good to me! will make the changes later today.}
+We also define $\CalcBds(B,e)$ as a function that returns the maximum and minimum possible values that expression $e$ can take when evaluated at the variable assignments permitted by the variable bounds map $B$, based on standard interval arithmetic \cite{intervalarithmetic}.  For example, given an equality $\LVar_1 \LVar_2 \bmod 6 \approx 0$ and variable bounds $B = \{\LVar_1 : [0,6], \LVar_2: [0,6]$\}, $\CalcBds(B, \LVar_1\LVar_2)$ would return the  interval $[0,36]$. 
+% e = e'
+Using this machinery, we now state the following lemmas that help identify liftable and lowerable constraints. We include the proofs in Appendix~\ref{sec:lemmaproofs}. Recall that $I_n$ computes the ideal generated by a set of polynomials.
+
+\begin{lemma}
+Let $C$ be a multimodular system with bounds $B$ and modulus-$n$ equality subsystem $\REqsN$, with $n\in\ZZ^{+}$.
+Then, an equality $e \bmod n \approx 0$ is liftable in $C$ if
+(1) $\dbk{e}
+\in I_n(\dbk{\REqsN})$
+and
+(2) $\CalcBds(B, e) \subseteq [1-n, n-1]$.
+%\ID{Remind people about $I(R)$ notation and ideals.}
+\label{lem:eq_lift}
+\end{lemma}
+% \begin{proof}
+%   Since $\dbk{e} \in I_n(\dbk{R_n^=})$, $e \bmod n = 0$ is implied by $C$.
+%   Thus, we simply must show that $C$ and $C \cup \{e = 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfiable.  Since
+%   $e \bmod n = 0$ is entailed by $C$ and since $\CalcBds(e)\subseteq [1-n, n-1]$, it follows that in any interpretation $\interp$ of $C$, $e^{\interp}$ (i.e., the value assigned by $\interp$ to $e$) must be divisible by $n$ and in the range $[1-n,n-1]$, meaning it must be equal to zero.  Thus, the same interpretation also satisfies $e = 0$.\qed
+% \end{proof}
+
+\noindent
+This lemma is useful in two ways.
+%
+First, if $e$ is in $\REqsN$, then certainly, $\dbk{e}$ is in $I_n(\dbk{\REqsN})$;
+thus, checking whether the constraint represented by
+ an element of $\REqsN$ is liftable reduces to computing $\CalcBds(B,e)$,
+which can be done in linear time.
+%\CB{I think it's even linear time, no?}
+%\LP{Yes thank you!}
+%
+Second, this lemma gives a way to find \emph{additional} liftable
+equalities that are not part of the original constraint system by identifying
+polynomials that are in the ideal of $\dbk{\IntEqs}$.
+%
+While listing all the polynomials in an ideal is infeasible,
+later subsections (Sections~\ref{subsec:gb} and~\ref{subsec:ilp}) explore effective methods to identify useful polynomials that are in
+the ideal.
+%
+The next lemma states that disequalities are always liftable.
+
+
+
+
+\begin{lemma}
+Let $C$ be a multimodular system with modulus-$n$ disequality subsystem $\RNEqsN$, with $n\in\ZZ^{+}$.
+Then a disequality $e\bmod n \not \approx 0$ is liftable in $C$ w.r.t. $n$ if $e\in \RNEqsN$.
+\label{lem:diseq_lift}
+\end{lemma}
+% \begin{proof}
+%   Suppose $e \in \RNEqsN$.  This means that $C$ implies $e \bmod n \ne 0$, so we must simply show that $C$ and $C \cup \{e \neq 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfied by some interpretation $\interp$.  We know that $e^{\interp}$ cannot be divisible by n.  So in particular, it cannot be 0.  Thus $\interp$ also satisfies $e \neq 0$.\qed
+% \end{proof}
+
+
+
+
+\noindent
+This lemma states that all of the original disequalities are liftable. However, unlike the equality case, we cannot infer \emph{additional}
+disequalities using ideals, as disequalities are not preserved under the operations used to construct the elements of an ideal.
+%
+The next two lemmas are dual to Lemmas~\ref{lem:eq_lift}
+and~\ref{lem:diseq_lift}, but are for lowerability instead of liftability.
+
+
+
+\begin{lemma}
+  Let $C$ be a multimodular system with integer equalities $\IntEqs$.
+  If $e$ is an expression and $\dbk{e} \in  I_{\infty}(\dbk{\IntEqs})$, then $e\approx0$ is lowerable w.r.t. every $n\in\ZZ^{+}$.
+  \label{lem:eq_lower}
+\end{lemma}
+% \begin{proof}
+% Since $\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$, $e=0$ is implied by $C$.
+%   Thus, we simply must show that $C$ and $C \cup \{e \bmod n = 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfiable.  Since
+%   $e = 0$ is entailed by $C$, it follows that in any interpretation $\interp$ of $C$, $e^{\interp} = 0$.  Thus, the same interpretation also satisfies $e \bmod n = 0$ for every $n\in\ZZ^{+}$.\qed
+% \end{proof}
+\begin{lemma}
+    Let $C$ be a multimodular system with integer disequalities $\IntNEqs$ and bounds $B$.
+    Then, if $n\in\ZZ^{+}$, a disequality $e \not \approx 0$ is lowerable in $C$ w.r.t. to $n$ if (1) $e \in \IntNEqs$ and (2) $\CalcBds(B,e) \subseteq [1-n,n-1]$ 
+\label{lem:diseq_lower}
+\end{lemma}
+% \begin{proof}
+% Since $e \in \IntNEqs$, $e\ne 0$ is implied by $C$.
+%   Thus, we simply must show that $C$ and $C \cup \{e \bmod n \ne 0\}$ are equisatisfiable.  The right-to-left direction is trivial.  For the other direction, suppose $C$ is satisfiable.  Since $e \ne 0$ is entailed by $C$, in any interpretation $\interp$ of $C$, $e^{\interp} \ne 0$.  We also know that $e^\interp \in [1-n,n-1]$.  Thus, $e^\interp$ cannot be divisible by $n$.  Thus $\interp$ also satisfies $e \bmod n \ne 0$.\
+% \end{proof}
+
+
+\subsection{Refutation Calculus}
+\label{subsec:calculus}
+
+
+Next, we  leverage the notions of liftability and lowerability defined in  the previous subsection to formulate our \emph{refutation calculus} (presented in Fig.~\ref{fig:calculus}).
+%
+The rules in our calculus serve four main roles.
+%
+First, they establish whether a specific subsystem is unsatisfiable.
+%
+Second, they attempt to tighten existing bounds and learn new equalities from these bounds.
+%
+Third, they leverage Lemmas~\ref{lem:eq_lift}--\ref{lem:diseq_lower} to
+exchange information between different subsystems via lifting and lowering.
+%
+Finally, they simplify unliftable equalities via branching. 
+
+\input{float/calculus/calculus_new}
+
+We present the calculus as rules that modify \emph{configurations},
+as is common in SMT procedures \cite{sheng2022reasoning, liang2014dpll}.
+%
+Here, a configuration is the representation of the system of constraints 
+$C$ as the tuple $(B, \IntEqs, \IntNEqs, R_{n_1}^{\approx}, R_{n_1}^{\not \approx}, \dots, R_{n_k}^{\approx}, R_{n_k}^{\not \approx})$ as described
+in Section~\ref{subsec:overview}.
+%
+The rules are presented in \emph{guarded assignment form},
+where the premises describe the conditions on the current configuration under which the rule can be
+applied,
+and the conclusion is either \unsat
+or indicates how the configuration is modified.
+A rule may have multiple alternative
+conclusions separated by \branch. 
+An application of a rule is \emph{redundant} if it does not change the
+configuration in any way.
+A configuration other than \unsat is \emph{saturated} if every possible
+application is redundant. 
+%
+A \emph{derivation tree} is a tree where each node is a configuration and its children, if any, are obtained by a non-redundant application of a rule of the calculus. A derivation tree is closed
+if all of its leaves are \unsat.  A \emph{derivation} is a sequence of derivation trees in which each element in the sequence (after the first) is obtained by expanding a single leaf node in the previous tree. We explain each class of rules in the calculus in more detail below.
+%A closed derivation tree with root node $C$
+%is a proof that $C$ is unsatisfiable in \INT.
+%In contrast, a derivation tree with root node $C$
+%and a saturated leaf with respect to all the rules of the calculus is inconclusive
+%
+%
+
+%The rules are presented in Figures~\ref{fig:calculus} and~\ref{fig:opt_rules} fall under four general classes: (1) rules for proving unsatisfiability; (2) rules that deal with bounds; (3) rules that perform lifting and lowering; and (4) branching rules. We explain each of these in more detail below.
+
+
+\paragraph{Checking Unsatisfiability}
+%The rule called
+\UnsatOne is used to conclude unsatisfiability using algebraic techniques: As explained in Section~\ref{sec:bg},  if some ideal \dbk{\REqsN} contains the polynomial 1, this  indicates that the constraints represented by \REqsN have no common solution in the modulus-$n$ subsystem. Hence, we can conclude that the whole system is unsatisfiable.
+%
+\UnsatDiseq checks if any of the polynomials in the ideal of \dbk{\REqsN} match an expression in \RNEqsN. 
+%
+%The rule is equivalent to checking if a negation of an SMTLib disequality is implied by the equalities in the same modulus, leading to a contradiction. 
+%
+Finally, \InconBds concludes \unsat if some variable's lower bound exceeds its upper bound.
+%
+
+\paragraph{Tightening Bounds}
+\ConstrBds tightens bounds based on equations in \IntEqs.
+%
+Suppose $e$ is an expression, with $\dbk{e} \in I_{\infty}(\dbk{\IntEqs})$, consisting of the sum of $a\LVar_i$ and some other expression $e'$.
+%
+%Based on redundancy of rule applications and our definition interval union (Section~\ref{sec:bg})
+\ConstrBds uses $e$ to compute new bounds for $\LVar_i$ and then intersects these with the current bounds for $\LVar_i$.
+%
+%The rule allows us to deduce even tighter bounds on all expressions with $x_i$.
+%
+%The expression $e$ must be in $\IntEqs$, as otherwise
+%this rule would be unsound for $e$ in any $\REqsN$ for $n \in \ZZ^{+}$
+%because of wraparound.
+%
+ \InfEq uses the bounds information to infer new equalities: When a variable's upper and lower bounds become equal, we can obtain a new equality.
+
+
+\paragraph{Lifting/Lowering }
+%
+The lifting and lowering rules are directly based on the lemmas stated in Section~\ref{subsec:overview}. 
+The rules \LiftEq and \LiftDiseq \emph{lift}
+(dis)equalities from $\RMod^{\bowtie}$ to $\RInt^{\bowtie}$, by relying on Lemmas~\ref{lem:eq_lift}~and~\ref{lem:diseq_lift}. 
+%
+We also check entailment (polynomial ideal containment for equalities and set containment for disequalities) to avoid adding redundant information.
+%
+Dually,  the rules  \LowerEq and \LowerDiseq \emph{lower} (dis)equalities from  from $\RInt^{\bowtie}$ to  $\RMod^{\bowtie}$ by relying on Lemmas~\ref{lem:eq_lower}~and~\ref{lem:diseq_lower}. 
+%
+
+%\input{float/calculus/optimizations}
+\paragraph{Branching Rules} When encountering equations that are \emph{almost} liftable, we rely on branching rules to either lift or simplify them. For example, if $\CalcBds(B,x) = [0,7]$, $x \bmod 6 \approx 0$ is \emph{almost} liftable, as its range exceeds the liftable range only slightly. 
+%The two branching rules are shown in Figure~\ref{fig:opt_rules}.
+\RngLift branches on possible values for $e$ that are within $|n|$ of the liftable range.
+\PrimeSqr detects when the
+value of a variable can only be 0 or 1;
+it applies only to prime moduli
+because other moduli have zero divisors.
+
+\input{correctness}
+% %In 
+% Section~\ref{subsec:correctness}, we show that the calculus is \emph{sound} and has a \emph{terminating strategy}.
+% % %
+%
+\subsection{Refutation Algorithm}
+\label{subsec:alg}
+\input{float/fig/overview_alg}
+Our implementation of the calculus follows the following strategy.  It first performs lifting via the \LiftEq and \LiftDiseq rules to exhaustion (i.e., until these rules no longer apply) and then attempts to refute each subsystem using the \UnsatOne and \UnsatDiseq rules for each \REqsN, $n \neq \infty$. If this fails, it applies the bounds-related rules  (\ConstrBds, \InfEq, \UnsatBds) and lowering rules (\LowerEq and \LowerDiseq), also to exhaustion. It then once again attempts refutation, but with $n=\infty$. If that also fails, it applies a branching rule, if applicable (trying first \PrimeSqr, then \RngLift), and then the entire strategy repeats.
+
+Algorithm~\ref{alg:overview} presents an algorithmic view of the overall process.
+Given constraints $C$, the procedure starts by encoding $C$ into a configuration using the $\Split$ routine, which creates the tuple encoding described in Section~\ref{subsec:overview} and applies the rules from Figure~\ref{fig:split}.
+%
+%Because \Split is quite straightforward, we  describe its implementation in Appendix~\ref{ap:split}.
+The main refutation procedure consists of the while loop in lines 3--7 and works as follows. 
+%
+First, it exchanges expressions between the different subsystems via lifting and lowering and tightens bounds or learns new equations from bounds (line 3).
+%
+Since lifting requires finding additional polynomials that are in the ideal, the implementation of the \LiftLower procedure utilizes the methods described in Sections~\ref{subsec:gb} and ~\ref{subsec:ilp} to find additional polynomials corresponding to exchangeable expressions.
+%
+The methods can be used individually or in combination, and we defer the discussion of their ordering to Section~\ref{sec:experiments}.
+%
+Next, at line 5, the algorithm invokes \CheckUnsat to attempt to refute any of the subsystems.
+%
+If \CheckUnsat returns true, the algorithm terminates with \unsat.
+%
+Otherwise,  the algorithm attempts to apply a branching rule (lines 8-12).  If successful, it recursively calls the {\sc Refute} procedure on a new set of constraints and returns \unsat if \emph{all} recursive calls perform successful refutation. Since our algorithm is intended only for refutation rather than model construction, it returns \unknown in all other cases. 
+%
+%At a high level, these branching rules perform case splits on a expression $e$ and infer a constraint of the form $\bigvee_i p \ \textsf{mod} \  n = 0$ that is implied by $C$.
+%
+%Each disjunct results in a separate recursive call to the top-level {\sc Refute}
+%
+%If all recursive calls return \unsat, then the original constraint is also \unsat and \unknown otherwise.
+
+
+
+\subsection{Finding Liftable Equalities via Weighted \gbs}
+\label{subsec:gb}
+Recall that several rules in our refutation calculus require finding liftable or lowerable constraints that correspond to a polynomial in
+the ideal of some existing set of polynomials.
+%
+As explained earlier, finding \emph{additional} liftable/lowerable constraints
+is useful because they can make it easier to prove
+unsatisfiability.
+%
+However, since ideals are
+infinite, we need some algorithm for selecting which polynomials to target.
+%
+%\LP{I cannot recall why but we changed the lifting methods to be called algorithms instead of heuristics.}
+In this section, we present a method for computing ``useful'' polynomials---those that are likely to correspond to liftable constraints. We focus on the liftability of equalities only, because
+all equalities are already lowerable, and disequalities do not form an ideal and thus are easy to enumerate.
+%
+
+Based on Lemma~\ref{lem:eq_lift}, a polynomial's bound endpoints are the most important indicators of liftability. 
+%
+As a result, we target  polynomials that we call \emph{near-zero polynomials}, or polynomials with a bound whose endpoints have small absolute value.  
+%
+Based on this definition, a polynomial with a bound $[-5,5]$ is \emph{closer to zero} than a polynomial with a bound of  $[-50,50]$ or $[49,50]$.
+
+Since we cannot enumerate the ideal, one possibility is to
+construct a basis for the ideal that contains polynomials that are more likely to refer to liftable constraints.
+%
+As discussed in Section~\ref{sec:bg}, one possible basis
+is a \gb, which uses a monomial order.
+%
+A \gb is computed via an algorithm that often eliminates larger monomials with respect to the order.
+% through a subroutine called \textit{reduction}.
+Our idea is to compute a \gb using a carefully chosen monomial order
+in which monomials that are closer to zero are smaller than those farther from zero.
+%
+The insight is that polynomials with near-zero monomials
+are generally (though not always) more likely to be liftable.
+%
+%
+To achieve this, our monomial order must encode information about bounds on the monomials.
+%
+To this end, we first take the maximum of the absolute values of the lower and upper bounds on each variable.
+%
+% This captures the most critical aspect of the bound for liftability.
+%
+Additionally, since weighted monomial orders are determined by the dot product
+of variable exponents and assigned weights, we apply logarithmic scaling to
+ensure that the influence of a bound is appropriately adjusted by each variable's
+degree.
+%
+Based on this intuition, we use a \emph{weighted reverse lexicographic}
+monomial order (Sec.~\ref{sec:bg}),
+with weights:
+
+\footnotetext{The $\epsilon$ serves to avoid $\log(0)$ which is undefined.}
+
+
+\begin{equation}
+  \mathtt{weights} \leftarrow
+  \left[
+    \log \left(
+      \max
+      \left(
+        \lvert B(\LVar_i)_1\rvert,
+        \lvert B(\LVar_i)_2\rvert
+      \right)
+      + \epsilon\footnotemark
+    \right)\,
+    \mid \LVar_i \in \LVars
+  \right]
+\label{eq:weights}
+\end{equation}
+When applying the \LiftEq rule in the refutation calculus
+our algorithm computes a \gb according to the order defined by
+(\ref{eq:weights})
+and only checks the liftability of the polynomials in this \gb.
+
+
+Ideally, when we apply the \LiftEq  rule, we want to find a
+\emph{complete} set of liftable equations---that is,
+any other liftable constraint should be implied by the ones inferred by our
+technique.
+%
+Our weighted \gb method does not have this completeness guarantee in general,
+but the following theorem states a weaker completeness guarantee that it \emph{does} provide:
+
+
+\begin{theorem}
+  Let $C$ be a constraint system containing a modulus-$n$ equality subsystem
+  \REqsN and  variable bounds $B$ s.t. for all $\LVar_i \in \LVars$, $0 \in B(\LVar_i)$.
+  Let $ G = GB_{n,\le}(\dbk{\REqsN})$ be a \gb computed with a weighted reverse
+  lexicographical order with weights from Equation~\ref{eq:weights}. 
+  %
+  Finding liftable equalities derived from $I(\REqsN)$ by computing $G$ is complete if every generator $\dbk{e}\in G$ that has a leading monomial $\dbk{m}$ s.t. $\CalcBds(B,m)\subseteq[1-n,n-1]$ corresponds to a liftable expression $e \bmod n$ in $C$. 
+  %
+
+  % If every expression $e$, where
+  % $\dbk{e} \in G$ and $\dbk{e}$ has a leading monomial $\dbk{m}$ s.t.
+  % $\CalcBds(B,m)\subseteq[1-n,n-1]$
+  % \unskip,
+  % is liftable in $C$,
+  % then finding liftable constraints by computing the weighted \gb is complete.
+
+  % That is, the ideal generated by polynomials corresponding to liftable constraints from $G$, I(\{ \CalcBds(g_i
+  % contains all polynomials corresponding to liftable constraints from $I_n(\dbk{\REqsN})$ .
+  \label{thm:lift:gb:partial_complete}
+\end{theorem}
+%\vspace{-1em} % added because somehow hide of margin comments made everything longer by a line.
+   Completeness implies that the ideal generated by the generators of $G$, which correspond to liftable expressions, contains all polynomials corresponding to liftable expressions from $I_n(\dbk{\REqsN})$. 
+
+Intuitively, completeness means
+  $ \{\dbk{p} : \CalcBds(B,p) \subseteq [1-n,n-1] \land \dbk{p} \in I_n(\dbk{\REqsN}) \} \subseteq I_n(\{\dbk{g} : \CalcBds(B,g) \subseteq[1-n,n-1] \land \dbk{g} \in G\})$.
+A detailed proof can be found in Appendix~\ref{ap:proof:gb}.
+This theorem is useful because it allows us to identify cases when additional heuristics for identifying liftable polynomials might be useful.%\LP{I feel like some examples of completness v.s incompletness here would make this stronger. Does anyone have any opinions about this?} 
+
+
+
+
+\subsection{Finding Liftable Equalities via Integer Linear Constraints}
+\label{subsec:ilp}
+
+Now we present another method, complementary to the one in Section~\ref{subsec:gb},
+for finding liftable constraints.
+%
+This new method is motivated by the following observation:
+In many cases, liftable equalities can be obtained from \emph{linear combinations} of existing  expressions---i.e., they are of the form $e' = \sum_{i=1}^l a_i e_i $ for existing expressions $e_i$ and constant coefficients $a_i$.
+The method proposed here aims to find these unknown coefficients $a_1, \ldots, a_n$ by setting up an auxiliary \emph{integer linear constraint}. If this linear constraint  is feasible, then the inferred equality is guaranteed to satisfy the conditions from Lemma~\ref{lem:eq_lift}. 
+
+
+To emphasize that the coefficients $a_i$ are the unknowns being solved for, we depict them using a bold font below.
+%, serif letters for constants, and monospace letters for terms that depend on variables.
+Our goal is to encode the condition $\CalcBds(B,\pnew) \subset [1-n,n-1]$ in the generated constraint.
+%
+Since \CalcBds depends on \pnew's coefficients,
+we express those coefficients in terms of the $\mathbf{a}_i$.
+%
+Let $\dbk{m_1}, \dots, \dbk{m_t}$
+be all the monomials present in \dbk{\REqsN},
+including the constant monomial $1 \in \ZZ[X]$.
+%
+Moreover, let $\dbk{e_i}$ have coefficients $c_{i,j}$,
+such that $\dbk{e_i} = \sum_{j=1}^t c_{i,j}\dbk{m_j}$.
+%
+Then,
+the coefficient of $\dbk{m_j}$ in $\dbk{e'}$,
+denoted $\coef_j$,
+is the linear polynomial,
+\( \coef_j \triangleq \sum_{i=1}^t \textbf{a}_i c_{i,j} \).
+
+We can now express the relevant bounds.
+%
+The lower and upper bounds on each \textit{monomial}
+$m_j$ can be concretely computed
+as
+\(u_j \triangleq \CalcBds(B,m_j)_1\)
+and
+\(l_j \triangleq \CalcBds(B,m_j)_0\).
+%
+Then, the lower and upper bounds on $\pnew$ itself
+are respectively:
+\begin{align*}
+  \lowerbnd &\triangleq
+  \textstyle\sum_{j=1}^{t} (
+    l_j \cdot \relu(\coef_j)
+    -
+    u_j \cdot \relu(-\coef_j)
+  )
+  \\
+  \upperbnd &\triangleq
+  \textstyle\sum_{j=1}^{t} (
+    u_j \cdot \relu(\coef_j)
+    -
+    l_j \cdot \relu(-\coef_j)
+  ),
+\end{align*}
+% Here, the \relu constraints account
+% for how negating a monomial flips its
+% upper and lower bounds:
+% when $\coef_j$ is positive, $u_j$ contributes to \pnew's upper bound;
+% otherwise, it contributes to \pnew's lower bound. 
+% %
+% \relu can be encoded  using binary variables if upper and lower bounds are known \cite{tsay2021partition}. %
+% Since we are operating $\mod$ $n$, all coefficients must be within the  interval $[1-n,n-1]$.
+
+\noindent
+where $\relu(a)$ is $\max(a,0)$. \relu constraints capture how negating a monomial affects its upper and lower bounds: if \(\coef_j > 0\), \(u_j\) contributes to the upper bound of \(\pnew\); otherwise, it contributes to the lower bound. These constraints can be encoded using binary variables when the upper and lower bounds are known \cite{tsay2021partition}. Since the operations are performed modulo \(n\), all coefficients must lie within the interval \([1-n, n-1]\).
+Our  encoding $\Phi$ is then:
+\begin{align*}
+  \Phi \triangleq \quad \lowerbnd > -n \quad\land\quad \upperbnd < n
+  \quad\land\quad\textstyle\sum_{i=1}^k\left(\relu(\coef_j) + \relu(-\coef_j)\right) > 0
+\end{align*}
+The first two conditions ensure  \pnew is  liftable,
+and the last ensures that $\pnew \neq 0$.
+
+\begin{theorem}
+  Let $C$ be a constraint system containing modulus-$n$ equality subsystem \REqsN and variable bounds $B$. $\Phi$ is satisfiable iff there exists a linear combination of the form 
+  $\pnew = \sum_{i=1}^l a_i e_i $, $a_i \in \ZZ $ and $e_i\in \REqsN$,
+   s.t. \pnew is liftable in $C$ and $\pnew \neq 0$.
+\label{thm:lift:ilp:partial_complete}
+\end{theorem}
+%\LP{I feel like we should talk about limitations of this approach that because it linearizes all monomials we don't model the interactions between variables in different monomials, not sure if wording makes sense}
+
+%\vspace{-0.1in}
+%The proof of the theorem is included in Appendix~\ref{ap:proof:ilp}.
+In the case that $\Phi$ is satisfiable, we seek to find all linearly independent solutions, as different solutions correspond to different liftable equations, all of which may be useful for proving unsatisfiability. Thus, we add constraints ruling out linear combinations of solutions found so far and iterate until $\phi$ is unsatisfiable.
+
+%to find multiple liftable equalities, we obtain multiple solutions to the generated constraints by adding blocking clauses to avoid repeatedly obtaining the same model. 
+
+% One limitation of the above method is that ILP solvers struggle to solve problems with large constants.
+% %
+% Thus we also propose \PhiAprox where we scale all constants in $\phi$ using \slog, defined as $\slog(c) = \frac{c}{\lvert c\rvert}\log_2(\lvert c\rvert)$.
+% %
+% While the approximation has no theoretical guarantees, we believe it has potential to work well for cases when the polynomials missed by \HeuristicGB do not have a lot of terms. 
+% \begin{proof}
+%   TODO
+% \end{proof}
+% \LP{Alex for the approximation I cannot use the new encoding (large coefficients in the matrix) so I am changing this section to use the old encoding. }
+% One limitation of the above approach is that it will repeatedly find the same polynomial. 
+% %
+% Given a matrix $A = \{\overrightarrow{a}_1, \dots, \overrightarrow{a}_\ell\}$, $\overrightarrow{a_i}$ is a solution to \PhiBoth  and all $\overrightarrow{a_i}$ are \QQ-independent we can modify \PhiBoth to find a $\pnew_{\ell+1}$ that is not a
+%  \QQ-linear combination of $A$.
+% %
+% We compute $H$ as the left null space of $A$ (a matrix in $\QQ^{k \times (\ell - k)}$ entries $h_{j,i}$ and columns that are orthogonal to $A$'s).
+% %
+% We then normalize $H$ to be a $\ZZ$ matrix by multiplying by greatest denominator of each column, thus preserving independence. 
+%
+%
+% Given a set $S = \{\pnew_1, \dots, \pnew_\ell\} \subset \ZZ[X], \ell < k$
+% of polynomials that are already
+% known to be zero in the integers,
+% we can
+% modify $\Phi$ to find a $\pnew_{\ell+1}$ that is not a
+% \QQ-linear combination of $S$.
+% %
+% First, we define a matrix
+% $T \in \QQ^{k \times \ell}$, where each entry $t_{j,i}$ is the coefficient of $m_j$
+% in $\pnew_i$.
+% %
+% If $T$'s columns are \QQ-dependent, then remove the dependent columns.
+% %
+% Then, we compute $U$ as the left null space of $T$
+% (a matrix in $\QQ^{k \times (\ell - k)}$ entries $u_{j,i}$ and columns that are orthogonal to $T$'s).
+% \AO{
+%   We could also use the idea of expanding $T$ into a basis.
+%   I don't know which is more intuitive.
+% }
+% \LP{ to me now the left null space is more intuitive but maybe depends on what goes in the background}
+%
+% We introduce integer variables $\mathbf{b}_1, \dots, \mathbf{b}_k$,
+% and define $\PhiBoth'$ as follows:
+% \begin{align*}
+%   \PhiBoth'
+%   \triangleq
+%   \PhiBoth~&\land~
+%   \textstyle\bigwedge_{j=1}^{k}
+%     \Big(
+%       \coef_j = \textstyle\sum_{i=1}^{\ell} \mathbf{b}_ia_{j,i} + \textstyle\sum_{i=\ell+1}^{k}\mathbf{b}_ih_{j,i}
+%     \Big)
+%     \\
+%        &\land
+%   \Big(
+%     \textstyle\bigvee_{i=\ell+1}^{k}\mathbf{b}_i \neq 0
+%   \Big)
+% \end{align*}
+ 
+% Since $\PhiBoth'$ contains disjunctions, to solve it, we split each disjunct into its own ILP.
+%
+%
+% Second,
+% since the $B_i$ are real,
+% this technically gives \textit{mixed} ILPs instead of ILPs,
+% but we will ignore this distinction.
+%
+% % Finally, in this construction, we expand the set of monomials $m_j$ to include
+% % those in $S$ as well as \REqs.
+% \AO{
+%   Optionally: add a remark about the connection between this formulation and the
+%   last non-zero condition.
+% }
+% \LP{I think if we add, we should prove maybe a todo post other proofs.}
+% \begin{theorem}
+%   $\Phi'$ is satisfiable iff there exists
+%   $\pnew_{\ell+1} \in \LC_\ZZ(\REqs) \setminus \LC_\QQ(S)$
+%   satisfying $\calcBds_B(\pnew_{\ell+1}) \subset  (1-n,n-1)$.
+%   %
+%   Moreover, from a solution to $\Phi$, one can compute \pnew in polynomial time.
+%   \label{thm:lift:ilp:new:partial_complete}
+% \end{theorem}
+
+% \begin{proof}
+%   TODO
+% \end{proof}
+%
+%We define $\Phi'_i$ iteratively, by setting the excluded set $S_i$ for $\Phi'_i$ as  $S_i=\IntEqs \cup \{\Phi'_1 \hdots \Phi'_{i-1}\}$. 
+%
+% The procedure stops once we reach a $\Phi'_i$ that is unsatisfiable. \LP{I am a bit unsure about the definition of \HeuristicILP, should  $\Phi$ and $\Phi'$ have arguments? }
+% %
+% \begin{align*}
+%     \HeuristicILP(\REqsN, \IntEqs) =  \bigcup_{i=0}^{k}\Phi'_i
+% \end{align*}
+%
+% While Theorems~\ref{thm:lift:gb:partial_complete},
+% \ref{thm:lift:ilp:partial_complete},
+% and \ref{thm:lift:ilp:new:partial_complete}
+% all express a kind of completeness for different lemma lifting procedures,
+% all these notions of completeness are only \textit{partial}.
+%
+% None of our heuristics achieve full completeness:
+% finding \textit{all} (new) polynomials that are zero in the integers.
+% %
+% Our GB-based heuristic fails to account for how addition affects polynomial
+% liftability,
+% and our ILP-based heuristic fails to model interactions between monomials.
+% %
+% Nevertheless, our experiments (Sec.~\ref{sec:experiments})
+% show that these heuristics are useful in practice.
+
+
+% \subsection{Refutation Algorithm}
+% \input{float/fig/overview_alg}
+% We now put everything together by providing our end-to-end refutation algorithm, which is summarized as the {\sc Refute} procedure in Algorithm~\ref{alg:overviw}. 
+% %
+% Given constraints $C$, the procedure starts by splitting $C$ into different subsystems  of equalities/disequalities over different moduli as well as bounds $B$. 
+% %
+% As this \Split procedure is quite straightforward, we  describe its implementation in Appendix~\ref{ap:split}. The main refutation procedure consists of the while loop in lines 2--9 and works as follows. 
+% %
+% First, it exchanges expressions between the different subsystems using the \LiftEq, \LiftDiseq, \LowerEq, \LowerDiseq proof rules from the refutation calculus and tightens bounds or learns new equations from bounds using \ConstrBds and \InfEq.
+% %
+% Since the \LiftEq rule require finding additional polynomials that are in the ideal, the implementation of the \LiftLower procedure utilizes the methods described in Sections~\ref{subsec:gb} and ~\ref{subsec:ilp} to find additional polynomials corresponding to exchangeable expressions.
+% %
+% Next, at line 4, the algorithm invokes \CheckUnsat to attempt to refute any of the subsystems using the \unsat rules in our calculus. 
+% %
+% If \CheckUnsat returns true, the algorithm terminates with \unsat.
+% %
+% Otherwise, if the while loop terminates without a conclusive answer, the algorithm resorts to the additional branching rules shown in Figure~\ref{fig:opt_rules}. 
+% %
+% At a high level, these branching rules perform case splits on a expression $e$ and infer a constraint of the form $\bigvee_i p \ \textsf{mod} \  n = 0$ that is implied by $C$.
+% %
+% Each disjunct results in a separate recursive call to the top-level {\sc Refute}
+% procedure. 
+% %
+% If all recursive calls return \unsat, then the original constraint is also \unsat and \unknown otherwise. 
+
+
+
+
+
+% Once no rules from the refutation calculus can be applied we attempt to apply branching rules. 
+% If a branching rule can be applied we repeat the procedure for 
+
+
+% an.  optionaly the heuristics describe in Sections TODp 
+
+
+
+
+% For the remainder of the section we formalize how we use the lemmas above to construct a refutation procedure. 
+% %
+% Figure~\ref{fig:alg} shows an overview of the procedure.
+% % 
+% We first split the input into the different bases (line 1), and then apply rules from our refutation calculus (denoted by \LiftLower and \CheckUnsat) until either unsatisfiability is derived or no further rules can be applied (lines 2-6).
+% %
+% We then attempt to apply optional branching rules (line 7). 
+% %
+% if a branching rule applies we attempt to reapply rules from our refutation calculus (lines 8-9). 
+% %
+% If no branching rule applies we return \unknown.
+% %
+% As we show later, in Section~\ref{subsec:correctness}, the procedure is always sound and terminates for a specific strategy for rule application of the main calculus.
+% %
+% However, the procedure is \textbf{not} complete---\unknown does not necessarily mean that the original set of constraints is satisfiable.
+%
+\begin{comment}
+    
+\subsection{Algebraic Encoding Rules}
+\label{subsec:transform}
+The overall procedure accepts as input the fragment described in Section~\ref{sec:fragment}, but our core
+derivation rules operate on variable bounds and sets of $\ZZ[\Vars]$ polynomials.
+%
+In this section we describe the set of
+\emph{algebraic encoding} rules used to construct the initial configuration
+for the core calculus from an arbitrary set of \OurLogic constraints.
+%
+We start with a couple of helper functions.
+To convert arbitrary expressions to $\ZZ[\Vars]$ polynomials, we define \toPoly.
+\begin{definition}[%
+    {\toPoly: \Exp $\rightarrow \ZZ[\Vars]$}
+\unskip]
+%
+\toPoly(s) rewrites an \Exp term s to a $\ZZ[\Vars]$ 
+polynomial by expanding factored terms and combining like terms.
+%
+The result is of the form:
+\[
+\sum_{i=1}^na_im_i
+\]
+where $a_i \in \ZZ$ and each $m_i$ is a  monomial over $\Vars$.
+\end{definition}
+
+To reason about a $\ZZ[X]$ polynomial modulo $n \in \NN$  we  define $\dbk{\;}_n$
+\begin{definition}[%
+  {$\dbk{\;}_n$: $\ZZ[X] \rightarrow \ZZ[X]$ }
+\unskip]%
+\label{def:interpt}
+Given a $\ZZ[X] $ polynomial $p$ of the form $\sum_{i=1}^k a_im_i$
+(for coefficients $a_i \in \ZZ$ and monomials $m_i$),
+$\dbk{p}_n$ is defined as
+\[
+  \dbk{p}_n
+  = \sum_{i=1}^k (a \smod n)m_i
+\]
+\end{definition} 
+\SKP{NIT: Perhaps add a simple example for Definition 2?}
+\LP{I am currently very wary of the example; if we decide to change it I can add a formula to it so we can use it as en example here?}
+%
+We use the operator $\smod$ to reduce the coefficients size, thus reducing the interval range of possible evaluations of $p$ for a given set of variable bounds and increasing the likelihood of $p$ being liftable. 
+%
+Using $\smod$ instead of $\bmod$ is sound as the modular residue classes are preserved.
+%
+
+We present the encoding algorithm through rules that modify \emph{configurations}, 
+as is common in SMT procedures \cite{sheng2022reasoning, liang2014dpll}.
+%
+The rules are given in \emph{guarded assignment form}, where the rule premises describe the conditions on the current configuration under which the rule can be applied, and the conclusion is either \unsat, or otherwise describes the resulting modifications to the configuration.
+A \emph{derivation} is a sequence of configurations, each of which is obtained by applying some rule to the previous configuration in the sequence.
+
+Configurations consist of bounds on variables and sets of polynomials.  The
+polynomial sets are distinguished by whether they represent equalities or
+disequalities (with $0$) and are partitioned based on a parameter $c \in \ZZNN$. The parameter $c$
+is the modulus for the polynomials in the set, and when $c = 0$, there is no modulus
+(i.e. the reasoning is pure integer arithmetic reasoning).  The formal
+definition is as follows. 
+%
+
+%
+
+%We present the calculus through rule that modify \emph{configurations}, 
+%as is common in SMT decision procedures \cite{sheng2022reasoning, liang2014dpll}. 
+%
+
+\begin{definition}[Configuration]
+  A \emph{configuration} is either the distinguished configuration \unsat or a tuple $(B,\REqsnoc,\RNEqsnoc)$, where:
+  \begin{itemize}
+    \item \(B:\Vars \rightarrow (\{-\infty\} \cup \ZZ) \times ( \{ \infty\} \cup
+      \ZZ)\) is a map from each variable in $\Vars$ to a pair consisting of the
+      variable's lower and upper bounds, respectively, representing an
+      inclusive integer range interval for the variable's possible values;
+    \item $\REqsnoc: \ZZNN \to 2^{\ZZ[\Vars]}$ is a map from elements of $\ZZNN$ to
+      sets of $\ZZ[\Vars]$ polynomials, and a polynomial $p\in\REqsnoc(c)$ represents the
+      constraint $p \mod c = 0$ if $c \not= 0$ and $p = 0$ otherwise; and
+    \item $\RNEqsnoc: \ZZNN \to 2^{\ZZ[\Vars]}$ is a map from elements of $\ZZNN$ to
+      sets of $\ZZ[\Vars]$ polynomials, and a polynomial $p\in\RNEqsnoc(c)$ represents the
+      constraint $p \mod c \not= 0$ if $c \not= 0$ and $p \not= 0$ otherwise.
+  \end{itemize}
+  \label{def:config}
+  \end{definition}
+
+\noindent
+An \emph{extended configuration} is a tuple $(L,B,\REqsnoc,\RNEqsnoc)$, where
+$L$ is a set of \OurLogic literals and $B, \REqsnoc, \RNEqsnoc$ are as
+described above.
+
+We write $\REqs$ as an abbreviation for $\REqsnoc(c)$ and $\RNEqs$ as an
+abbreviation for $\RNEqsnoc(c)$.
+An encoding rule takes an extended configuration
+and produces a new extended configuration.
+A rule's premises describe the conditions
+(on the current extended configuration)
+under which the rule applies,
+and the conclusion describes how each entry in the extended configuration
+tuple is modified (for brevity, not mentioning an entry means it is unchanged).
+We write $R^{\bowtie}_c := s$ as an abbreviation for $R^{\bowtie}(c) := s$,
+$B(x)_1 := t$ as an abbreviation for $B(x) := (t,B(x)_2)$, and
+$B(x)_2 := t$ as an abbreviation for $B(x) := (B(x)_1,t)$.
+
+Let $B_I = \lambda\,x.\:(-\infty,\infty)$ and $R_I = \lambda\,c.\:\emptyset$.
+The initial extended configuration is
+$(L, B_I, R_I, R_I)$.
+The rules are shown in Figure~\ref{fig:preprocess_rules}. \SKP{One impression I have when reading this is that we introduce a decent amount of shorthand notation but the explanation for them ends up being a distraction. Are they really necessary. }
+
+
+
+%
+%
+%For our calculus all \emph{derivation trees} start with the following \emph{initial configuration}:
+%
+
+  \begin{definition}[Initial Configuration\unskip] An initial configuration for any $L$ is
+\[ (L,  B: \{ X_i: (-\infty, \infty) \mid X_i \in X \}, \{\REqs : \{\} \mid n \in \mathtt{Const}(L) \}, \] \[ \{\RNEqs : \{\} \mid n \in \mathtt{Const}(L)\},
+ \IntEqs :\{\}, \IntNEqs: \{\},  ) 
+\]
+where \texttt{Const}($L$)
+refers to all integer constants in $L$
+  \end{definition}%
+
+
+\input{float/calculus/preprocess}
+%
+%
+\ModExp rewrites any \emph{modular} (dis)equality
+to a $\ZZ[X]$ polynomial
+interpreted modulo $n$,
+and adds the polynomial to either  \REqsN, or \RNEqsN depending on the
+operator.
+%
+\IntExp rewrites any \emph{integer} (dis)equality
+to a $\ZZ[X]$ polynomial and adds the polynomial to either \IntEqs or \IntNEqs.
+%
+For inequalities, \GEQ or \LEQ update the lower or upper bound of a variable,
+respectively, and \nGEQ and \nLEQ rewrite the negations of inequalities in
+terms of a positive inequality and a disequality.
+%
+
+It is straightforward to see that after applying a finite number of rules, the
+set $L$ is empty. 
+%
+In fact, regardless of the order in which rules are applied,
+every initial set $L$ results in a unique final configuration.
+
+
+%
+The calculus is \emph{nondeterministic}, but the derivation sequences always end in a configuration with an empty set $L$,
+as every rule removes a literal from $L$ and there exists a rule for all possible literals in  \OurLogic.
+%
+A termination proof is included in Section~\ref{subsec:correctness}.
+%
+
+
+The example from Figure~\ref{fig:frag_example} produces the final extended configuration:
+\begin{align*}
+( & \emptyset, B_I (x := (0,15)) (y := (0,15)) (c0 := (0,15)) (c1 := (0,1)) (z := (0,1306)),\\
+  & R_I (1307 :=  \{\texttt{c0}+16\texttt{z}-\texttt{x}-\texttt{y}, \; \texttt{z}-\texttt{c1}\}),
+    R_I (16 := \{\texttt{c0}-\texttt{x}-\texttt{y}\} ))\\
+\label{fig:starter_config}
+\end{align*}
+%
+\subsection{Refutation Calculus}
+\label{subsec:calculus}
+%\input{float/calculus/calculus_new}
+%
+Our core refutation calculus can be understood as an exchange of $\ZZ[\Vars]$ polynomials between \RParamOnlyInt and  various \RParam sets. 
+ %
+%
+As above, we present it as a set of rules, but this time for plain (not extended) configurations.
+%
+The initial configuration is obtained by dropping the empty $L$ component from the final extended configuration resulting from applying the algebraic encoding rules.
+%
+The refutation calculus is \emph{nondeterministic}.
+%but we do use a specific strategy in our implementation. 
+ The strategy is described in Section~\ref{sec:implementation}.
+%
+An application of a rule is \emph{redundant} if it does not change the configuration in any way.
+A configuration other than \unsat is \emph{saturated} if every possible application of a rule is redundant.
+%
+%As we show later, in Section~\ref{subsec:correctness}, the procedure is always sound and terminates for a specific strategy, either by reaching the \unsat configuration or by reaching a saturated configuration.
+%
+%However, it is \textbf{not} complete---a saturated configuration does not necessarily mean that the original set of constraints is satisfiable.
+%
+
+%Prior to describing the calculus rules we provide intuition for the rules and introduce helper definitions.
+
+%a few definitions that help reason about the exchange of $\ZZ[\Vars]$ polynomials.
+%
+%While maintaining distinct algebraic structures for each moduli facilitates efficient \gb computation, it losses completeness as each moduli lacks information about the other.
+%
+%To solve this challenge, we allow two types of polynomial exchanges: \emph{lowering} and \emph{lifting}.
+%
+%Polynomials can be \emph{lifted} or copied from \RParam to \RParamOnlyInt and \emph{lowered} or copied from \RParamOnlyInt to \RParam.
+%
+%\emph{Lifting} establishes a common basis for all polynomials, as comparing $p$ and $p \bmod n$ can be difficult. 
+%
+%\emph{Lowering} adds more information to the system; when we lower a polynomial to $\bmod$  $n$ all monomials with coefficients divisible by $n$ disappear.  
+%
+
+%However \emph{lifting} or \emph{lowering} a polynomial is not always sound.
+%
+%\LP{maybe I can turn this paragraph into a figure because there is too much text currently or maybe just one polynomial is needed}
+%
+%Consider the polynomial $\mathtt{c0} + 16 \mathtt{z} - \mathtt{x} - \mathtt{y} \mod 1307$, obtained from clause \texttt{C5} in the \SMTLib formula in Figure~\ref{fig:frag_example}.
+%
+%While the variable assignment $\{c0 \leftarrow 11, z \leftarrow 16,  x \leftarrow 0, y \leftarrow 0\}$ is valid under the bounds map, the polynomial evaluates to $0$ modulo $1307$ but to $1307$ in the integers.
+%
+%However, if for all possible variable values allowed by the bounds map, the polynomial evaluated within the inclusive interval $(-1306,1306)$ then the wraparound could never occur, and the polynomial would be liftable from $R^{=}_{1307}$ to \IntEqs.
+%
+%On the other hand lifting the polynomial $\mathtt{z} - \mathtt{c1} \mod 1307 = 0 $ is  sound given the bounds.
+%
+%According to the bounds map and interval arithmetic the result of subtracting \texttt{c1} from \texttt{z} must be within the inclusive interval $(-1,1306)$.
+%
+%It follows that $\bmod 1307$ operator will not be activated ( there is no wraparound) and the polynomial equaling zero $\bmod 1307$ implies the polynomial equals zero in the integers.
+
+
+
+
+%A polynomial is \emph{liftable} modulo $n$, denoted \liftN, if it can be copied from \RParam to \RParamOnlyInt.
+
+
+
+
+
+%
+%More formally,
+% \begin{definition}[\liftN] A \IntPoly polynomial $p$ such that, $(p \bmod n) \bowtie 0$ is \liftN iff 
+% $ (p \bmod n) \bowtie 0  \rightarrow  p \bowtie 0$
+% \end{definition}
+% %
+% Similarly, a \IntPoly polynomial is lowerable modulo $n$, denoted \lowerN, if it can be copied from \RParamOnlyInt to \RParam.
+% \begin{definition}[\lowerN] A $\ZZ[X]$ polynomial $p$ such that $p \bowtie 0$ is  \lowerN  iff 
+% $ p \bowtie 0  \rightarrow  \dbk{p}_n \mod n \bowtie 0$
+% \end{definition}
+%
+
+
+%
+
+%
+% On the other for the polynomial $\mathtt{c0} - \mathtt{x} - \mathtt{y} \bmod 16 \neq 0$, due to the $\neq$ if the $\bmod 16$ operator was activated for some variable, the polynomial would still not equal zero in the integers. 
+
+%
+To formalize the classification of polynomials as liftable or lowerable,  we define bounding the polynomial according to a map $B$ of variable bounds.
+%
+We define the function $\CalcBds$, in accordance to interval arithmetic rules \cite{intervalarithmetic}.
+%
+\begin{definition}[%d
+  {$\CalcBds: \ZZ[\Vars] \rightarrow (\{-\infty\} \cup \ZZ) \times ( \{ \infty\} \cup \ZZ)$}
+\unskip]%
+  For $a \in \ZZ$, $X_i \in X$,  and $f,g \in \ZZ[X]$, $\CalcBds$ is defined by
+  \footnotesize
+  \begin{align*}
+      \CalcBds(a)& = (a,a) \hspace{3em} \CalcBds(X_i) =B[X_i] \\[.3em]
+      \CalcBds(f +g) & = \CalcBds(f) + \CalcBds(g) \\[.3em]
+      \CalcBds(f-g) & = (\CalcBds(f)[0] - \CalcBds(g)[1], \\
+                    & \phantom{= (}\:\CalcBds(f)[1] - \CalcBds(g)[0]) \\[.3em]
+      \CalcBds(f*g) & = ( \min( \CalcBds(f) \otimes  \CalcBds(g)),  \\
+                    & \phantom{= (} \max(\CalcBds(f) \otimes \CalcBds(g))) \footnotemark
+  \end{align*}
+\footnotetext{$ (a,b) \otimes (c,d) = (a*c, a*d, b*c, b*d) $}
+\label{def:calcBds}
+\end{definition}
+%
+\CalcBds returns a tuple representing an inclusive interval.
+%
+Since we assume a simplified version of the input \ZZ[\Vars] polynomials, \CalcBds is sound (all possible polynomial values are within the interval).
+%
+However it is an over approximation: \CalcBds does not account for the presence of the same variables across different monomials. 
+%
+Formally, the definitions of \emph{liftable} and \emph{lowerable} become
+%
+%The tighter the interval the more likely the polynomial is to be liftable or lowerable. 
+%
+%Thus we use the operator $\smod$ in Definition~\ref{def:interpt} to reduce interval sizes.
+%
+%\LP{I am not sure if these should be definitions or lemmas with proofs? The way they are right now there is minimal intuition}
+%
+\begin{definition}[%d
+{$\liftN: \ZZ[\Vars] \rightarrow \Bool $}
+\unskip]
+    A $\ZZ[X]$ polynomial $p$ is liftable from  \RParam  to \RParamOnlyInt according to a bounds map $B$, written as \liftN,  if  $p\in \RNEqsN$ or if $p \in I_n(\REqsN)$ and $\CalcBds(p) \subseteq (1-n,n-1)$
+\end{definition}
+\begin{definition}[%d
+{$\lowerN: \ZZ[\Vars] \rightarrow \Bool $}
+\unskip]
+    A $\ZZ[X]$ polynomial $p$ is lowerable from \RParamOnlyInt to \RParam according to a bounds map $B$, written as \lowerN,  if  $p\in I_0(\IntEqs)$ or if $p \in \IntEqs$ and $\CalcBds(p) \subseteq (1-n,n-1)$
+\end{definition}
+
+%
+% \begin{lemma}
+% \label{lem:liftn}
+%     A \IntPoly $p$ is \liftN iff $p\in \RNEqsN$ or $p \in I_n(\REqsN)$ and $\CalcBds(p) \subseteq (1-n,n-1)$
+% \end{lemma}
+% \begin{proof}
+%     TODO (copy from soundness proof)
+% \end{proof}
+% \begin{lemma}
+% \label{lem:lowern}
+%     A \IntPoly $p$ is \lowerN iff $p\in I_{\Int}(\IntEqs)$ or $p \in \REqsN $ and $\CalcBds(p) \subseteq (1-n,n-1)$
+% \end{lemma}
+% \begin{proof}
+%     TODO (copy from soundness proof)
+% \end{proof}
+
+
+%
+%To deduce even tighter bounds, we eliminate large coefficients in a $\ZZ[X]$ polynomial in \REqsN where $n$ is prime, with a rewrite \inv.
+%\LP{
+%
+%I keep feeling like \inv should not be here or needs to be presented differently.
+%New Option: Define as part of \HeuristicGB
+%}
+% \AO{%
+%   I actually like it, for now.
+%   I think that the non-determinism that is
+%   implied by giving both rules sets the reader's expectations appropriately.
+%   Let's reconsider this as we make further progress in the revision.
+% }
+% \AO{I like the new option!}
+% %
+% \begin{definition}[{$\inv:\ZZ[X]\rightarrow \ZZ[X]$}]%
+% Given a $\mathbb{Z[X]}$ polynomial p interpreted modulo prime $n$,
+% the rewrite  $\inv_1(p)$ is defined as
+% \begin{align*}
+%      \inv_1\left(\sum_{i=1}^na_im_i\right) & =\Dbk{a^{-1}_{j}(\sum_{i=1}^na_im_i)}_n  \quad  \\
+%      \text{ where }& \;  a_j = \max(\lvert a_i \rvert) \text{ and } (a^{-1}_{j}a_j) \bmod n =1  \;
+% \end{align*}
+% and the rewrite \inv applies $\inv_1$
+% repeatedly until \[ \CalcBds(p) \not\subseteq \CalcBds(\inv(p))   \]
+% \end{definition}
+%
+% To denote that a $\ZZ[X]$ polynomial is  implied by existing polynomials in the set $\REqs$ modulo $c$, we define entailment modulo $c$ as:
+% %
+% \begin{definition}[\impC]
+% %
+% Let $c \in \NN \cup \{\Int\}$ and $p$ be a $\ZZ[X]$ polynomial.
+% %
+% $\REqs \impC p $ holds iff $p$ is contained in the ideal generated by \REqs and computed in $\ZZ[X]$ if $c \in \{\Int\}$ or in $\ZZ/c[X]$ if $c \in \NN$. \ID{Can't parse the latter part }
+% %
+% \end{definition}
+% %
+% We only define entailement modulo $c$ for \REqs as the polynomials in the set \RNEqs represent disequalities, which are not closed under addition and multiplication, and thus do not form an ideal. 
+% %
+% Entailment can be determined by checking if the remainder of the reduction of $p$ modulo \gb
+% %
+% \footnote{The \gb is computed in $\ZZ[X]$ or $\ZZ/c[X]$ depending on $c$.} 
+% %
+% of \REqs is equal to 0. 
+% %
+% The test is complete due to the properties of \gbs. 
+%
+%We prove the soundness of the above definitions in Section~\ref{subsec:correctness}.
+
+We present the calculus through rules that modify \emph{configurations}, 
+as is common in SMT procedures \cite{sheng2022reasoning, liang2014dpll}. For us a configuration is the representation of $C$ as tuple defined earlier.
+%
+The rules are given in \emph{guarded assignment form}, where the rule premises describe the conditions on the current configuration under which the rule can be applied, and the conclusion is either \unsat, or otherwise describes the resulting modifications to the configuration.
+A \emph{derivation} is a sequence of configurations, each of which is obtained by applying some rule to the previous configuration in the sequence
+
+The calculus rules are presented in Figure~\ref{fig:calculus} and rewrite the existing constraint system into an equisatisfiable one. In particular, the conclusion of the rules updates one portion of the constraint system that is 
+
+%
+\paragraph{Checking Unsatisfiability}
+Three rules detect unsatisfiability.
+%
+\UnsatOne checks if any of the ideals of \REqs contain the polynomial 1, which indicates that the polynomials in \REqs have no common solution modulo $c$, for $c\in \ZZNN$.
+%
+\UnsatDiseq checks if any of the \REqs imply modulo $c$ a polynomial in \RNEqs. 
+%
+The rule is equivalent to checking if a negation of an SMTLib disequality is implied by the equalities in the same modulus, leading to a contradiction. 
+%
+\InconBds checks if the lower bound exceeds the upper bound for any of the variables, indicating a lack of feasible assignment for the variable. 
+%
+\paragraph{Tightening Bounds}
+\ConstrBds tightens bounds, using polynomials in \IntEqs.
+%
+Consider $p \in \IntEqs$ that is linear in some $x_i$.
+%
+If the bounds on the equation for $x_i$,  $\frac{-1}a(p-ax_i)$, are strictly tighter than
+those on $x_i$, we update $B[x_i]$.
+%
+The rule allows us to deduce even tighter bounds on all polynomials with $x_i$.
+%
+The polynomial $p$ must be in $\IntEqs$, as otherwise
+this rule would be unsound for $p$ in any $\REqsN$ for $n \in \NN$
+because of wraparound.
+%
+\InfEq infers a new $\ZZ[X]$ polynomial
+ from the bounds map $B$.
+%
+If the upper and lower bounds of a variable $x_i$ are equal,
+then $x_i$ must equal that value.
+%
+% \paragraph{Simplification}
+% \Simp computes a \gb (GB) in the integers for \IntEqs or a GB in $\ZZ/n[X]$ for \REqsN with $n\in \NN$.
+% %
+% By keeping \REqs a GB we make sure that \OneGB, \UnsatDiseq and any \Reduce conditions in other rules are sound.
+% \AO{
+%   This raises an important issue, but doesn't address it.
+%   I would either address the question in full,
+%   leave a reference to where it is addressed,
+%   or not raise it at all.
+%   %
+%   Perhaps try leaving a reference.
+% }
+% %
+% We do not compute a GB in \RNEqs;
+% as reductions and S-polynomials
+% do not preserve satisfiability when applied to
+% disequalities.
+
+\paragraph{Lifting Polynomials}
+%
+Two rules \emph{lift}
+polynomials from \RMod to \RInt.
+%
+\LiftEq adds any polynomial $p \in \REqs$ to \IntEqs, that is \liftN  and is not already implied by the polynomials in the set \IntEqs.  
+%
+Checking implication is equivalent to checking ideal membership. 
+%
+\LiftDiseq adds any polynomial $p \in \RNEqs$ to \IntNEqs that is not already in  \IntNEqs.
+%
+We do not check \liftN for \LiftDiseq, since a disequality modulo $n$ is strictly stronger than a disequality in the integers as shown by Lemma~\ref{lem:diseq_lift}.
+%
+We only check inclusion in the \IntNEqs as opposed to inclusion in the ideal of \IntNEqs, because the disequalities do not form an ideal.
+% pass the corresponds to a polynomial $p \in \REqsN$ with $n\in \NN$, or its rewritten version $\inv(p)$. 
+% %
+% $q$ is lifted if its bounds, according to some map $B$, are within the inclusive interval $(1-n, n-1)$ and $q$ is not entailed by the polynomials in the set \RInt.\ID{This is really lacking any intuition.}
+%
+%\LiftDiseq lifts $p \in \RNEqsN$ with $n\in \NN$ if $p$ is not already in \IntNEqs.
+%
+
+\paragraph{Lowering Polynomials}
+Two rules \emph{lower} polynomials from \RInt to  \RMod.
+%
+%
+\LowerEq lowers a polynomial from \IntEqs to \REqsN,
+as long as its interpretation modulo $n$
+is not already implied by \REqsN.
+%
+We do not check \lowerN, as an equality in the integers is strictly stronger than an equality modulo $n$ as proved in Lemma~\ref{lem:eq_lower} . 
+%
+\LowerDiseq lowers a polynomial from \IntNEqs to \RNEqsN,
+if the polynomial interpreted modulo $n$
+does not exist in \RNEqsN and is \lowerN.
+\ID{Can you try to include some intuition about the soundness of these rules? The explanation is very operational and lacks any intuition. It simply repeats the premise and conclusion of the rule in English... } \LP{I rewrote this but it still mostly restates the premise and conclusion in English}
+%
+
+%
+A detailed derivation sequence with expanded rule premises, on the example from Figure~\ref{fig:frag_example}, is
+provided in the Appendix~\ref{fig:frag_example:picture}. An abbreviated version with only resulting configuration modifications, is shown below. 
+%
+We can derive \unsat in five rule applications:
+
+\begin{enumerate}[label=(\arabic*), itemsep=.7em]
+    \item applying \LiftEq to $R^{=}_{1307}$ results in $\IntEqs:=\IntEqs, \mathtt{z}-\mathtt{c1}$
+    \item applying \ConstrBds to  $ \mathtt{z}-\mathtt{c1}$ results in $B[\mathtt{z}] := (0,1)$
+    \item applying \LiftEq to $R^{=}_{1307}$ results in $\IntEqs:=\IntEqs,
+      \mathtt{c0}+16\mathtt{z}-\mathtt{x}-\mathtt{y}$
+    \item applying \texttt{LowerEq} to \IntEqs results in $R^{=}_{16}$:=$R^{=}_{16}, \dbk{\mathtt{c0}+16\mathtt{z}-\mathtt{x}-\mathtt{y} }_{16}$
+    \item applying \UnsatDiseq to $ \mathtt{c0}-\mathtt{x}-\mathtt{y} \in R^{\neq}_{16} $ and $R^{=}_{16}$ results in \unsat
+\end{enumerate}
+
+\subsection{Finding Liftable Polynomials via Weighted Gr\"obner Bases}
+\input{float/calculus/liftEqH}
+\label{subsec:gb}
+%In this section we give a GB-based heuristic
+%for finding polynomials that can be lifted from some \REqsN to \REqsI.
+%
+
+
+In this section we first explain the problem and merit of finding additional \emph{liftable} polynomials and then provide a partial solution using a weighted \gb. 
+%In the next section, we give an ILP-based heuristic.
+%
+%We begin with a discussion of how finding such polynomials can be helpful.
+
+Consider the example in Figure~\ref{fig:frag_example}.
+%
+In that example,
+suppose that we used \texttt{C5} to rewrite \texttt{C4} into
+$$ \mathtt{C4}': \mathtt{c0}+16\mathtt{c1}-(\mathtt{x}+\mathtt{y}) \bmod 1307$$
+then for the derivation sequence shown at the end of Section~\ref{subsec:calculus}, \unsat can be derived with out steps (1) and (2).
+%
+While  $\CalcBds(\mathtt{C4})\not \subseteq (-1306,1306)$,  $\CalcBds(\mathtt{C4}') \subseteq (-1306,1306)$. Thus, unlike \texttt{C4}, \texttt{C4}' can be lifted without tightening bounds with \ConstrBds\footnote{The operations are performed on $\dbk{\toPoly(C_i)}_{1307}$ not $C_i$, but we make the $\ZZ[X]$ transformation implicit for brevity}. 
+%
+If \texttt{C2} was forgotten and \texttt{z} had no bounds,
+then we would not be able to tighten bounds and the original derivation of \unsat would not be possible at all.
+%
+However, a derivation based on $\mathtt{C4}'$ would be.
+%
+Finding more polynomials like $\texttt{C4}'$---%
+ones that are \liftN \textit{and} implied by the system---%
+is crucial for the efficiency and completeness of our method.
+%
+
+%
+More precisely, our goal is to find a description of all polynomials in $I_{n}(\REqsN)$
+that are \liftN.
+%
+% Since our calculus does not rewrite polynomials representing disequalities and
+% all equalities can always be lowered,
+% we pose the problem of finding rewrites as
+% finding \liftN polynomials in \REqsN for $n\in \NN$.
+%
+% \begin{definition}[\liftN]
+%   A polynomial $p$ is \liftN (with respect to $B$)
+%   iff
+%   $$\CalcBds(p) \subseteq (1-n,n-1)$$
+% \end{definition}
+We do not have a full solution to this problem. 
+%
+Further a full solution does not always exist; if there exists  $x_i \in \Vars$ such that $B[x_i] \subseteq (-1,1)$, then there is an infinite number of solutions.
+%
+%\LP{Is this true?}
+%
+%In this section and the next one, we give two heuristics with different
+%strengths.
+%
+%We add the heuristics to our calculus from Figure~\ref{fig:calculus} by modifying the rule \LiftEq, as shown in Figure~\ref{fig:liftEqH}. 
+%
+Our partial solution is constructed by
+computing a \gb with a weighted reverse
+lexicographic order based on variable bounds.
+
+\begin{definition}[%
+  {$\WeightedGB\!:\mathcal{P}(\ZZ[X]) \rightarrow \mathcal{P}(\ZZ[X]) $}
+\unskip]%
+\label{def:weight_gb}
+    For a finite subset
+    $G \subset \ZZ[X]$
+    define the function $\WeightedGB(G)$
+    parametrized by bounds $B$ and $n\in \NN$ as
+    $$\WeightedGB(G) = \mathtt{GB}_n(G, \mathtt{weights} \leftarrow [\log (\max(\lvert B[X_i][0]\rvert, \lvert B[X_i][1]\rvert) + \epsilon)\,  | X_i \in X]) $$
+\end{definition}
+\AO{We will have to revisit this definition when we decide what goes here and what goes in the background.}
+%\footnotetext{In the implementation if $\max(\lvert B[X_i][0]\rvert, \lvert B[X_i][1]\rvert) = 1$ we pad with $\epsilon$ to avoid undefined $\log(1)$}
+The intuition for our heuristic
+is that
+computing a \gb
+uses reduction to eliminate leading monomials according
+to a monomial order.
+%
+By weighting variables with larger bounds more heavily,
+we increase
+the likelihood that the \gb contains polynomials with tighter bounds.
+%
+We use logarithmic weights because
+the weights of products of variables combine additively,
+while the bounds of products of variables combine multiplicatively.
+%
+%(We add $\epsilon$ to avoid $\log(0)$, which is undefined.)
+%
+The weights guarantee that a decrease in the weighted order preservers monomial liftability.
+%
+% To account for skewed bounds, we use \texttt{max}, though in our problem
+% setting, most variables either have a lower bound of 0 or an upper bound of
+% $\infty$ which dominates the \texttt{max}.
+% %
+% Additionally we apply \texttt{log} to keep the impact of the bound versus
+% exponent consistent to \texttt{calcBds}.
+\begin{lemma}
+  For any two monomials $m$,$s$ if under weighted order $w$ defined in Definition~\ref{def:weight_gb}, $m \geq_w s$ and $m$ is \liftN then s is also  \liftN
+\label{lem:lift_preserv}
+\end{lemma}
+% 
+\begin{proof}
+ If $m$ is \liftN, then  $\CalcBds(m) \subseteq (1-n,n-1)$ and by definition $w(m) = $ $ \log(\max(\lvert \calcBds(m)[0]\rvert, \lvert \calcBds(m)[1] \rvert) ) \leq \log(\max(|1-n|,|n-1|) =\log(n-1)$. Since $m \geq_w s$, $w(s) \leq \log(n-1)$.  Expanding the definition of $w(m)$ it follows $\log(\max(\lvert \calcBds(s)[0]\rvert, \lvert \calcBds(s)[1] \rvert)) \leq \log(n-1) $, which means $ \max(\lvert \calcBds(s)[0]\rvert, \lvert \calcBds(s)[1] \rvert) \leq n-1 $, and by definition of max and absolute value $  \calcBds(s)[0] \subseteq (1-n,n-1) \land \calcBds(s)[1] \subseteq (1-n,n-1)$. Thus  $ \calcBds(s) \subseteq (1-n,n-1) $ and $s$ is \liftN.
+\end{proof}
+%
+However our goal is to find \liftN \emph{polynomials} to copy to \IntEqs rather than \emph{monomials}, as our refutation calculus operates on polynomials. 
+%
+We can place restrictions on the bounds map $B$ to establish a relationship between the leading monomial and the polynomial’s liftability, stated in Lemma~\ref{lem:lift_poly_to_mono}.
+%
+This relation does not hold for general bounds maps B.
+
+\begin{lemma}
+   Fix $B$ a bounds map s.t for all $X_i \in X$, $0 \in B[X_i].$  If $p$ is \liftN then all terms of $p$ are  \liftN.
+\label{lem:lift_poly_to_mono}
+\end{lemma}
+\begin{proof}
+We first prove that given the restriction on the bounds map, for any monomial $m \in \ZZ/n[X]$, $0 \in \CalcBds(m)$. 
+%
+Which is equivalent to showing that $B[m][0] \leq 0$  and $B[m][1] \geq 0$. 
+%
+Since the proofs are symmetrical we will focus on the lower bound.
+%
+If $m$ consists of only one variable, the proof is trivial. Assume $m = X_1*X_2*\hdots *X_n$. 
+%
+For $n=2$ it follows, $\CalcBds(X_1X_2)[0] = \min(B[X_1][0] * B[X_2][1], B[X_1][1] * B[X_2][0])$, as by restrictions on $B$ the other possible products are either positive or zero and thus redundant.
+%
+The remaining products within $\min$ are either negative or zero thus the result of $\min$ must be  $\leq 0$. Symmetrically $\CalcBds(X_1X_2)[1]\geq 0$.
+%
+By induction on $n$ it follows $\CalcBds(m)[0] \leq 0 \land \CalcBds(m)[1]\geq 0$.
+%
+We can then deduce that for all terms $t\in \ZZ/n[X]$, $\CalcBds(t)[0] \leq 0 \land \CalcBds(t)[1]\geq 0$. 
+%
+Let $t = a*m$ for $a\in \ZZ/n[X]$ and $m$ some monomial. 
+%
+Then $\CalcBds(t)[0] = \min(a *\CalcBds(m)[0], a*\CalcBds(m)[1])$ if $a\geq 0$ then $a*\CalcBds(m)[0]\leq 0$ and the result of $\min \leq 0$ if  $a\leq 0$ then $a*\CalcBds(m)[1]\leq 0$ and $\min\leq 0$. 
+%
+Thus $\CalcBds(t)[0] \leq 0$. The proof is symmetrical for $\CalcBds(t)[1] \geq 0$.
+%
+Now we will prove Lemma~\ref{lem:lift_poly_to_mono} by contradiction. 
+%
+Assume there exists a term $t_j$ and polynomial $p$ such that $t_j \in p$ \textbf{not} \liftN and  $p$ \liftN. 
+%
+Then $\CalcBds(t_j) \not \subseteq (1-n,n-1)$, but $\CalcBds(p) \subseteq (1-n,n-1)$. 
+%
+WLOG assume the interval violation occurs due to the lower bound. 
+%
+The proof for the upper bound violation is symmetrical. 
+%
+$\CalcBds(t_j)[0] \leq 1-n$ but $\CalcBds(p)[0] \geq 1-n$. 
+%
+Since $p$ is a sum of terms including $t_j$,
+%
+it follows there exists at least one term $t_i \in p$ s.t  $\CalcBds(t_j+t_i)[0]> \CalcBds(t_j)[0]$  By definition of \CalcBds, $ \CalcBds(t_i+t_j)[0] = \CalcBds(t_i)[0]+\CalcBds(\lm(t_j))[0]$. 
+%
+Since we proved earlier that $\CalcBds(t)[0]\leq 0$ for all $t$, there cannot exist $t_i$ s.t  $\CalcBds(t_i+t_j)\geq \CalcBds(t_j)$.  
+\AO{
+  I believe this theorem and think the proof is correct.
+  (We can revise the proof later.)
+}
+\end{proof}
+%
+As a consequence, while computing the weighted \gb does not always find all
+\liftN  polynomials in \REqsN, we can identify cases where the algorithm is complete.
+\begin{theorem}
+  Fix $G \subset \ZZ[X]$ and $B$ a bounds map s.t for all $X_i \in X$, $B[X_i][0] \leq 0$ and $B[X_i][1] \geq 0$. Let $H = \WeightedGB(G)$.
+  If every $g \in H$
+  with a \liftN leading monomial
+  is \liftN,
+  %
+  then
+  every
+  \liftN $p \in \genN{G}$
+  is also in the ideal generated by the \liftN elements of $H$, and computed in $\ZZ/n[X]$
+  \label{thm:lift:gb:partial_complete}
+\end{theorem}
+
+\begin{proof}
+  Fix $p \in \genN{G}$
+  and let $H$ be the \liftN elements of $B$.
+  %
+  We will show that $p \in \genN{H}$.
+
+  Since $p\in \gen{G}$
+  there is a reduction sequence
+  $p \rightarrow p - h_1 g_1 \rightarrow  p -  h_1 g_1  - h_2g_2 \rightarrow
+  \cdots \rightarrow  p -  h_1 g_1  - \cdots - h_ng_n = 0$,
+  for $g_i \in \WeightedGB(G)$.
+  %
+  Let $t_i$ denote the intermediary terms formed;
+  that is, $t_i = p - \sum_{j=1}^i h_jp_j$.
+  %
+  By the definition of reduction $\leadt(g_i) \mid \leadt(t_{i-1})$
+  and for some monomial $m_i \neq 0$,
+  $\lm(g_i) * m_i = \lm(t_{i-1})$.
+  %
+  By Definition~\ref{def:weight_gb} weights are non negative,
+  \LP{If we are keeping the $\epsilon$ change to non negative and non zero and $\leq$ to <}
+  %
+  $  w(\lm(g_i) * m_i)
+    = w(\lm(g_i))*1 + w(m_i)*1
+    = w(t_{i-1})$
+    it follows
+        $w(\lm(g_i)) \leq w(t_{i-1}) $
+  %
+   By induction,
+   % on $i$,
+   $w(\lm(g_i)) \leq w(\lm(p))$.
+  \AO{
+    Note to (future) self:
+    consider the term/monomial distinction,
+    that is, the coefficients.
+    Baring the above problem and any problems with coefficients,
+    the proof is correct.
+  }
+  %
+  Then by contrapositive of Lemma~\ref{lem:lift_poly_to_mono}, 
+  $p$ being \liftN implies
+  $\lm(p)$ is \liftN. 
+  %
+  From Lemma~\ref{lem:lift_preserv}, it follows $\mathit{lm}(g_i)$ is \liftN.
+  %
+  By problem setup, we have that all $g_i$ are \liftN,
+  so our original reduction sequences shows that
+  $p \in \genN{H}$.
+  \AO{This theorem and this proof look good now too.}
+  \AO{It'd be quantify (in any way) how often it applies!}
+\end{proof}
+%
+One challenge with using a weighted \gb is that the weights of monomials are coefficient agnostic. 
+%
+In fact, \gb's algorithms try to reduce the leading term's coefficient to 1 while increasing the coefficients of the trailing terms, which can lead to large coefficients and non liftable monomials. 
+%
+To remedy this issue we define a rewrite \inv as
+\begin{definition}[{$\inv:\ZZ[X]\rightarrow \ZZ[X]$}]%
+Given a $\mathbb{Z[X]}$ polynomial p interpreted modulo prime $n$,
+the rewrite  $\inv_1(p)$ is defined as
+\begin{align*}
+     \inv_1\left(\sum_{i=1}^na_im_i\right) & =\Dbk{a^{-1}_{j}(\sum_{i=1}^na_im_i)}_n  \quad  \\
+     \text{ where }& \;  a_j = \max(\lvert a_i \rvert) \text{ and } (a^{-1}_{j}a_j) \bmod n =1  \;
+\end{align*}
+and the rewrite \inv applies $\inv_1$
+repeatedly until \[ \CalcBds(p) \not\subseteq \CalcBds(\inv(p))   \]
+\end{definition}
+
+%  We can now define our heuristic \HeuristicGB as:
+%  %
+% \begin{align*}
+% \HeuristicGB(\REqsN, \IntEqs) =  \{&  q\in \{p, \inv(p)\}  : p \in  \WeightedGB(\REqsN) \\ & \land \CalcBds(q) \subseteq (1-n,n-1)  \land \REqs \nimpInt q \}
+% \end{align*}
+% %
+% We keep the \inv rewrite as the monomial weights do not account for constant multiplication, 
+% and \gb algorithms try to reduce the leading term's coefficient to 1 
+% while increasing the coefficients of the trailing terms. 
+% %
+% Similarly \CalcBds and \nimpInt conditions are necessary as not all polynomials returned by the \WeightedGB are \liftN and \WeightedGB has no knowledge of the polynomials in \IntEqs.
+%
+We can now add the partial solution to our calculus by modifying the rule for lifting polynomials corresponding to equalities, \HeuristicGB. 
+%
+The new rule is shown in Figure ~\ref{fig:liftEqH}.
+%
+Since the \WeightedGB is a partial solution we keep the \liftN check. 
+%
+On the example from Figure~\ref{fig:frag_example} with the weighted order $\{ \mathtt{x}: \log(15+\epsilon), \mathtt{y}:  \log(15+\epsilon), \mathtt{c0}:  \log(15+\epsilon) , \mathtt{c1}: \log(1+\epsilon), \mathtt{z} : \log(1306+\epsilon) \}$  the computation  $\mathtt{GB_{\mathit{wtd}(1307,B)}}(R^{=}_{1307})$ returns $  \{ \mathtt{x} + \mathtt{y} - 16 \mathtt{c1} - \mathtt{c0 } , \mathtt{z} - \mathtt{c1} \}$. 
+%
+Both polynomials are $lift_{1307}$ and all possible $lift_{1307}$ polynomials can be generated by the $lift_{1307}$ generators of $\mathtt{GB}_{\mathit{wtd}(1307,B)}(R^{=}_{1307})$.
+%
+%Further $\inv$ does not produce \liftN polynomials and none of the polynomials are entailed by \IntEqs, meaning for this example $\HeuristicGB=\WeightedGB(\REqsN)$.
+%
+While \WeightedGB has the benefit of being easily integrated with entailment verification as mentioned in Section~\ref{sec:implementation},
+the incompleteness of the heuristic  leads us to consider another approach. 
+%
+
+\subsection{Finding Liftable Polynomials via Integer Linear Programs}
+\label{subsec:ilp}
+%
+We also propose finding \liftN polynomials in \REqs using
+an
+integer linear program (ILP). 
+%
+Consider a query that includes addition of $\ZZ_{2^2}$ variables modulo 7. 
+\begin{center}
+\begin{tabular}{c}
+\begin{lstlisting}[basicstyle=\ttfamily\footnotesize,  mathescape=true, escapeinside={(*@}{@*)}]
+C1: 0 $\leq$ x,y,z,w $\leq$ 3
+C2: (x+z+w) mod 7 = 0
+C3: (y+z+w) mod 7 = 0
+    \end{lstlisting}
+\end{tabular}
+\end{center}
+Neither \texttt{C2} nor \texttt{C3} is lift$_7$ but \texttt{C2':(x-y) mod 7 = 0} is lift$_7$.  
+%
+However, \HeuristicGB would not detect the rewrite because the shared tail \texttt{z+w} lacks a leading monomial and thus will not be eliminated during a reduction. 
+ %
+\footnote{Since all variables have the same bounds, the weighted \gb order defaults to reverse lexicographic based on variable input order.}
+%
+ %
+ Theorem~\ref{thm:lift:gb:partial_complete} does not apply as there exists at least one non lift$_7$ polynomial in $R^{=}_7$ with a liftable leading monomial (both \texttt{C2} and \texttt{C3}).
+ %
+We prose the \HeuristicILP as a heuristic that can detect such rewrites.
+
+%
+Since ILPs cannot express multiplication,
+\HeuristicILP will find a polynomial $p'$
+only if
+it is an \ZZ-linear
+combination of \REqs.
+%
+Moreover,
+if $\REqs = \{p_1, \dots, p_n\}$,
+then we find $p' \in \gen{\REqs}$
+%iff $p'$ is also in $\LC_\ZZ(\REqs)$;
+if and only if there exist $\mathbf{a}_i \in \ZZ$
+such that
+\begin{equation}
+  p' = \sum_i \mathbf{a}_i p_i
+  \label{eq:ilp:pnew_ai}
+\end{equation}
+
+Now, we present the ILP encoding.
+%
+Bold letters  denote variables, serif letters constants, and monospace letters terms that depend on variables.
+%lowercase serif letters will denote constants,
+%and monospace letters will denote defined terms that may depend on variables.
+%
+Our goal is to encode the condition $\CalcBds(\pnew) \subset (1-n,n-1)$ in the ILP.
+%
+Since \CalcBds depends on \pnew's coefficients,
+we express those coefficients in terms of the $\mathbf{a}_i$.
+%
+Let $m_1, \dots, m_k$
+be all the monomials present in \REqs,
+including the constant monomial $1 \in \ZZ[X]$.
+%
+Moreover, let $p_i$ have coefficients $c_{i,j}$,
+such that $p_i = \sum_{j=1}^k c_{i,j}m_j$.
+%
+Then,
+the $m_j$ coefficient of $p'$,
+denoted $\coef_j$,
+is the linear term
+\( \coef_j \triangleq \sum_{i=1}^k \mathbf{a}_i c_{i,j} \).
+
+We can now express the relevant bounds.
+%
+The lower and upper bounds on each \textit{monomial}
+$m_j$ can be concretely computed
+as
+\(u_j \triangleq \calcBds_B(m_j)_1\)
+and
+\(l_j \triangleq \calcBds_B(m_j)_1\).
+%
+Then, the lower and upper bounds on $p'$ itself
+are respectively:
+\begin{align*}
+  \lowerbnd &\triangleq
+  \textstyle\sum_{j=1}^{k} (
+    l_j \cdot \relu(\coef_j)
+    -
+    u_j \cdot \relu(-\coef_j)
+  )
+  \\
+  \upperbnd &\triangleq
+  \textstyle\sum_{j=1}^{k} (
+    u_j \cdot \relu(\coef_j)
+    -
+    l_j \cdot \relu(-\coef_j)
+  )
+\end{align*}
+
+
+Here, the \relu constraints account
+for how negating a monomial flips its
+upper and lower bounds:
+when $\coef_j$ is positive, $u_j$ contributes to \pnew's upper bound;
+otherwise, it contributes to \pnew's lower bound. 
+%
+\relu can be encoded into ILP using binary variables if upper and lower bounds are known \cite{tsay2021partition}. %
+Since we are operating $\mod$ $n$, all coefficients must be within the inclusive interval $(1-n,n-1)$.
+%
+Our ILP $\Phi$ is then:
+\begin{align*}
+  \Phi \triangleq \quad \lowerbnd > -c \quad\land\quad \upperbnd < c
+  \quad\land\quad\textstyle\sum_{i=1}^k\left(\relu(\coef_j) + \relu(-\coef_j)\right) > 0
+\end{align*}
+The first two conditions ensures that \pnew is \liftN,
+and the last ensures that $\pnew \neq 0$.
+\LP{I feel like since the heuristic doesn't work this just takes up space; maybe we only include one Theorem?}
+% \begin{theorem}
+%   $\Phi$ is satisfiable iff there exists
+%   $\pnew \in \LC_\ZZ(\REqs)$
+%   s.t. $\calcBds_B(\pnew)$ $ \subset  (1-n,n-1)$.
+%   %
+%   Moreover, from a solution to $\Phi$, one can compute \pnew in polynomial time.
+%   \label{thm:lift:ilp:partial_complete}
+% \end{theorem}
+
+One limitation of the above method is that ILP solvers struggle to solve problems with large constants.
+%
+Thus we also propose \PhiAprox where we scale all constants in $\phi$ using \slog, defined as $\slog(c) = \frac{c}{\lvert c\rvert}\log_2(\lvert c\rvert)$.
+%
+While the approximation has no theoretical guarantees, we believe it has potential to work well for cases when the polynomials missed by \HeuristicGB do not have a lot of terms. 
+
+% \begin{proof}
+%   TODO
+% \end{proof}
+\LP{Alex for the approximation I cannot use the new encoding (large coefficients in the matrix) so I am changing this section to use the old encoding. }
+Another limitation of the above approach is that it will repeatedly find the same polynomial. 
+%
+Given a matrix $A = \{\overrightarrow{a}_1, \dots, \overrightarrow{a}_\ell\}$, $\overrightarrow{a_i}$ is a solution to \PhiBoth  and all $\overrightarrow{a_i}$ are \QQ-independent we can modify \PhiBoth to find a $\pnew_{\ell+1}$ that is not a
+ \QQ-linear combination of $A$.
+%
+We compute $H$ as the left null space of $A$ (a matrix in $\QQ^{k \times (\ell - k)}$ entries $h_{j,i}$ and columns that are orthogonal to $A$'s).
+%
+We then normalize $H$ to be a $\ZZ$ matrix by multiplying by greatest denominator of each column, thus preserving independence. 
+
+%
+% Given a set $S = \{\pnew_1, \dots, \pnew_\ell\} \subset \ZZ[X], \ell < k$
+% of polynomials that are already
+% known to be zero in the integers,
+% we can
+% modify $\Phi$ to find a $\pnew_{\ell+1}$ that is not a
+% \QQ-linear combination of $S$.
+% %
+% First, we define a matrix
+% $T \in \QQ^{k \times \ell}$, where each entry $t_{j,i}$ is the coefficient of $m_j$
+% in $\pnew_i$.
+% %
+% If $T$'s columns are \QQ-dependent, then remove the dependent columns.
+% %
+% Then, we compute $U$ as the left null space of $T$
+% (a matrix in $\QQ^{k \times (\ell - k)}$ entries $u_{j,i}$ and columns that are orthogonal to $T$'s).
+% \AO{
+%   We could also use the idea of expanding $T$ into a basis.
+%   I don't know which is more intuitive.
+% }
+% \LP{ to me now the left null space is more intuitive but maybe depends on what goes in the background}
+%
+We introduce integer variables $\mathbf{b}_1, \dots, \mathbf{b}_k$,
+and define $\PhiBoth'$ as follows:
+\begin{align*}
+  \PhiBoth'
+  \triangleq
+  \PhiBoth~&\land~
+  \textstyle\bigwedge_{j=1}^{k}
+    \Big(
+      \coef_j = \textstyle\sum_{i=1}^{\ell} \mathbf{b}_ia_{j,i} + \textstyle\sum_{i=\ell+1}^{k}\mathbf{b}_ih_{j,i}
+    \Big)
+    \\
+       &\land
+  \Big(
+    \textstyle\bigvee_{i=\ell+1}^{k}\mathbf{b}_i \neq 0
+  \Big)
+\end{align*}
+
+% The definition of $\PhiBoth'$ warrants a few remarks.
+% %
+% First, 
+Since $\PhiBoth'$ contains disjunctions, to solve it, we split each disjunct into its own ILP.
+%
+Figure shows how $\phi$ and $\PhiAprox$ fit into our calculus. 
+%
+% Second,
+% since the $B_i$ are real,
+% this technically gives \textit{mixed} ILPs instead of ILPs,
+% but we will ignore this distinction.
+%
+% % Finally, in this construction, we expand the set of monomials $m_j$ to include
+% % those in $S$ as well as \REqs.
+% \AO{
+%   Optionally: add a remark about the connection between this formulation and the
+%   last non-zero condition.
+% }
+% \LP{I think if we add, we should prove maybe a todo post other proofs.}
+% \begin{theorem}
+%   $\Phi'$ is satisfiable iff there exists
+%   $\pnew_{\ell+1} \in \LC_\ZZ(\REqs) \setminus \LC_\QQ(S)$
+%   satisfying $\calcBds_B(\pnew_{\ell+1}) \subset  (1-n,n-1)$.
+%   %
+%   Moreover, from a solution to $\Phi$, one can compute \pnew in polynomial time.
+%   \label{thm:lift:ilp:new:partial_complete}
+% \end{theorem}
+
+% \begin{proof}
+%   TODO
+% \end{proof}
+%
+%We define $\Phi'_i$ iteratively, by setting the excluded set $S_i$ for $\Phi'_i$ as  $S_i=\IntEqs \cup \{\Phi'_1 \hdots \Phi'_{i-1}\}$. 
+%
+% The procedure stops once we reach a $\Phi'_i$ that is unsatisfiable. \LP{I am a bit unsure about the definition of \HeuristicILP, should  $\Phi$ and $\Phi'$ have arguments? }
+% %
+% \begin{align*}
+%     \HeuristicILP(\REqsN, \IntEqs) =  \bigcup_{i=0}^{k}\Phi'_i
+% \end{align*}
+%
+% While Theorems~\ref{thm:lift:gb:partial_complete},
+% \ref{thm:lift:ilp:partial_complete},
+% and \ref{thm:lift:ilp:new:partial_complete}
+% all express a kind of completeness for different lemma lifting procedures,
+% all these notions of completeness are only \textit{partial}.
+%
+None of our heuristics achieve full completeness:
+finding \textit{all} (new) polynomials that are zero in the integers.
+%
+Our GB-based heuristic fails to account for how addition affects polynomial
+liftability,
+and our ILP-based heuristic fails to model interactions between monomials.
+%
+Nevertheless, our experiments (Sec.~\ref{sec:experiments})
+show that these heuristics are useful in practice.
+
+
+%  \begin{theorem} \lp{I don't know if this theorem is provable/my proof of it is sound, need to discuss}
+%      Given $F\subset R[X]$ if the lower bound for all $X_i \in X$ is 0 and $\exists \; p \in <F> \; $ s.t $\mathtt{CalcBds}(p)_B \subseteq (-c,c)$ and p was derived via a chain of single monomial rewrites then $p \in < \{ \mathtt{CalcBds}(g)_B \subseteq (-c,c) \; | \; GB_{c, \sigma}(F) \} >  $
+% \end{theorem}
+
+
+% \begin{proof}
+%     Proof by induction. We can think of $p$ as the end of a chain of polynomials $p_i$ where $p_1 \in F$ and $p_{i+1} = p_i[m_{ik}/m_{ik}]$ where  $m_{ik}$ and  $m_{ij}$ are some polynomials. WLOG assume $\forall \;  i \; m_{ik} - m_{ij} \in F$ \footnote{ $m_{ik} - m_{ij}$ could have come from  single monomial rewrites rewrites itself which does not change the proof but adds an induction on $m_i$}.  WLOG  assume $\mathtt{CalcBds}(p_i)_B > \mathtt{CalcBds}(p_{i+1})_B $. if $\mathtt{CalcBds}(p_{i+1})_B > \mathtt{CalcBds}(p_i)_B$ and $ m_{ik} - m_{ij}$
+
+
+%     \end{proof}
+
+
+
+
+% \begin{corollory}
+%         $\mathtt{CalcBds}(p_i)_B > \mathtt{CalcBds}(p_i)_B $
+% \end{corollory}
+
+
+
+\input{float/calculus/optimizations}
+\subsection{Optional Branching Rules}
+\label{subsec:optimization}
+For cases where our procedure terminates with result \texttt{unknown}, we
+propose two branching rules shown in Figure \ref{fig:opt_rules}.
+
+%
+\branch indicates that a rule has more than one possible conclusion.
+%
+Now that we have introduced branching, we now have derivation trees and  a problem is only \unsat if all the leaves of its
+derivation tree are.
+
+The first rule \RngLift uses range analysis
+to branch on possible overflow amounts.
+%
+The second rule \PrimeSqr branches on the
+value of a variable that can only be 0 or 1;
+it applies only to prime moduli
+because other rings have zero divisors.
+\end{comment}
+
+
+

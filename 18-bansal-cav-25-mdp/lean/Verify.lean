@@ -1,4 +1,0 @@
-import Formalization6BansalCav25Mdp
-
-#print axioms audited_negation_of_public_type
-#print axioms audited_interleave_counterexample

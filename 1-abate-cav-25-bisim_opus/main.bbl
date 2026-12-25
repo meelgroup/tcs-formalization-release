@@ -1,0 +1,222 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{DBLP:conf/cav/AbateDKKP18}
+Abate, A., David, C., Kesseli, P., Kroening, D., Polgreen, E.: Counterexample guided inductive synthesis modulo theories. In: {CAV} {(1)}. Lecture Notes in Computer Science, vol. 10981, pp. 270--288. Springer (2018)
+
+\bibitem{DBLP:conf/birthday/AbateGRS25}
+Abate, A., Giacobbe, M., Roy, D., Schnitzer, Y.: Model checking and strategy synthesis with abstractions and certificates. In: Principles of Verification {(2)}. Lecture Notes in Computer Science, vol. 15261, pp. 360--391. Springer (2024)
+
+\bibitem{DBLP:conf/cav/AbateGS24}
+Abate, A., Giacobbe, M., Schnitzer, Y.: Bisimulation learning. In: {CAV} {(3)}. Lecture Notes in Computer Science, vol. 14683, pp. 161--183. Springer (2024)
+
+\bibitem{DBLP:books/cu/12/AcetoIS12}
+Aceto, L., Ing{\'{o}}lfsd{\'{o}}ttir, A., Srba, J.: The algorithmics of bisimilarity. In: Advanced Topics in Bisimulation and Coinduction, Cambridge tracts in theoretical computer science, vol.~52, pp. 100--172. Cambridge University Press (2012)
+
+\bibitem{DBLP:conf/concur/AlfaroHM01}
+de~Alfaro, L., Henzinger, T.A., Majumdar, R.: Symbolic algorithms for infinite-state games. In: {CONCUR}. Lecture Notes in Computer Science, vol.~2154, pp. 536--550. Springer (2001)
+
+\bibitem{DBLP:conf/fmcad/AlurBJMRSSSTU13}
+Alur, R., Bod{\'{\i}}k, R., Juniwal, G., Martin, M.M.K., Raghothaman, M., Seshia, S.A., Singh, R., Solar{-}Lezama, A., Torlak, E., Udupa, A.: Syntax-guided synthesis. In: {FMCAD}. pp.~1--8. {IEEE} (2013)
+
+\bibitem{DBLP:books/daglib/baierkatoen}
+Baier, C., Katoen, J.: Principles of model checking. {MIT} Press (2008)
+
+\bibitem{DBLP:journals/fac/BalcazarGS92}
+Balc{\'{a}}zar, J.L., Gabarr{\'{o}}, J., Santha, M.: Deciding bisimilarity is {P-Complete}. Formal Aspects Comput.  \textbf{4}(6A),  638--648 (1992)
+
+\bibitem{DBLP:series/faia/BarrettSST21}
+Barrett, C.W., Sebastiani, R., Seshia, S.A., Tinelli, C.: Satisfiability modulo theories. In: Handbook of Satisfiability, Frontiers in Artificial Intelligence and Applications, vol.~336, pp. 1267--1329. {IOS} Press (2021)
+
+\bibitem{DBLP:conf/cav/BeyenePR13}
+Beyene, T.A., Popeea, C., Rybalchenko, A.: Solving existentially quantified horn clauses. In: {CAV}. Lecture Notes in Computer Science, vol.~8044, pp. 869--882. Springer (2013)
+
+\bibitem{DBLP:journals/corr/BeyenePR16}
+Beyene, T.A., Popeea, C., Rybalchenko, A.: Efficient {CTL} verification via horn constraints solving. In: HCVS@ETAPS. {EPTCS}, vol.~219, pp. 1--14 (2016)
+
+\bibitem{DBLP:conf/tacas/Beyer23}
+Beyer, D.: Competition on software verification and witness validation: {SV-COMP} 2023. In: {TACAS} {(2)}. Lecture Notes in Computer Science, vol. 13994, pp. 495--522. Springer (2023)
+
+\bibitem{DBLP:journals/sttt/BeyerHJM07}
+Beyer, D., Henzinger, T.A., Jhala, R., Majumdar, R.: The software model checker blast. Int. J. Softw. Tools Technol. Transf.  \textbf{9}(5-6),  505--525 (2007)
+
+\bibitem{DBLP:conf/cav/BeyerK11}
+Beyer, D., Keremoglu, M.E.: {CPAchecker}: {A} tool for configurable software verification. In: {CAV}. Lecture Notes in Computer Science, vol.~6806. Springer (2011)
+
+\bibitem{DBLP:conf/birthday/BjornerGMR15}
+Bj{\o}rner, N.S., Gurfinkel, A., McMillan, K.L., Rybalchenko, A.: Horn clause solvers for program verification. In: Fields of Logic and Computation {II}. Lecture Notes in Computer Science, vol.~9300, pp. 24--51. Springer (2015)
+
+\bibitem{DBLP:conf/cade/BjornerMR12}
+Bj{\o}rner, N.S., McMillan, K.L., Rybalchenko, A.: Program verification as satisfiability modulo theories. In: SMT@IJCAR. EPiC Series in Computing, vol.~20, pp. 3--11. EasyChair (2012)
+
+\bibitem{DBLP:conf/sas/BjornerMR13}
+Bj{\o}rner, N.S., McMillan, K.L., Rybalchenko, A.: On solving universally quantified horn clauses. In: {SAS}. Lecture Notes in Computer Science, vol.~7935, pp. 105--125. Springer (2013)
+
+\bibitem{DBLP:conf/tacas/BogomolovFGH17}
+Bogomolov, S., Frehse, G., Giacobbe, M., Henzinger, T.A.: Counterexample-guided refinement of template polyhedra. In: {TACAS} {(1)}. Lecture Notes in Computer Science, vol. 10205, pp. 589--606 (2017)
+
+\bibitem{DBLP:conf/cpsweek/BogomolovHS16}
+Bogomolov, S., Herrera, C., Steiner, W.: Verification of fault-tolerant clock synchronization algorithms. In: ARCH@CPSWeek. EPiC Series in Computing, vol.~43, pp. 36--41. EasyChair (2016)
+
+\bibitem{DBLP:conf/cav/BouajjaniFH90}
+Bouajjani, A., Fernandez, J., Halbwachs, N.: Minimal model generation. In: {CAV}. Lecture Notes in Computer Science, vol.~531, pp. 197--203. Springer (1990)
+
+\bibitem{DBLP:conf/vmcai/Bradley11}
+Bradley, A.R.: {SAT}-based model checking without unrolling. In: {VMCAI}. Lecture Notes in Computer Science, vol.~6538, pp. 70--87. Springer (2011)
+
+\bibitem{DBLP:conf/tacas/BrockschmidtCIK16}
+Brockschmidt, M., Cook, B., Ishtiaq, S., Khlaaf, H., Piterman, N.: {T2:} temporal property verification. In: {TACAS}. Lecture Notes in Computer Science, vol.~9636, pp. 387--393. Springer (2016)
+
+\bibitem{DBLP:journals/tcs/BrowneCG88}
+Browne, M.C., Clarke, E.M., Grumberg, O.: Characterizing finite kripke structures in propositional temporal logic. Theor. Comput. Sci.  \textbf{59},  115--131 (1988)
+
+\bibitem{DBLP:journals/iandc/BurchCMDH92}
+Burch, J.R., Clarke, E.M., McMillan, K.L., Dill, D.L., Hwang, L.J.: Symbolic model checking: 10{\^{20}} states and beyond. Inf. Comput.  \textbf{98}(2),  142--170 (1992)
+
+\bibitem{DBLP:conf/atva/CarelliG24}
+Carelli, M., Grumberg, O.: {CTL*} verification and synthesis using existential horn clauses. In: {ATVA} {(2)}. Lecture Notes in Computer Science, vol. 15055, pp. 177--197. Springer (2024)
+
+\bibitem{DBLP:conf/cav/CavadaCDGMMMRT14}
+Cavada, R., Cimatti, A., Dorigatti, M., Griggio, A., Mariotti, A., Micheli, A., Mover, S., Roveri, M., Tonetta, S.: The {nuXmv} symbolic model checker. In: {CAV}. Lecture Notes in Computer Science, vol.~8559, pp. 334--342. Springer (2014)
+
+\bibitem{DBLP:conf/lop/ClarkeE81}
+Clarke, E.M., Emerson, E.A.: Design and synthesis of synchronization skeletons using branching-time temporal logic. In: Logic of Programs. Lecture Notes in Computer Science, vol.~131, pp. 52--71. Springer (1981)
+
+\bibitem{DBLP:conf/cav/ClarkeGJLV00}
+Clarke, E.M., Grumberg, O., Jha, S., Lu, Y., Veith, H.: Counterexample-guided abstraction refinement. In: {CAV}. Lecture Notes in Computer Science, vol.~1855, pp. 154--169. Springer (2000)
+
+\bibitem{DBLP:conf/popl/CookGPRV07}
+Cook, B., Gotsman, A., Podelski, A., Rybalchenko, A., Vardi, M.Y.: Proving that programs eventually do something good. In: {POPL}. pp. 265--276. {ACM} (2007)
+
+\bibitem{DBLP:conf/cav/CookKP15}
+Cook, B., Khlaaf, H., Piterman, N.: On automation of {CTL*} verification for infinite-state systems. In: {CAV} {(1)}. Lecture Notes in Computer Science, vol.~9206, pp. 13--29. Springer (2015)
+
+\bibitem{DBLP:conf/sas/CookPR05}
+Cook, B., Podelski, A., Rybalchenko, A.: Abstraction refinement for termination. In: {SAS}. Lecture Notes in Computer Science, vol.~3672, pp. 87--101. Springer (2005)
+
+\bibitem{DBLP:journals/tcs/Dam94}
+Dam, M.: {CTL*} and {ECTL*} as fragments of the modal mu-calculus. Theor. Comput. Sci.  \textbf{126}(1),  77--96 (1994)
+
+\bibitem{DBLP:journals/jacm/NicolaV95}
+{De Nicola}, R., Vaandrager, F.W.: Three logics for branching bisimulation. J. {ACM}  \textbf{42}(2),  458--487 (1995)
+
+\bibitem{DBLP:journals/sttt/DijkP18}
+van Dijk, T., van~de Pol, J.: Multi-core symbolic bisimulation minimisation. Int. J. Softw. Tools Technol. Transf.  \textbf{20}(2),  157--177 (2018)
+
+\bibitem{DBLP:conf/popl/EmersonH83}
+Emerson, E.A., Halpern, J.Y.: {"Sometimes" and "Not Never"} revisited: On branching versus linear time. In: {POPL}. pp. 127--140. {ACM} Press (1983)
+
+\bibitem{tacas14:kojak}
+Ermis, E., Nutz, A., Dietsch, D., Hoenicke, J., Podelski, A.: Ultimate kojak - (competition contribution). In: {TACAS}. Lecture Notes in Computer Science, vol.~8413, pp. 421--423. Springer (2014)
+
+\bibitem{DBLP:conf/concur/FernandezM91}
+Fernandez, J., Mounier, L.: A tool set for deciding behavioral equivalences. In: {CONCUR}. Lecture Notes in Computer Science, vol.~527, pp. 23--42. Springer (1991)
+
+\bibitem{DBLP:conf/cav/GarciaContrerasKSG23}
+Garcia{-}Contreras, I., K., H.G.V., Shoham, S., Gurfinkel, A.: Fast approximations of quantifier elimination. In: {CAV} {(2)}. Lecture Notes in Computer Science, vol. 13965, pp. 64--86. Springer (2023)
+
+\bibitem{DBLP:journals/jacm/GlabbeekW96}
+van Glabbeek, R.J., Weijland, W.P.: Branching time and abstraction in bisimulation semantics. J. {ACM}  \textbf{43}(3),  555--600 (1996)
+
+\bibitem{DBLP:conf/cav/GrafS97}
+Graf, S., Sa{\"{\i}}di, H.: Construction of abstract state graphs with {PVS}. In: {CAV}. Lecture Notes in Computer Science, vol.~1254, pp. 72--83. Springer (1997)
+
+\bibitem{DBLP:journals/tocl/GrooteJKW17}
+Groote, J.F., Jansen, D.N., Keiren, J.J.A., Wijs, A.: An {$O(m\log n)$} algorithm for computing stuttering equivalence and branching bisimulation. {ACM} Trans. Comput. Log.  \textbf{18}(2),  13:1--13:34 (2017)
+
+\bibitem{DBLP:conf/icalp/GrooteV90}
+Groote, J.F., Vaandrager, F.W.: An efficient algorithm for branching bisimulation and stuttering equivalence. In: {ICALP}. Lecture Notes in Computer Science, vol.~443, pp. 626--638. Springer (1990)
+
+\bibitem{DBLP:conf/cav/Gurfinkel22}
+Gurfinkel, A.: Program verification with constrained horn clauses (invited paper). In: {CAV} {(1)}. Lecture Notes in Computer Science, vol. 13371, pp. 19--29. Springer (2022)
+
+\bibitem{DBLP:conf/tacas/HeizmannBDFHKNSSP23}
+Heizmann, M., Barth, M., Dietsch, D., Fichtner, L., Hoenicke, J., Klumpp, D., Naouar, M., Schindler, T., Sch{\"{u}}ssele, F., Podelski, A.: Ultimate automizer and the commuhash normal form - (competition contribution). In: {TACAS} {(2)}. Lecture Notes in Computer Science, vol. 13994, pp. 577--581. Springer (2023)
+
+\bibitem{DBLP:journals/jacm/HennessyM85}
+Hennessy, M., Milner, R.: Algebraic laws for nondeterminism and concurrency. J. {ACM}  \textbf{32}(1),  137--161 (1985)
+
+\bibitem{DBLP:conf/popl/HenzingerJMM04}
+Henzinger, T.A., Jhala, R., Majumdar, R., McMillan, K.L.: Abstractions from proofs. In: {POPL}. pp. 232--244. {ACM} (2004)
+
+\bibitem{DBLP:conf/popl/HenzingerJMS02}
+Henzinger, T.A., Jhala, R., Majumdar, R., Sutre, G.: Lazy abstraction. In: {POPL}. pp. 58--70. {ACM} (2002)
+
+\bibitem{HOPCROFT1971189}
+Hopcroft, J.: An ${n \log n}$ algorithm for minimizing states in a finite automaton. In: Kohavi, Z., Paz, A. (eds.) Theory of Machines and Computations, pp. 189--196. Academic Press (1971)
+
+\bibitem{DBLP:journals/corr/abs-1909-10824}
+Jansen, D.N., Groote, J.F., Keiren, J.J.A., Wijs, A.: A simpler {$O(m \log n)$} algorithm for branching bisimilarity on labelled transition systems. CoRR  \textbf{abs/1909.10824} (2019)
+
+\bibitem{DBLP:conf/cav/KahsaiRSS16}
+Kahsai, T., R{\"{u}}mmer, P., Sanchez, H., Sch{\"{a}}f, M.: Jayhorn: {A} framework for verifying java programs. In: {CAV} {(1)}. Lecture Notes in Computer Science, vol.~9779, pp. 352--358. Springer (2016)
+
+\bibitem{DBLP:journals/iandc/KanellakisS90}
+Kanellakis, P.C., Smolka, S.A.: {CCS} expressions, finite state processes, and three problems of equivalence. Inf. Comput.  \textbf{86}(1),  43--68 (1990)
+
+\bibitem{DBLP:journals/tcs/KestenP05}
+Kesten, Y., Pnueli, A.: A compositional approach to {CTL*} verification. Theor. Comput. Sci.  \textbf{331}(2-3),  397--428 (2005)
+
+\bibitem{DBLP:conf/icalp/Kozen82}
+Kozen, D.: Results on the propositional {\(\mathrm{\mu}\)}-calculus. In: {ICALP}. Lecture Notes in Computer Science, vol.~140, pp. 348--359. Springer (1982)
+
+\bibitem{DBLP:series/txtcs/KroeningS16}
+Kroening, D., Strichman, O.: Decision Procedures - An Algorithmic Point of View, Second Edition. Texts in Theoretical Computer Science. An {EATCS} Series, Springer (2016)
+
+\bibitem{DBLP:conf/ifip/Lamport83}
+Lamport, L.: What good is temporal logic? In: {IFIP} Congress. pp. 657--668. North-Holland/IFIP (1983)
+
+\bibitem{DBLP:conf/podc/LamportM84}
+Lamport, L., Melliar{-}Smith, P.M.: Byzantine clock synchronization. In: {PODC}. pp. 68--74. {ACM} (1984)
+
+\bibitem{DBLP:conf/stoc/LeeY92}
+Lee, D., Yannakakis, M.: Online minimization of transition systems (extended abstract). In: {STOC}. pp. 264--274. {ACM} (1992)
+
+\bibitem{DBLP:conf/cav/LeeR94}
+Lee, I., Rajasekaran, S.: A parallel algorithm for relational coarsest partition problems and its implementation. In: {CAV}. Lecture Notes in Computer Science, vol.~818, pp. 404--414. Springer (1994)
+
+\bibitem{DBLP:conf/cav/ManoliosNS99}
+Manolios, P., Namjoshi, K.S., Summers, R.: Linking theorem proving and model-checking with well-founded bisimulation. In: {CAV}. Lecture Notes in Computer Science, vol.~1633, pp. 369--379. Springer (1999)
+
+\bibitem{DBLP:conf/facs2/0001GHHW21}
+Martens, J., Groote, J.F., van~den Haak, L.B., Hijma, P., Wijs, A.: A linear parallel algorithm to compute bisimulation and relational coarsest partitions. In: {FACS}. Lecture Notes in Computer Science, vol. 13077, pp. 115--133. Springer (2021)
+
+\bibitem{DBLP:conf/cav/McMillan06}
+McMillan, K.L.: Lazy abstraction with interpolants. In: {CAV}. Lecture Notes in Computer Science, vol.~4144, pp. 123--136. Springer (2006)
+
+\bibitem{DBLP:books/sp/Milner80}
+Milner, R.: A Calculus of Communicating Systems, Lecture Notes in Computer Science, vol.~92. Springer (1980)
+
+\bibitem{DBLP:conf/tacas/MouraB08}
+de~Moura, L.M., Bj{\o}rner, N.S.: {Z3:} an efficient {SMT} solver. In: {TACAS}. Lecture Notes in Computer Science, vol.~4963, pp. 337--340. Springer (2008)
+
+\bibitem{DBLP:conf/rp/MummeC11}
+Mumme, M., Ciardo, G.: A fully symbolic bisimulation algorithm. In: {RP}. Lecture Notes in Computer Science, vol.~6945, pp. 218--230. Springer (2011)
+
+\bibitem{DBLP:conf/fsttcs/Namjoshi97}
+Namjoshi, K.S.: A simple characterization of stuttering bisimulation. In: {FSTTCS}. Lecture Notes in Computer Science, vol.~1346, pp. 284--296. Springer (1997)
+
+\bibitem{DBLP:journals/tcs/NiwinskiW96}
+Niwinski, D., Walukiewicz, I.: Games for the mu-calculus. Theor. Comput. Sci.  \textbf{163}(1{\&}2),  99--116 (1996)
+
+\bibitem{DBLP:journals/siamcomp/PaigeT87}
+Paige, R., Tarjan, R.E.: Three partition refinement algorithms. {SIAM} J. Comput.  \textbf{16}(6),  973--989 (1987)
+
+\bibitem{DBLP:conf/focs/Pnueli77}
+Pnueli, A.: The temporal logic of programs. In: {FOCS}. pp. 46--57. {IEEE} Computer Society (1977)
+
+\bibitem{DBLP:conf/cav/PrabhakarS16}
+Prabhakar, P., Soto, M.G.: Counterexample guided abstraction refinement for stability analysis. In: {CAV} {(1)}. Lecture Notes in Computer Science, vol.~9779, pp. 495--512. Springer (2016)
+
+\bibitem{DBLP:conf/pldi/SFMD21}
+S, S.P., Fedyukovich, G., Madhukar, K., D'Souza, D.: Specification synthesis with constrained horn clauses. In: {PLDI}. pp. 1203--1217. {ACM} (2021)
+
+\bibitem{DBLP:conf/asplos/Solar-LezamaTBSS06}
+Solar{-}Lezama, A., Tancau, L., Bod{\'{\i}}k, R., Seshia, S.A., Saraswat, V.A.: Combinatorial sketching for finite programs. In: {ASPLOS}. pp. 404--415. {ACM} (2006)
+
+\bibitem{theta-fmcad2017}
+T\'oth, T., Hajdu, A., V\"or\"os, A., Micskei, Z., Majzik, I.: Theta: a framework for abstraction refinement-based model checking. In: {FMCAD}. pp. 176--179 (2017)
+
+\end{thebibliography}

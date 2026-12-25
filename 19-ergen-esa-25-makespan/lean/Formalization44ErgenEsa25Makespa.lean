@@ -1,1 +1,0 @@
-import Formalization44ErgenEsa25Makespa.Model.Theorem

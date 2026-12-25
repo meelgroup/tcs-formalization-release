@@ -1,6 +1,0 @@
-import Formalization69BohnIcalp25Automa
-
-#print axioms Formalization69BohnIcalp25Automa.audited_ordinary_saturation
-#print axioms audited_paper_witness_failure
-#print axioms audited_saturation_refutation
-#print axioms Formalization69BohnIcalp25Automa.Analysis.full_witness_with_prior_false

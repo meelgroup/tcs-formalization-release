@@ -1,0 +1,20 @@
+'Formalization20KonradEsa26Matchi.alt_is_one_sub_eps_approximation' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+Formalization20KonradEsa26Matchi.alt_is_one_sub_eps_approximation.{u_1, u_2}
+  (hprior : Formalization20KonradEsa26Matchi.Prior) {A : Type u_1} {B : Type u_2} [DecidableEq A] [DecidableEq B]
+  (E : Finset (A × B)) (ε : ℝ) (hε : 0 < ε)
+  (sel : ℕ → Formalization20KonradEsa26Matchi.ALTState A B → Finset (A × B) → Finset (A × B))
+  (hsel :
+    ∀ (r : ℕ) (s : Formalization20KonradEsa26Matchi.ALTState A B) (H : Finset (A × B)),
+      Formalization20KonradEsa26Matchi.IsMaximalMatching H (sel r s H)) :
+  Formalization20KonradEsa26Matchi.IsMatching E
+      (Formalization20KonradEsa26Matchi.Program.altRun E sel (Formalization20KonradEsa26Matchi.roundBudget ε)) ∧
+    ∀ (M' : Finset (A × B)),
+      Formalization20KonradEsa26Matchi.IsMatching E M' →
+        (1 - ε) * ↑M'.card ≤
+          ↑(Formalization20KonradEsa26Matchi.Program.altRun E sel (Formalization20KonradEsa26Matchi.roundBudget ε)).card
+
+'Formalization20KonradEsa26Matchi.Analysis.exists_maximal_selector' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

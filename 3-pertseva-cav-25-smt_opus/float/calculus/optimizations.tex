@@ -1,0 +1,34 @@
+\begin{figure}[t]
+ \begin{center}
+ \def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{$ \dbk{e} \in I_{n}(\dbk{\REqsN})$}
+  \AxiomC{$n \neq \infty$}
+  \alwaysNoLine
+  \def\extraVskip{2pt}
+  \BinaryInfC{$\CalcBds(B,e) \not\subseteq [1-n,n-1]$ {\hskip .03in} $\CalcBds(B,e) \subseteq [1-2n, 2n-1]$ }
+  \def\extraVskip{2pt}
+  \UnaryInfC{ $ \dbk{e-n} \notin I_{\infty}(\dbk{\IntEqs})$ {\hskip .03in} $ \dbk{e} \notin I_{\infty}(\dbk{\IntEqs}) $ {\hskip .03in} $ \dbk{e+n} \notin I_{\infty}(\dbk{\IntEqs})$}
+  % \def\extraVskip{2pt}
+  % \alwaysNoLine
+  %  \UnaryInfC{$\CalcBds(B,e) \not\subseteq [1-n,n-1]$ {\hskip .03in} $\CalcBds(B,e) \subseteq [2-2n, 2n-2]$ }
+\LeftLabel{\RngLift}
+\alwaysSingleLine
+\UnaryInfC{$\IntEqs := \IntEqs, e - n \branch \IntEqs := \IntEqs, e \branch \IntEqs := \IntEqs, e+n$}
+  \DisplayProof
+\end{center}
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+  \AxiomC{$ \dbk{e}  \in I_{n}(\dbk{\REqsN})$}
+  \AxiomC{$ e = s^2 -s$}
+   \alwaysNoLine
+  \def\extraVskip{2pt}
+  \BinaryInfC{ $n \neq \infty$ {\hskip .03in} \texttt{IsPrime}($n$)  {\hskip .03in} $ \dbk{s} \notin I_{n}(\dbk{\REqsN})$ {\hskip .03in} $\dbk{s-1} \notin I_{n}(\dbk{\REqsN}) $ }
+  \LeftLabel{\PrimeSqr}
+  \alwaysSingleLine
+  \UnaryInfC{ $\REqsN := \REqsN, s \branch \REqsN := \REqsN, s-1$}
+  \DisplayProof
+\end{center}
+\caption{Branching rules: $e$ and $s$ are expressions.}
+\label{fig:opt_rules}
+\end{figure}
+

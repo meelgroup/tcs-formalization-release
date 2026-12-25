@@ -1,0 +1,15 @@
+\begin{figure}[t]
+\begin{center}
+\def\defaultHypSeparation{\hskip .01in}
+ \AxiomC{$p \in \WeightedGB(\REqsN)$}
+ \AxiomC{ $q \in \{p, \inv(p)\}$} {\hskip 0.5em}
+ \AxiomC{$\liftN(q,B)$} {\hskip 0.5em}
+ \AxiomC{$ q  \notin I_{\Int}(\IntEqs) $}
+ \LeftLabel{\HeuristicGB}
+ \alwaysSingleLine
+ \QuaternaryInfC{$\IntEqs := \IntEqs, q$ }
+ \DisplayProof
+ \end{center}
+\caption{Refined rule for lifting based on \WeightedGB, replacing \LiftEq.}
+\label{fig:liftEqH}
+\end{figure}

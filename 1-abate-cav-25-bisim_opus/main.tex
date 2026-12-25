@@ -1,0 +1,323 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage[T1]{fontenc}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{ wasysym }
+\usepackage[colorlinks=true, allcolors=blue]{hyperref}
+\renewcommand\UrlFont{\color{blue}\rmfamily}
+\usepackage{siunitx}
+\usepackage{listings}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\usepackage{pifont}
+\newcommand{\cmark}{\ding{51}}%
+\newcommand{\xmark}{\ding{55}}%
+\usepackage{stmaryrd}
+\usepackage{orcidlink}
+\usepackage{mathtools}
+\usepackage{subcaption}
+\usepackage{cite}
+%\usepackage{listings} 
+\usepackage[frozencache,cachedir=.]{minted}
+\usepackage{inconsolata} 
+\usepackage[colorinlistoftodos]{todonotes}
+\usepackage{tikz, tikz-cd}
+\usepackage{booktabs, siunitx, multirow, caption, array}
+\usepackage{longtable}
+\sisetup{separate-uncertainty}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{N}{>{\centering\arraybackslash}m{2.2cm}}
+\newcolumntype{M}{>{\centering\arraybackslash}m{1.8cm}}
+
+\usetikzlibrary{automata, arrows.meta, positioning, calc, decorations.pathreplacing, backgrounds, matrix, arrows, patterns, patterns.meta}
+
+\def\scatterplotheight{2.8cm}
+
+
+\usetikzlibrary{
+  automata,
+  positioning,
+  decorations.pathmorphing,
+  calc,
+  shadings, 
+ fadings,
+  decorations.markings
+}
+
+\pgfdeclarehorizontalshading{linefade}{6cm}{%
+  color(0cm)=(black);
+  color(2cm)=(black);
+  color(3.2cm)=(black);
+  color(3.5cm)=(black);
+  color(3.8cm)=(white);
+  color(6cm)=(white)
+}
+
+\pgfdeclarehorizontalshading{arrowfade}{2cm}{%
+  color(0cm)=(black);
+  color(0.7cm)=(black);
+  color(0.8cm)=(white);
+  color(2cm)=(white)
+}
+
+
+\usetikzlibrary{decorations,decorations.markings} 
+\pgfkeys{/tikz/.cd,
+    contour distance/.store in=\ContourDistance,
+    contour distance=-10pt, 
+    contour step/.store in=\ContourStep,
+    contour step=1pt,
+}
+
+\pgfdeclaredecoration{closed contour}{initial}
+{% 
+\state{initial}[width=\ContourStep,next state=cont] {
+    \pgfmoveto{\pgfpoint{\ContourStep}{\ContourDistance}}
+    \pgfcoordinate{first}{\pgfpoint{\ContourStep}{\ContourDistance}}
+    \pgfpathlineto{\pgfpoint{0.3\pgflinewidth}{\ContourDistance}}
+    \pgfcoordinate{lastup}{\pgfpoint{1pt}{\ContourDistance}}
+    \xdef\marmotarrowstart{0}
+  }
+  \state{cont}[width=\ContourStep]{
+     \pgfmoveto{\pgfpointanchor{lastup}{center}}
+     \pgfpathlineto{\pgfpoint{\ContourStep}{\ContourDistance}}
+     \pgfcoordinate{lastup}{\pgfpoint{\ContourStep}{\ContourDistance}}
+  }
+  \state{final}[width=\ContourStep]
+  { 
+    \pgfmoveto{\pgfpointanchor{lastup}{center}}
+    \pgfpathlineto{\pgfpointanchor{first}{center}}
+  }
+}
+
+
+\newcommand{\ys}[1]{\todo[color=blue!20]{\footnotesize{\textbf{YS:} #1}}}
+\newcommand{\mg}[1]{\todo[color=red!20]{\footnotesize{\textbf{MG:} #1}}}
+\newcommand{\aab}[1]{\todo[color=orange!20]{\footnotesize{\textbf{AA:} #1}}}
+
+\newcommand{\paths}[1]{\text{Paths}(#1)}
+
+\DeclareMathOperator{\suc}{succ}
+
+\makeatletter
+\newsavebox{\@brx}
+\newcommand{\llangle}[1][]{\savebox{\@brx}{\(\m@th{#1\langle}\)}%
+  \mathopen{\copy\@brx\mkern2mu\kern-0.9\wd\@brx\usebox{\@brx}}}
+\newcommand{\rrangle}[1][]{\savebox{\@brx}{\(\m@th{#1\rangle}\)}%
+  \mathclose{\copy\@brx\mkern2mu\kern-0.9\wd\@brx\usebox{\@brx}}}
+
+  \newcommand{\nxt}{\bigcirc}
+    \newcommand{\until}{\, U \,}
+
+  \newcommand{\ltl}[0]{\text{LTL}}
+  \newcommand{\ltln}[0]{\text{LTL}_{\setminus \nxt }}
+  \newcommand{\ctln}[0]{\text{CTL}^{*}_{\setminus \nxt }}
+  \newcommand{\ctlnn}[0]{\text{CTL}_{\setminus \nxt }}
+\newcommand{\ctls}[0]{\text{CTL}^{*}}
+
+  \definecolor{lpurple}{RGB}{251,181,255}
+  \definecolor{lred}{RGB}{255,170,170}
+  \definecolor{lcyan}{RGB}{223,255,252}
+  \definecolor{black_opac}{RGB}{0,0,0}
+  \tikzset{%
+  prefix node name/.code={%
+    \tikzset{%
+      name/.code={\edef\tikz@fig@name{#1 ##1}}
+    }%
+  }%
+}
+
+
+\definecolor{lightred}{RGB}{241, 225, 222}
+\definecolor{color1}{rgb}{0.1,0.498039215686275,0.9549019607843137}
+\definecolor{alizarin}{rgb}{0.82, 0.1, 0.26}
+\definecolor{antiquewhite}{rgb}{0.98, 0.92, 0.84}
+\definecolor{azure}{rgb}{0.94, 1.0, 1.0}
+\definecolor{offwhite}{rgb}{0.98, 0.95, 0.95}
+\definecolor{pigment}{rgb}{0.2, 0.2, 0.6}
+
+
+% Transition System notation
+\newcommand{\stsp}[0]{S}
+\newcommand{\init}[0]{I}
+\newcommand{\trans}[0]{\rightarrow}
+\newcommand{\obs}[1]{\llangle #1 \rrangle}
+
+\newcommand{\quot}[0]{\mathcal{M}\hspace{-0.2pt}/\hspace{-0.2pt}_{\simeq}}
+\newcommand{\qstsp}[0]{S\hspace{-1pt}/\hspace{-1pt}_{\simeq}}
+\newcommand{\qinit}[0]{I\hspace{-1pt}/\hspace{-1pt}_{\simeq}}
+\newcommand{\qtrans}[0]{\rightarrow\hspace{-3.5pt}/\hspace{-1.5pt}_\simeq\hspace{1pt}}
+\newcommand{\qobs}[1]{\llangle #1 \rrangle\hspace{-1pt}/_\simeq}
+
+
+% Uncomment for long version with appx
+\def\techreport{}
+
+
+\begin{document}
+%
+\title{Branching Bisimulation Learning}
+%
+\titlerunning{Branching Bisimulation Learning}
+
+\author{Alessandro Abate\inst{1}
+%\orcidID{0000-0002-5627-9093} 
+\and
+Mirco Giacobbe\inst{2}
+%\orcidID{0000-0001-8180-0904}
+\and\\
+Christian Micheletti\inst{3}
+%\orcidID{0009-0007-6255-6468}
+\and
+Yannik Schnitzer\inst{1}
+%\orcidID{0000-0001-7406-3440}
+}
+%
+\authorrunning{A. Abate et al.}
+% First names are abbreviated in the running head.
+% If there are more than two authors, 'et al.' is used.
+%
+\institute{University of Oxford, Oxford, UK \\
+\email{\{alessandro.abate,yannik.schnitzer\}@cs.ox.ac.uk}\\
+ \and
+University of Birmingham, Birmingham, UK \\
+\email{m.giacobbe@bham.ac.uk} \and
+University of Padua, Padua, Italy\\
+\email{christian.micheletti@studenti.unipd.it}
+}
+
+%
+\maketitle              
+%
+\begin{abstract}
+We introduce a bisimulation learning algorithm for non-de\-ter\-mi\-nis\-tic transition systems. 
+We generalise bisimulation learning to systems with bounded branching and extend its applicability to model checking branching-time temporal logic,
+while previously it was limited to deterministic systems and model checking linear-time properties. 
+Our method computes a finite stutter-insensitive bisimulation quotient of the system under analysis, represented as a decision tree. 
+We adapt the proof rule for well-founded bisimulations to an iterative procedure that trains candidate decision trees from sample transitions of the system, and checks their validity over the entire transition relation using SMT solving. 
+This results in a new technology for model checking CTL* without the next-time operator. 
+Our technique is sound, entirely automated, and yields abstractions that are succinct and effective for formal verification and system diagnostics.   
+We demonstrate the efficacy of our method on diverse benchmarks comprising concurrent software, communication protocols and robotic scenarios. 
+Our method performs comparably to mature tools in the special case of LTL model checking, and outperforms the state of the art 
+in CTL and CTL* model checking for systems with very large and countably infinite state space.
+\keywords{Data-driven Verification \and Abstraction \and Non-deterministic Systems \and Stutter-insensitive Bisimulations \and CTL* Model Checking}
+\end{abstract}
+%
+%
+%
+\section{Introduction}
+Bisimulation establishes equivalence between transition systems, ensuring they exhibit identical observable behaviour across all possible computation trees. It captures not only the linear traces of system interactions but also the branching structure of their potential evolutions, making it a powerful characterisation for the abstraction of systems. 
+This enables the efficient analysis of complex concrete systems by reducing them to simpler abstract systems 
+that capture the behaviour that is essential for model checking a formal specification.
+When the concrete system and its abstract counterpart are in a bisimulation relation, their observable branching behaviour is indistinguishable. As a result, model checking linear- and branching-time temporal logic yield the same result on the abstract and the concrete system, even in the presence of non-determinism.
+
+Algorithms for computing bisimulations have been developed extensively for systems with finite state spaces. The Paige-Tarjan algorithm for partition refinement laid the foundations for the automated constructions of bisimulation relations and their respective quotients~\cite{DBLP:journals/siamcomp/PaigeT87}. Partition refinement is the state of the art for this purpose, and has lent itself to extension towards on-the-fly quotient construction and symbolic as well as parallel implementations~\cite{DBLP:conf/stoc/LeeY92,DBLP:conf/cav/BouajjaniFH90,DBLP:conf/cav/LeeR94,DBLP:journals/sttt/DijkP18,DBLP:conf/facs2/0001GHHW21}. 
+These produce the coarsest bisimulation quotient, namely the most succinct representation possible of a bisimulation. Yet, this  
+can be prohibitively expensive to compute for systems with large state spaces and complex arithmetic pathways, both when using explicit-state and symbolic algorithms. Consequently, model-checking techniques based on the partition refinement algorithm are typically restricted to systems with smaller state spaces and simpler transition logic.
+
+Counterexample-guided abstraction refinement (CEGAR) has enabled the incremental construction 
+of abstract systems using satisfiability modulo theory (SMT) solvers, benefitting from their ability to reason effectively 
+over arithmetic constraints~\cite{DBLP:conf/cav/ClarkeGJLV00,DBLP:series/faia/BarrettSST21}. Modern software, hardware and cyber-physical systems are rich in arithmetic operations and have often very large state spaces. As a result, significant progress in software model checking and the verification of cyber-physical systems has been driven by advancements in CEGAR~\cite{DBLP:conf/popl/HenzingerJMS02,DBLP:journals/sttt/BeyerHJM07,DBLP:conf/cav/BeyerK11,tacas14:kojak,theta-fmcad2017,DBLP:conf/cav/KahsaiRSS16}, 
+specifically designed to compute simulation quotients to prove safety properties~\cite{DBLP:conf/cav/GrafS97}. 
+However, for model checking liveness properties and linear-time logic, CEGAR requires non-trivial adaptation~\cite{DBLP:conf/sas/CookPR05,DBLP:conf/popl/CookGPRV07,DBLP:conf/cav/PrabhakarS16}, 
+and branching-time logic is entirely out of scope for simulation quotients.
+
+Bisimulation learning has introduced an incremental approach to computing bisimulation quotients~\cite{DBLP:conf/cav/AbateGS24}, where 
+information about the system is learned from counterexample models---as happens in counterexample-guided inductive synthesis (CEGIS)~\cite{DBLP:conf/asplos/Solar-LezamaTBSS06}---as opposed to counterexample proofs---as happens in CEGAR~\cite{DBLP:conf/popl/HenzingerJMM04,DBLP:conf/cav/McMillan06}. 
+Bisimulation learning relies on a parameterised representation of a quotient, such as a decision tree, 
+and trains its parameters to {\em fit} a bisimulation quotient over sampled transitions of the system. 
+Then, an adversarial component, such as an SMT solver, is used to check whether the quotient satisfies the bisimulation property 
+across the entire state space and, upon a negative answer, propose counterexample transitions for further re-training of the quotient parameters. 
+While in principle bisimulation relations preserve branching-time logic and support non-determinism, %up until today 
+bisimulation learning was limited to deterministic systems and linear-time logic specifications~\cite{DBLP:conf/cav/AbateGS24,DBLP:conf/birthday/AbateGRS25}. 
+
+We introduce a new, generalised bisimulation learning algorithm. 
+Our result builds upon the proof rule for well-founded bisimulation~\cite{DBLP:conf/fsttcs/Namjoshi97}, 
+which we specialise to systems  with bounded branching and 
+integrate it within a bisimulation learning algorithm for non-deterministic systems.
+While well-founded bisimulations were originally developed for interactive theorem proving, 
+our result enables their fully automated construction.
+We represent finite stutter-insensitive bisimulation quotients 
+of non-deterministic systems, and enable the effective abstraction of systems with very large or countably infinite state space. 
+
+Stutter-insensitive bisimulations are indistinguishable to an external observer that cannot track intermediate
+transitions lacking an observable state change in a system. 
+It is a standard result that stutter-insensitive bisimulation is an abstract semantics 
+for $\ctln$---the branching-time logic $\ctls$ without the next-time operator~\cite{DBLP:journals/jacm/NicolaV95}. 
+In other words, when the abstract system corresponds to a stutter-insensitive bisimulation quotient and distinguishes at least the atomic 
+propositions of the $\ctln$ formula $\phi$,
+then the answers to model checking $\phi$ on the abstract system and the concrete system agree. 
+
+We demonstrate the efficacy of our method on a standard set of benchmarks for the formal verification of finite and 
+infinite state systems against linear-time and branching-time temporal logic. 
+We compare the runtime performance of our prototype with mature tools for the termination analysis of 
+software (CPAChecker and Ultimate), LTL and CTL model checking finite-state systems (nuXmv), 
+LTL model checking infinite-state systems (nuXmv and UltimateLTL), and 
+CTL* model checking infinite-state systems (T2). 
+Our method performs comparably to mature tools for termination analysis, finite-state model checking, 
+and LTL model checking infinite-state systems, while yielding 
+superior results in branching-time model checking infinite-state systems. 
+Overall, our technology addresses the general CTL* model checking problem for infinite-state systems,
+performs comparably to specialised tools for linear-time properties, 
+and establishes a new state of the art in branching-time model checking. 
+
+Our contribution is threefold. 
+First, we generalise bisimulation learning to non-de\-ter\-mi\-nis\-tic transition systems, 
+leveraging the proof rule for well-founded bisimulations which we fully automate.  
+Second, we introduce a new model checking algorithm for infinite-state systems against CTL* without the next-time operator.
+Third, we demonstrate the efficacy of our general approach on standard benchmarks which not only compares favourably 
+with the state of the art but also provides more informative results. 
+Our method produces succinct stutter-insensitive bisimulation quotients of the system under analysis. In conjunction with a fix-point based model checking algorithm, this yields the exact initial conditions for which the concrete system satisfies a given specification. 
+
+\section{Model Checking}
+\label{sec:modelchecking}
+\input{text/prelims}
+
+\section{Well-founded Bisimulations with Bounded Branching}
+\input{text/ndbl}
+
+\section{Experimental Evaluation}
+\label{sec:experiments}
+\input{text/experiments}
+
+\section{Related Work} 
+\input{text/related_work}
+
+\section{Conclusion}
+\label{sec:concl}
+
+We have presented a generalised branching bisimulation learning algorithm for non-deterministic systems with bounded branching, and 
+enabled effective model checking of finite- and infinite-state systems against $\ctln$ specifications. 
+Our lightweight approach implements the proof rule for well-founded bisimulations within a 
+counterexample-guided inductive synthesis loop, which performs comparably to mature tools for the special case of linear-time properties and 
+establishes a new state of the art for branching-time properties. 
+Our method produces stutter-insensitive bisimulations of the system under analysis for proving branching- and linear-time temporal properties as well as providing genuine abstract counterexamples or the exact initial conditions for which the property is satisfied. 
+Our contribution provides the groundwork for the development of efficient model checkers that integrate bisimulation learning as a technique to reduce non-deterministic systems with very large or infinite state spaces to equivalent systems with finite and succinct state space. 
+
+\subsubsection*{\ackname}
+This work was funded in part by the Advanced Research + Invention Agency (ARIA) under the Safeguarded AI programme. 
+
+\subsubsection*{\discintname}
+The authors have no competing interests to declare that are relevant to the content of this article.
+
+% ---- Bibliography ----
+%
+% BibTeX users should specify bibliography style 'splncs04'.
+% References will then be sorted and formatted in the correct style.
+%
+\bibliographystyle{splncs04}
+\bibliography{main}
+%
+\ifthenelse{\isundefined{\techreport}}{
+}{
+\appendix
+\section{Detailed Experimental Evaluation}
+\label{app:exp}
+\input{text/appendix}
+}
+\end{document}
+

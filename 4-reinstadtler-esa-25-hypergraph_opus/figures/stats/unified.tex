@@ -1,0 +1,65 @@
+\begin{table}[h]
+  \caption{Statistics for the  $L_{HG}$ data set collected by Gottesbüren et al.~\cite{DBLP:journals/corr/abs-2303-17679}.
+ The SPM hypergraphs are generated from %
+ sparse matrices from the Suite Sparse %
+ Collection~\cite{sparsecollection}.
+  The hypergraphs SAT14~\cite{satbenchmark} are constructed from satisfiability clauses, and 
+the DAC instances  \cite{dacset} are routability hypergraphs.
+  }
+  \label{tab:stats}
+    {
+    \centering
+    \begin{tabular}{lr SSS[scientific-notation = true,round-mode = figures,
+round-precision = 2,
+table-format=1.1e1
+]S[scientific-notation = true,round-mode = figures,
+round-precision = 2,
+table-format=1.1e1
+]S[scientific-notation = true,round-mode = figures,
+round-precision = 2,
+table-format=1.1e1
+]S[scientific-notation = true,round-mode = figures,
+round-precision = 2,
+table-format=1.1e1
+]S[scientific-notation = true,round-mode = figures,
+round-precision = 2,
+table-format=1.1e1
+]S[scientific-notation = true,round-mode = figures,
+round-precision = 2,
+table-format=1.1e1
+]
+    }\toprule
+      & &\multicolumn{2}{c}{Avg. Edge Size}&\multicolumn{2}{c}{$m$}&\multicolumn{1}{c}{Edge Size}&\multicolumn{1}{c}{Node Degree}&\multicolumn{2}{c}{$n$}\\
+      \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-7}\cmidrule(lr){8-8}\cmidrule(lr){9-10}
+    $L_{HG}$&\# & $\max$&$\mathrm{avg}$& $\max$&$\mathrm{avg}$& $\max$& $\max$& $\max$&$\mathrm{avg}$
+      \\\midrule 
+      SPM &42&140.33& 38.14& 139353211 &8958822.46&2312481&2312476&139353211&9333539.19\\
+  DAC2012&10&3.69 &3.41&1340418&912788&511685&2245&1360217&924053.70\\
+  SAT14&42&185.79& 12.64&53616734&14757166.07&1777221&1777221&53616734&10962158.45
+  \\\bottomrule
+  \end{tabular}}
+  \end{table}
+  \newcommand{\justprint}[1]{\num{#1}}
+  \begin{table}[h]
+  \caption{
+  Social instances from \cite{Benson-2018-simplicial} and own processing (wiki instance, stackoverflow\_posts).
+  }
+  \label{tab:stats:social}
+    {
+    \centering\begin{tabular}{lrrrrrr
+    }\toprule
+       &\multicolumn{2}{c}{Edge Size}&\multicolumn{1}{c}{$m$}&\multicolumn{1}{c}{Node Degree}&\multicolumn{1}{c}{$n$}\\
+      \cmidrule(lr){2-3}\cmidrule(lr){4-4}\cmidrule(lr){5-5}\cmidrule(lr){6-6}
+   Social & $\max$&$\mathrm{avg}$& & \multicolumn{1}{c}{$\max$}& 
+      \\\midrule 
+      en-wiki-cat& \justprint{228} & 3.82 & \justprint{7847749} & \justprint{1003480} & \justprint{293177} \\
+      stackoverflow\_posts & \justprint{5} & 2.96 & \justprint{11846517} & \justprint{1143864} & \justprint{45426} \\
+      tags-s'flow~\cite{Benson-2018-simplicial}& \justprint{5} & 2.97 & \justprint{14458875} & \justprint{1457906} & \justprint{49998}\\
+      tags-askubuntu~\cite{Benson-2018-simplicial}& \justprint{5} & 2.71 & \justprint{271233} & \justprint{21004} & \justprint{3029}\\
+      tags-m'-stx~\cite{Benson-2018-simplicial}&\justprint{5} & 2.19 & \justprint{822059} & \justprint{71046}&\justprint{1629} \\
+      threads-s'flow~\cite{Benson-2018-simplicial}&  \justprint{67} & 2.26 & \justprint{11305356} & \justprint{36365} & \justprint{3455072}\\
+      threads-asku'~\cite{Benson-2018-simplicial}&\justprint{14} & 1.80 & \justprint{192947} & \justprint{2332} & \justprint{200974} \\
+      threads-m'-stx~\cite{Benson-2018-simplicial}&  \justprint{21} & 2.24 & \justprint{719792} & \justprint{12511} &\justprint{201860} 
+  \\\bottomrule
+  \end{tabular}}
+  \end{table}

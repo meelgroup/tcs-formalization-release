@@ -1,0 +1,219 @@
+\documentclass[runningheads]{llncs}
+
+
+%\usepackage{showframe} % print page margins, remove when positioning is satisfying
+\usepackage{graphicx} % necessary for inserting .pdfs
+%\usepackage{hyperref} % "available" badge is a link to the actual DOI
+\usepackage[firstpage]{draftwatermark} % free badge placement
+
+\SetWatermarkAngle{0}
+\SetWatermarkText{\raisebox{11.5cm}{
+\hspace{10.5cm}
+\href{https://zenodo.org/records/15220343}
+{\includegraphics{1-available}}
+}}
+
+\usepackage{float}
+
+\usepackage[T1]{fontenc}
+%\usepackage[utf8]{inputenc}
+\usepackage[normalem]{ulem}
+\usepackage[inline]{enumitem}
+\usepackage[]{outlines}
+\usepackage{enumitem}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsmath,amssymb,comment}
+% \usepackage[noend]{algpseudocode}
+% \usepackage{algorithm}
+\usepackage{bussproofs}
+\usepackage{listings}
+\usepackage{lipsum}
+\usepackage{stmaryrd}
+\usepackage[linesnumbered,noend]{algorithm2e} % algs
+\input{algorithm2e_style}
+\usepackage[bookmarksnumbered,unicode]{hyperref}
+\hypersetup{                    % ...like so
+  colorlinks,
+  pdfborder={0 0 0},
+  pdfmenubar=false,
+  pdfpagemode=UseNone,
+  pdfnonfullscreenpagemode=UseNone,
+  bookmarksopen=true,
+  breaklinks=true,
+  linkcolor={green!50!black},
+  citecolor={red!50!black},
+  urlcolor={blue!50!black}
+}
+\setcounter{tocdepth}{3}
+
+% add `hide` to hide comments
+\usepackage[hide]{comments}
+\Commenter{LP}
+\Commenter{AO}
+\Commenter{CB}
+\Commenter{ID}
+\Commenter{SKP}
+\Commenter{SOR}
+\Commenter{AB}
+
+\usepackage[square,comma,numbers,sort&compress]{natbib}
+
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,decorations.pathreplacing,scopes,calc}
+\tikzset{>=Latex[]}
+\usepackage{booktabs}
+%\bibliographystyle{ieeetr}
+\usepackage{caption}
+\usepackage{subcaption}
+
+
+
+
+
+%% Save the class definition of \subparagraph
+\let\llncssubparagraph\subparagraph
+%% Provide a definition to \subparagraph to keep titlesec happy
+\let\subparagraph\paragraph
+%% Load titlesec
+\usepackage[compact]{titlesec}
+%% Revert \subparagraph to the llncs definition
+\let\subparagraph\llncssubparagraph
+%\titlespacing*{\section}{0pt}{*2.0}{*2.0}   
+%\titlespacing*{\subsection}{0pt}{*1.5}{*1.0} 
+%\titlespacing*{\subsubsection}{0pt}{*0.6}{*0.4}
+
+\setlength{\parskip}{0pt} % Removes extra space between paragraphs
+\setlength{\parindent}{10pt} % Adjust paragraph indentation
+
+%\usepackage[text=DRAFT\ do\ not\ distribute,fontsize=0.08\paperwidth,angle=0,vpos=0.95\paperheight]{draftwatermark}
+
+% Full version
+\newif\ifshortversion
+\shortversionfalse
+% \shortversiontrue
+
+% Anonymous
+\newif\ifanonymous
+\anonymousfalse
+%\anonymoustrue
+
+% Eddie Kohler protect us
+\frenchspacing
+
+\input{macros}
+\def\orcidID#1{\smash{\href{http://orcid.org/#1}{\protect\raisebox{-1.25pt}{\protect\includegraphics{orcid_color.pdf}}}}}
+
+
+
+\begin{document}
+
+
+%% The "title" command has an optional parameter,
+%% allowing the author to define a "short title" to be used in page headers.
+\title{
+%\vspace*{-1cm}
+  Integer Reasoning Modulo Different Constants \\ in SMT
+%\vspace*{-0.25cm}
+}
+\titlerunning{
+  Integer Reasoning Modulo Different Constants in SMT
+}
+
+% anonymize
+\ifanonymous
+  \author{}
+  \institute{}
+\else
+  \author{%
+    Elizaveta Pertseva\inst{1}\orcidID{0000-0001-9950-672X} \and
+    Alex Ozdemir\inst{1}\orcidID{0000-0002-0181-6752} \and
+    Shankara Pailoor\inst{2}\orcidID{0000-0002-9253-9585} \and
+    Alp Bassa\inst{2}\orcidID{0000-0002-9685-7361} \and
+    \\
+    Sorawee Porncharoenwase\inst{4\thanks{work done while at Veridise}}\orcidID{0000-0003-3900-5602} \and
+    Işil Dillig\inst{2,3}\orcidID{0000-0001-8006-1230} \and
+    Clark Barrett\inst{1}\orcidID{0000-0002-9522-3084}
+  }
+  \institute{%
+     Stanford University (\email{pertseva@stanford.edu})
+     \and
+     Veridise
+     \and
+        The University of Texas at Austin 
+     \and 
+     Amazon Web Services
+  }
+  \authorrunning{%
+    E. Pertseva et al.
+  }
+\fi
+
+%\renewcommand{\shortauthors}{Trovato and Tobin, et al.}
+
+\maketitle
+
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+% \commentprimer
+\margincommentprimer
+
+\input{intro}
+
+\input{motivating_example}
+
+\input{bg}
+
+\input{fragment}
+
+\input{dp}
+
+%\input{correctness}
+
+\input{implementation}
+
+
+%\input{benchmarks}
+
+\input{experiments}
+
+\input{relwork}
+\input{discuss}
+\input{acks}
+\vspace*{-1em}
+%\vfill\pagebreak
+\begin{flushleft}
+\footnotesize
+\setlength{\parskip}{0pt}
+\setlength{\itemsep}{0pt}
+\bibliographystyle{abbrv}
+\bibliography{refs}
+%\bibliography{myabbrev,cryptobib/crypto,refs}
+\end{flushleft}
+
+%% If your work has an appendix, this is the place to put it.
+\appendix
+%\input{apendix_material/split_rules}
+%\label{ap:split}
+\input{apendix_material/main_lemmas_proof}
+\label{ap:lemma_proofs}
+% \input{apendix_material/overview_alg}
+\input{apendix_material/soundness_and_termination}
+\label{ap:sound_term}
+\input{apendix_material/theorem_1_proof}
+\label{ap:proof:gb}
+\input{apendix_material/theorem_2_proof}
+\input{apendix_material/ilp_aprox}
+\input{apendix_material/benchmark_stats}
+\label{ap:bench_stats}
+\input{apendix_material/algorithm_stats}
+\label{ap:alg_stats}
+
+
+
+
+\end{document}
+\endinput

@@ -1,0 +1,100 @@
+\documentclass[11pt]{article}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{nicefrac}
+\usepackage{amsmath,amsthm}
+\usepackage{amsfonts}
+\usepackage{mathabx}
+\usepackage{graphicx}
+\usepackage{todonotes}
+\usepackage{color}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{enumerate}
+\usepackage{hyperref}
+\hypersetup{
+    unicode=false,          % non-Latin characters in Acrobat’s bookmarks
+    colorlinks=true,        % false: boxed links; true: colored links
+    linkcolor=Blue,          % color of internal links (change box color with linkbordercolor)
+    citecolor=purple,        % color of links to bibliography
+    filecolor=magenta,      % color of file links
+    urlcolor=cyan           % color of external links
+}
+
+% \usepackage[linesnumbered,boxed, vlined]{algorithm2e}
+% 	\DontPrintSemicolon
+%   \SetKwInOut{Input}{Input}
+%   \SetKwInOut{Output}{Output}
+%   \SetKwProg{function}{function}{:}{}
+\usepackage{algorithm}
+% \usepackage{algorithmic}
+\usepackage[noend]{algpseudocode}
+\usepackage[mathscr]{euscript}
+\usepackage{xspace}
+
+% ------------< Theorem Includes -----------
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{openproblem}[theorem]{Open Problem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newtheorem{invariant}[theorem]{Invariant}
+\newtheorem{observation}[theorem]{Observation}
+\newtheorem{claim}[theorem]{Claim}
+\newtheorem{condition}{Condition}
+%\newtheorem{remark}{Remark}
+\newtheorem{challenge}{Challenge}
+% \newtheorem*{remark*}{Remark}
+
+
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage{soul}
+\crefname{theorem}{Theorem}{Theorems}
+\Crefname{lemma}{Lemma}{Lemmas}
+\Crefname{invariant}{Invariant}{Invariants}
+\Crefname{claim}{Claim}{Claims}
+\crefname{observation}{Observation}{Observations}
+\Crefname{observation}{Observation}{Observations}
+\Crefname{algorithm}{Algorithm}{Algorithms}
+\Crefname{figure}{Figure}{Figures}
+
+
+
+
+\DeclareMathOperator{\poly}{poly}
+\newcommand{\eqdef}{\stackrel{\text{\tiny\rm def}}{=}}
+\newcommand{\E}[1]{{\mathbb{E}}\left[#1\right]}
+
+\newcommand{\Exp}{{\mathbb{E}}}
+
+\newcommand{\prob}[1]{\Pr \left[ #1 \right]}
+\newcommand{\rb}[1]{\left(#1\right)}
+
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cQ}{\mathcal{Q}}
+\newcommand{\hP}{\hat{P}}
+\newcommand{\vstar}{v^\star}
+
+\newcommand{\true}{\textsc{true}\xspace}
+\newcommand{\false}{\textsc{false}\xspace}
+
+%\SetKwFunction{FRGMIS}{RGMIS}
+\newcommand{\FRGMIS}{\texttt{RGMIS}\xspace}
+
+\title{A Simple Average-case Analysis of \\ Recursive Randomized Greedy MIS}
+\author{Mina Dalirrooyfard \and
+Konstantin Makarychev\thanks{Supported by the NSF Awards CCF-1955351 and EECS-2216970.}
+\and
+Slobodan Mitrović\thanks{Supported by NSF CAREER Award No.~2340048.
+Part of this work was conducted while S.M.~was visiting the Simons Institute for the Theory of Computing.}}
+\date{}
+
+\newcommand{\aiNote}[2]{%
+\footnote{{\color{red}AI #1: #2}}
+}

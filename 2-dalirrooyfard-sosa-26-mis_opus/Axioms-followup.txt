@@ -1,0 +1,8 @@
+'Formalization8DalirrooyfardSosa2.main_edge_query' depends on axioms: [propext, Classical.choice, Quot.sound]
+Formalization8DalirrooyfardSosa2.main_edge_query.{u_1} (hprior : Formalization8DalirrooyfardSosa2.Prior) {V : Type u_1}
+  [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] (a b : V) (hab : G.Adj a b) :
+  (↑(Fintype.card (Formalization8DalirrooyfardSosa2.Ranking V)))⁻¹ *
+      ∑ π, ↑(Formalization8DalirrooyfardSosa2.totalDirectCalls G π b a) ≤
+    1 / 2
+
+'Formalization8DalirrooyfardSosa2.Analysis.sequential_result' depends on axioms: [propext, Classical.choice, Quot.sound]

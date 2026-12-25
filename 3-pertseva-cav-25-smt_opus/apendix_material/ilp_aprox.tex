@@ -1,0 +1,57 @@
+\section{Approximate implementation of lifting via integer linear constraints}
+\label{sec:aprox_imp}
+As mentioned in Section~\ref{sec:implementation}, instead of the full version of integer linear constraint encoding defined in Section~\ref{subsec:ilp}, we use an approximation. The approximate encoding scales all integer constants in the full version using signed log, defined as $\slog_2(a) = \frac{|a|}{a}\log_2(a)$, and scales the solution vector by dividing all entries by their greatest common divisor. The table below compares the results of lifting using the full integer linear constraint encoding and the approximation.
+\begin{table}[H]
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccccccc}
+        \toprule
+        \multicolumn{1}{c}{} & \multicolumn{6}{c}{Family} &  \multicolumn{1}{c}{} \\
+        \cmidrule(rl){2-7} 
+        \multicolumn{1}{c}{}  & \benchFfBvSp & \benchFfBvMp & \multicolumn{2}{c}{\benchFfFfSp} & \benchFfFfMp & \multicolumn{2}{c}{\benchBvFfMp} & \multicolumn{1}{c}{}\\
+        \cmidrule(rl){2-2} \cmidrule(rl){3-3} \cmidrule(rl){4-5} \cmidrule(rl){6-6} \cmidrule(rl){7-8}
+        Ablation  &  cor & cor & cor & det & cor & cor & det  & Total   \\
+        \cmidrule(r){1-1} \cmidrule(rl){2-9} 
+        Full Lin. Constraints & 33 & 0 & 0 & 7 & 0 & 0  & 0 & 40  \\
+        
+        Aprox. Lin. Constraints & 37 & 18 & 0 & 7 & 0 & 7  & 3 & 72  \\
+           \cmidrule(r){1-1}
+           \cmidrule(rl){2-9}
+           \# Benchmarks   & 72 &58 & 10 & 98 & 50 & 24 & 24 &  336  \\
+ \bottomrule
+\end{tabular}
+\end{table}
+While both algorithms struggle to find liftable equalities, the approximate encoding performs slightly better and thus we use this relaxation of the encoding for the experimental results in Section~\ref{sec:experiments}. 
+
+For both algorithms we rule out linear combinations of solutions found as for as follows:
+%
+Given a matrix $A = \{\overrightarrow{a}_1, \dots, \overrightarrow{a}_\ell\}$, $\overrightarrow{a_i}$ is a solution to $\Phi$  and all $\overrightarrow{a_i}$ are \QQ-independent we can modify $\Phi$ to find a $\pnew_{\ell+1}$ that is not a
+ \QQ-linear combination of $A$.
+We compute $H$ as the left null space of $A$ (a matrix in $\QQ^{k \times (\ell - k)}$ entries $h_{j,i}$ and columns that are orthogonal to $A$'s).
+% %
+ We then normalize $H$ to be a $\ZZ$ matrix by multiplying by lest common multiple of all denominators in each column (thus preserving independence). 
+%
+%
+%
+% If $H$'s columns are \ZZ-dependent, we remove the dependent columns.
+%
+Then, we compute $U$ as the left null space of $H$
+(a matrix in $\QQ^{k \times (\ell - k)}$ entries $u_{j,i}$ and columns that are orthogonal to $H$'s).
+We introduce integer variables $\mathbf{b}_1, \dots, \mathbf{b}_k$,
+and define $\Phi'$ as:
+\begin{align*}
+  \Phi'
+  \triangleq
+  \Phi~&\land~
+  \textstyle\bigwedge_{j=1}^{k}
+    \Big(
+      \coef_j = \textstyle\sum_{i=1}^{\ell} \mathbf{b}_ia_{j,i} + \textstyle\sum_{i=\ell+1}^{k}\mathbf{b}_ih_{j,i}
+    \Big)
+    \\
+       &\land
+  \Big(
+    \textstyle\bigvee_{i=\ell+1}^{k}\mathbf{b}_i \neq 0
+  \Big)
+\end{align*}
+ 
+ Since $\Phi'$ contains disjunctions, to solve it, we split each disjunct into its own integer linear constraint. For the approximate encoding we \emph{do not} scale $h_{j,i}$ or $a_{j,i}$ as $\log_2$ does not preserve independence and in practice both $h_{j,i}$ and $a_{j,i}$ tend to be fairly small.

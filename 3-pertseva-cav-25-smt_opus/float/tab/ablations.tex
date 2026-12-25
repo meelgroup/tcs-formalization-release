@@ -1,0 +1,30 @@
+\begin{table}[t]
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccccccc}
+        \toprule
+        \multicolumn{1}{c}{} & \multicolumn{6}{c}{Family} &  \multicolumn{1}{c}{} \\
+        \cmidrule(rl){2-8} 
+        \multicolumn{1}{c}{}  & \benchFfBvSp & \benchFfBvMp & \multicolumn{2}{c}{\benchFfFfSp} & \benchFfFfMp & \multicolumn{2}{c}{\benchBvFfMp} & \multicolumn{1}{c}{}\\
+        \cmidrule(rl){2-2} \cmidrule(rl){3-3} \cmidrule(rl){4-5} \cmidrule(rl){6-6} \cmidrule(rl){7-8}
+        Ablation  &  cor & cor & cor & det & cor & cor & det  & Total &  Uniq.   \\
+        \cmidrule(r){1-1} \cmidrule(rl){2-10} 
+        \cmidrule(rl){9-10} 
+        \textbf{Weighted GB} & 53 &  14 & \textbf{10} & \textbf{84} & \textbf{50} & \textbf{24} & 20  & \textbf{255} & 11 \\
+         Unweighted GB & 41 & \textbf{25} & \textbf{10} & 61 & \textbf{50} & 17   & 20 & 223 & 1 \\ 
+         % Lin. Constraints & 33 & 0 & 0 & 7 & 0 & 0  & 0 & 40 & 0 \\
+        Lin. Constraints  & 37 & 18 & 0 & 7 & 0 & 7  & 3 & 72 & 3 \\
+        Weighted GB \& Lin. & \textbf{54} &  23 & \textbf{10} & 73 & \textbf{50} & \textbf{24} & 20 & 254 & \textbf{12}  \\
+        % Original Eqs.  & \\
+           \cmidrule(r){1-1}
+           \cmidrule(rl){2-10}
+           \# Benchmarks  & 72 &58 & 10 & 98 & 50 & 24 & 24 &         336            \\
+         \bottomrule
+       
+        
+    \end{tabular}
+    \tabCaptionSpace
+  \tabCaptionSpace
+  \caption{Results with different lifting algorithms}
+  \label{tab:ablation}
+\end{table} 
